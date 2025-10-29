@@ -526,7 +526,7 @@ top-level module “flair” from flaiR and using
 <code class="sourceCode R"><span><span class="va">corp</span> <span class="op">&lt;-</span> <span class="fu">Corpus</span><span class="op">(</span>train<span class="op">=</span><span class="va">train</span>, </span>
 <span>                 <span class="co"># dev=test,</span></span>
 <span>                 test<span class="op">=</span><span class="va">test</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:21:51,089 No dev split found. Using 10% (i.e. 471 samples) of the train split as dev data</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:13:34,103 No dev split found. Using 10% (i.e. 471 samples) of the train split as dev data</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Corpus object sizes - Train: %d | Test: %d | Dev: %d"</span>, </span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">corp</span><span class="op">$</span><span class="va">train</span><span class="op">)</span>, </span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">corp</span><span class="op">$</span><span class="va">test</span><span class="op">)</span>,</span>
@@ -873,7 +873,7 @@ use it to predict tags for the object.</p>
 <span><span class="co"># load the NER tagger</span></span>
 <span><span class="va">SequenceTagger</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">SequenceTagger</span></span>
 <span><span class="va">tagger</span> <span class="op">&lt;-</span> <span class="va">SequenceTagger</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'flair/ner-english'</span><span class="op">)</span>  </span>
-<span><span class="co">#&gt; 2025-10-29 01:21:51,628 SequenceTagger predicts: Dictionary with 20 tags: &lt;unk&gt;, O, S-ORG, S-MISC, B-PER, E-PER, S-LOC, B-ORG, E-ORG, I-PER, S-PER, B-MISC, I-MISC, E-MISC, I-ORG, B-LOC, E-LOC, I-LOC, &lt;START&gt;, &lt;STOP&gt;</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:13:35,481 SequenceTagger predicts: Dictionary with 20 tags: &lt;unk&gt;, O, S-ORG, S-MISC, B-PER, E-PER, S-LOC, B-ORG, E-ORG, I-PER, S-PER, B-MISC, I-MISC, E-MISC, I-ORG, B-LOC, E-LOC, I-LOC, &lt;START&gt;, &lt;STOP&gt;</span></span>
 <span></span>
 <span><span class="co"># run NER over sentence</span></span>
 <span><span class="va">tagger</span><span class="op">$</span><span class="fu">predict</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span></code></pre></div>
@@ -912,7 +912,7 @@ models on Hugging Face.</p>
 <span><span class="co"># load the NER tagger</span></span>
 <span><span class="va">Classifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_nn.html">flair_nn</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Classifier</span></span>
 <span><span class="va">tagger</span> <span class="op">&lt;-</span> <span class="va">Classifier</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'pos'</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:21:52,660 SequenceTagger predicts: Dictionary with 53 tags: &lt;unk&gt;, O, UH, ,, VBD, PRP, VB, PRP$, NN, RB, ., DT, JJ, VBP, VBG, IN, CD, NNS, NNP, WRB, VBZ, WDT, CC, TO, MD, VBN, WP, :, RP, EX, JJR, FW, XX, HYPH, POS, RBR, JJS, PDT, NNPS, RBS, AFX, WP$, -LRB-, -RRB-, ``, '', LS, $, SYM, ADD</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:13:36,503 SequenceTagger predicts: Dictionary with 53 tags: &lt;unk&gt;, O, UH, ,, VBD, PRP, VB, PRP$, NN, RB, ., DT, JJ, VBP, VBG, IN, CD, NNS, NNP, WRB, VBZ, WDT, CC, TO, MD, VBN, WP, :, RP, EX, JJR, FW, XX, HYPH, POS, RBR, JJS, PDT, NNPS, RBS, AFX, WP$, -LRB-, -RRB-, ``, '', LS, $, SYM, ADD</span></span></code></pre></div>
 <p><em>Penn Treebank POS Tags Reference</em></p>
 <table class="table">
 <thead><tr class="header">
@@ -1148,7 +1148,7 @@ Documentation. There are two ways to load the POS tagger:</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tagger_pos</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_tagger_pos.html">load_tagger_pos</a></span><span class="op">(</span><span class="st">"pos-fast"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Loading POS tagger model: pos-fast</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:21:55,936 SequenceTagger predicts: Dictionary with 53 tags: &lt;unk&gt;, O, UH, ,, VBD, PRP, VB, PRP$, NN, RB, ., DT, JJ, VBP, VBG, IN, CD, NNS, NNP, WRB, VBZ, WDT, CC, TO, MD, VBN, WP, :, RP, EX, JJR, FW, XX, HYPH, POS, RBR, JJS, PDT, NNPS, RBS, AFX, WP$, -LRB-, -RRB-, ``, '', LS, $, SYM, ADD</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:13:40,098 SequenceTagger predicts: Dictionary with 53 tags: &lt;unk&gt;, O, UH, ,, VBD, PRP, VB, PRP$, NN, RB, ., DT, JJ, VBP, VBG, IN, CD, NNS, NNP, WRB, VBZ, WDT, CC, TO, MD, VBN, WP, :, RP, EX, JJR, FW, XX, HYPH, POS, RBR, JJS, PDT, NNPS, RBS, AFX, WP$, -LRB-, -RRB-, ``, '', LS, $, SYM, ADD</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; POS Tagger Dictionary:</span></span>
 <span><span class="co">#&gt; ========================================</span></span>
@@ -1182,7 +1182,7 @@ Documentation. There are two ways to load the POS tagger:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pos_tagger</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_tagger_pos.html">load_tagger_pos</a></span><span class="op">(</span><span class="st">"pos-fast"</span>, show_tags <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Loading POS tagger model: pos-fast</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:21:56,318 SequenceTagger predicts: Dictionary with 53 tags: &lt;unk&gt;, O, UH, ,, VBD, PRP, VB, PRP$, NN, RB, ., DT, JJ, VBP, VBG, IN, CD, NNS, NNP, WRB, VBZ, WDT, CC, TO, MD, VBN, WP, :, RP, EX, JJR, FW, XX, HYPH, POS, RBR, JJS, PDT, NNPS, RBS, AFX, WP$, -LRB-, -RRB-, ``, '', LS, $, SYM, ADD</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:13:40,465 SequenceTagger predicts: Dictionary with 53 tags: &lt;unk&gt;, O, UH, ,, VBD, PRP, VB, PRP$, NN, RB, ., DT, JJ, VBP, VBG, IN, CD, NNS, NNP, WRB, VBZ, WDT, CC, TO, MD, VBN, WP, :, RP, EX, JJR, FW, XX, HYPH, POS, RBR, JJS, PDT, NNPS, RBS, AFX, WP$, -LRB-, -RRB-, ``, '', LS, $, SYM, ADD</span></span></code></pre></div>
 <p>Now we can process our texts:</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_pos.html">get_pos</a></span><span class="op">(</span>texts <span class="op">=</span> <span class="va">uk_immigration</span><span class="op">$</span><span class="va">text</span>,</span>
@@ -1256,7 +1256,7 @@ official Flair NLP page on Hugging Face (<a href="https://huggingface.co/flair" 
 <span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="va">tagger_ner</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_tagger_ner.html">load_tagger_ner</a></span><span class="op">(</span><span class="st">"flair/ner-english-ontonotes"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:01,578 SequenceTagger predicts: Dictionary with 75 tags: O, S-PERSON, B-PERSON, E-PERSON, I-PERSON, S-GPE, B-GPE, E-GPE, I-GPE, S-ORG, B-ORG, E-ORG, I-ORG, S-DATE, B-DATE, E-DATE, I-DATE, S-CARDINAL, B-CARDINAL, E-CARDINAL, I-CARDINAL, S-NORP, B-NORP, E-NORP, I-NORP, S-MONEY, B-MONEY, E-MONEY, I-MONEY, S-PERCENT, B-PERCENT, E-PERCENT, I-PERCENT, S-ORDINAL, B-ORDINAL, E-ORDINAL, I-ORDINAL, S-LOC, B-LOC, E-LOC, I-LOC, S-TIME, B-TIME, E-TIME, I-TIME, S-WORK_OF_ART, B-WORK_OF_ART, E-WORK_OF_ART, I-WORK_OF_ART, S-FAC</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:13:46,399 SequenceTagger predicts: Dictionary with 75 tags: O, S-PERSON, B-PERSON, E-PERSON, I-PERSON, S-GPE, B-GPE, E-GPE, I-GPE, S-ORG, B-ORG, E-ORG, I-ORG, S-DATE, B-DATE, E-DATE, I-DATE, S-CARDINAL, B-CARDINAL, E-CARDINAL, I-CARDINAL, S-NORP, B-NORP, E-NORP, I-NORP, S-MONEY, B-MONEY, E-MONEY, I-MONEY, S-PERCENT, B-PERCENT, E-PERCENT, I-PERCENT, S-ORDINAL, B-ORDINAL, E-ORDINAL, I-ORDINAL, S-LOC, B-LOC, E-LOC, I-LOC, S-TIME, B-TIME, E-TIME, I-TIME, S-WORK_OF_ART, B-WORK_OF_ART, E-WORK_OF_ART, I-WORK_OF_ART, S-FAC</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; NER Tagger Dictionary:</span></span>
 <span><span class="co">#&gt; ========================================</span></span>
@@ -1330,7 +1330,7 @@ in text.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"uk_immigration"</span><span class="op">)</span></span>
 <span><span class="va">uk_immigration</span> <span class="op">&lt;-</span> <span class="va">uk_immigration</span><span class="op">[</span><span class="fl">30</span>,<span class="op">]</span></span>
 <span><span class="va">tagger_ner</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_tagger_ner.html">load_tagger_ner</a></span><span class="op">(</span><span class="st">"flair/ner-english-fast"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:09,213 SequenceTagger predicts: Dictionary with 20 tags: &lt;unk&gt;, O, S-ORG, S-MISC, B-PER, E-PER, S-LOC, B-ORG, E-ORG, I-PER, S-PER, B-MISC, I-MISC, E-MISC, I-ORG, B-LOC, E-LOC, I-LOC, &lt;START&gt;, &lt;STOP&gt;</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:13:55,614 SequenceTagger predicts: Dictionary with 20 tags: &lt;unk&gt;, O, S-ORG, S-MISC, B-PER, E-PER, S-LOC, B-ORG, E-ORG, I-PER, S-PER, B-MISC, I-MISC, E-MISC, I-ORG, B-LOC, E-LOC, I-LOC, &lt;START&gt;, &lt;STOP&gt;</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; NER Tagger Dictionary:</span></span>
 <span><span class="co">#&gt; ========================================</span></span>
@@ -3246,7 +3246,7 @@ to download BERT, and more transformer models can also be found on <a href="http
 <span><span class="va">sen_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/process_embeddings.html">process_embeddings</a></span><span class="op">(</span><span class="va">sentence</span>, </span>
 <span>                          verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Extracting token embeddings...</span></span>
-<span><span class="co">#&gt; Converting embeddings to matrix format...Processing completed in 0.004 seconds</span></span>
+<span><span class="co">#&gt; Converting embeddings to matrix format...Processing completed in 0.005 seconds</span></span>
 <span><span class="co">#&gt; Generated embedding matrix with 11 tokens and 100 dimensions</span></span>
 <span></span>
 <span><span class="co"># Dimensionality Reduction ---------------------------------</span></span>
@@ -3301,7 +3301,7 @@ to download BERT, and more transformer models can also be found on <a href="http
 <span></span>
 <span><span class="va">glove_plot3D</span></span></code></pre></div>
 <div class="plotly html-widget html-fill-item" id="htmlwidget-ac96cb3ee4656e2e9ec3" style="width:95%;height:432.632880098888px;"></div>
-<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"visdat":{"b7f4661fff69":["function () ","plotlyVisDat"]},"cur_data":"b7f4661fff69","attrs":{"b7f4661fff69":{"x":{},"y":{},"z":{},"mode":"markers","marker":{"size":5},"text":["King","Queen","man","woman","Paris","London","apple","orange","Taiwan","Dublin","Bamberg"],"hoverinfo":"text","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"scene":{"xaxis":{"title":"PC1"},"yaxis":{"title":"PC2"},"zaxis":{"title":"PC3"}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-2.9120909537095603,-2.2413803786431767,-5.6381902126446377,-6.489100263080025,3.0702212168953986,5.3196216302548889,0.33625352733862268,-0.048546700064410864,-2.7993829314866114,5.8994096251956245,5.503185439943886],"y":[1.2851996577231659,2.2667143730326891,2.9844609788519225,2.4586065811283584,5.0390609708283636,4.3684329527277832,-8.6793584684395366,-4.404100922374389,-4.149287004719004,1.0632913485136049,-2.2330204672729552],"z":[-1.9505385365242927,-1.0902097244737821,3.5546200951647635,3.5669365986108126,-2.6596201976138238,-2.6072662735213945,-0.44752721605925688,0.7715148004016178,-6.3329603909196477,-0.09271924783335489,7.2877700927683549],"mode":"markers","marker":{"color":"rgba(31,119,180,1)","size":5,"line":{"color":"rgba(31,119,180,1)"}},"text":["King","Queen","man","woman","Paris","London","apple","orange","Taiwan","Dublin","Bamberg"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text"],"type":"scatter3d","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-ac96cb3ee4656e2e9ec3">{"x":{"visdat":{"d52d5a283ce9":["function () ","plotlyVisDat"]},"cur_data":"d52d5a283ce9","attrs":{"d52d5a283ce9":{"x":{},"y":{},"z":{},"mode":"markers","marker":{"size":5},"text":["King","Queen","man","woman","Paris","London","apple","orange","Taiwan","Dublin","Bamberg"],"hoverinfo":"text","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"scene":{"xaxis":{"title":"PC1"},"yaxis":{"title":"PC2"},"zaxis":{"title":"PC3"}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-2.9120909537095603,-2.2413803786431767,-5.6381902126446377,-6.489100263080025,3.0702212168953986,5.3196216302548889,0.33625352733862268,-0.048546700064410864,-2.7993829314866114,5.8994096251956245,5.503185439943886],"y":[1.2851996577231659,2.2667143730326891,2.9844609788519225,2.4586065811283584,5.0390609708283636,4.3684329527277832,-8.6793584684395366,-4.404100922374389,-4.149287004719004,1.0632913485136049,-2.2330204672729552],"z":[-1.9505385365242927,-1.0902097244737821,3.5546200951647635,3.5669365986108126,-2.6596201976138238,-2.6072662735213945,-0.44752721605925688,0.7715148004016178,-6.3329603909196477,-0.09271924783335489,7.2877700927683549],"mode":"markers","marker":{"color":"rgba(31,119,180,1)","size":5,"line":{"color":"rgba(31,119,180,1)"}},"text":["King","Queen","man","woman","Paris","London","apple","orange","Taiwan","Dublin","Bamberg"],"hoverinfo":["text","text","text","text","text","text","text","text","text","text","text"],"type":"scatter3d","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <div class="section level4">
@@ -3508,15 +3508,15 @@ couldn’t be easier:</p>
 <div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># downsize to 0.05</span></span>
 <span><span class="va">corpus</span> <span class="op">=</span> <span class="fu">IMDB</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:58,768 Reading data from /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:58,769 Train: /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced/train.txt</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:58,769 Dev: None</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:58,769 Test: None</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:59,379 No test split found. Using 10% (i.e. 5000 samples) of the train split as test data</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:59,395 No dev split found. Using 10% (i.e. 4500 samples) of the train split as dev data</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:59,395 Initialized corpus /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced (label type name is 'sentiment')</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:51,425 Reading data from /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:51,425 Train: /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced/train.txt</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:51,425 Dev: None</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:51,425 Test: None</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:52,063 No test split found. Using 10% (i.e. 5000 samples) of the train split as test data</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:52,081 No dev split found. Using 10% (i.e. 4500 samples) of the train split as dev data</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:52,081 Initialized corpus /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced (label type name is 'sentiment')</span></span>
 <span><span class="va">corpus</span><span class="op">$</span><span class="fu">downsample</span><span class="op">(</span><span class="fl">0.05</span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;flair.datasets.document_classification.IMDB object at 0x3e3743250&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;flair.datasets.document_classification.IMDB object at 0x35045bee0&gt;</span></span></code></pre></div>
 <p>Print the sizes in the corpus object as follows - test: %d | train:
 %d | dev: %d”</p>
 <div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
@@ -3529,8 +3529,8 @@ couldn’t be easier:</p>
 <div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lbl_type</span> <span class="op">=</span> <span class="st">'sentiment'</span></span>
 <span><span class="va">label_dict</span> <span class="op">=</span> <span class="va">corpus</span><span class="op">$</span><span class="fu">make_label_dictionary</span><span class="op">(</span>label_type<span class="op">=</span><span class="va">lbl_type</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:22:59,490 Computing label dictionary. Progress:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:03,777 Dictionary created for label 'sentiment' with 2 values: POSITIVE (seen 1014 times), NEGATIVE (seen 1011 times)</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:14:52,181 Computing label dictionary. Progress:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:57,004 Dictionary created for label 'sentiment' with 2 values: POSITIVE (seen 1014 times), NEGATIVE (seen 1011 times)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="loading-the-embeddings">Loading the Embeddings<a class="anchor" aria-label="anchor" href="#loading-the-embeddings"></a>
@@ -3613,8 +3613,8 @@ the way they are stored in memory.</strong></p>
 <span>              <span class="co"># specifies how embeddings are stored in RAM, ie."cpu", "cuda", "gpu", "mps".</span></span>
 <span>              <span class="co"># embeddings_storage_mode = "mps",</span></span>
 <span>              max_epochs<span class="op">=</span><span class="fl">10L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 Model: "TextClassifier(</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110 Model: "TextClassifier(</span></span>
 <span><span class="co">#&gt;   (embeddings): DocumentPoolEmbeddings(</span></span>
 <span><span class="co">#&gt;     fine_tune_mode=none, pooling=mean</span></span>
 <span><span class="co">#&gt;     (embeddings): StackedEmbeddings(</span></span>
@@ -3632,188 +3632,188 @@ the way they are stored in memory.</strong></p>
 <span><span class="co">#&gt;   (weights): None</span></span>
 <span><span class="co">#&gt;   (weight_tensor) None</span></span>
 <span><span class="co">#&gt; )"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 Corpus: 2025 train + 225 dev + 250 test sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 Train:  2025 sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814         (train_with_dev=False, train_with_test=False)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 Training Params:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814  - learning_rate: "0.1" </span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814  - mini_batch_size: "32"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814  - max_epochs: "10"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814  - shuffle: "True"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,814 Plugins:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 Final evaluation on model from best epoch (best-model.pt)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815  - metric: "('micro avg', 'f1-score')"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 Computation:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815  - compute on device: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815  - embedding storage: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 Model training base path: "classifier"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:05,815 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:06,770 epoch 1 - iter 6/64 - loss 1.03482102 - time (sec): 0.95 - samples/sec: 201.17 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:07,682 epoch 1 - iter 12/64 - loss 0.97625112 - time (sec): 1.87 - samples/sec: 205.65 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:08,524 epoch 1 - iter 18/64 - loss 0.97130605 - time (sec): 2.71 - samples/sec: 212.60 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:09,433 epoch 1 - iter 24/64 - loss 0.96554917 - time (sec): 3.62 - samples/sec: 212.28 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:10,296 epoch 1 - iter 30/64 - loss 0.95172536 - time (sec): 4.48 - samples/sec: 214.26 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:11,127 epoch 1 - iter 36/64 - loss 0.93596985 - time (sec): 5.31 - samples/sec: 216.88 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:12,096 epoch 1 - iter 42/64 - loss 0.93621534 - time (sec): 6.28 - samples/sec: 213.99 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:13,066 epoch 1 - iter 48/64 - loss 0.93329721 - time (sec): 7.25 - samples/sec: 211.85 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:14,161 epoch 1 - iter 54/64 - loss 0.92732978 - time (sec): 8.35 - samples/sec: 207.05 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:15,065 epoch 1 - iter 60/64 - loss 0.91905521 - time (sec): 9.25 - samples/sec: 207.58 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:15,565 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:15,565 EPOCH 1 done: loss 0.9183 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:16,665 DEV : loss 0.969170331954956 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:17,349  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:17,351 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:17,796 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:18,713 epoch 2 - iter 6/64 - loss 0.89565008 - time (sec): 0.92 - samples/sec: 209.50 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:19,564 epoch 2 - iter 12/64 - loss 0.91454447 - time (sec): 1.77 - samples/sec: 217.32 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:20,364 epoch 2 - iter 18/64 - loss 0.87032511 - time (sec): 2.57 - samples/sec: 224.41 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:21,176 epoch 2 - iter 24/64 - loss 0.89476166 - time (sec): 3.38 - samples/sec: 227.27 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:22,017 epoch 2 - iter 30/64 - loss 0.89790537 - time (sec): 4.22 - samples/sec: 227.49 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:22,806 epoch 2 - iter 36/64 - loss 0.88154723 - time (sec): 5.01 - samples/sec: 229.96 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:23,643 epoch 2 - iter 42/64 - loss 0.89160718 - time (sec): 5.85 - samples/sec: 229.89 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:24,725 epoch 2 - iter 48/64 - loss 0.88830253 - time (sec): 6.93 - samples/sec: 221.70 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:25,520 epoch 2 - iter 54/64 - loss 0.88188778 - time (sec): 7.72 - samples/sec: 223.75 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:26,273 epoch 2 - iter 60/64 - loss 0.87024007 - time (sec): 8.48 - samples/sec: 226.52 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:26,604 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:26,604 EPOCH 2 done: loss 0.8670 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:27,857 DEV : loss 0.6613298654556274 - f1-score (micro avg)  0.56</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:28,315  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:28,318 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:28,661 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:29,508 epoch 3 - iter 6/64 - loss 0.97559432 - time (sec): 0.85 - samples/sec: 226.91 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:30,322 epoch 3 - iter 12/64 - loss 0.96988676 - time (sec): 1.66 - samples/sec: 231.23 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:31,389 epoch 3 - iter 18/64 - loss 0.95166033 - time (sec): 2.73 - samples/sec: 211.17 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:32,115 epoch 3 - iter 24/64 - loss 0.94594647 - time (sec): 3.45 - samples/sec: 222.37 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:32,920 epoch 3 - iter 30/64 - loss 0.92877954 - time (sec): 4.26 - samples/sec: 225.42 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:33,762 epoch 3 - iter 36/64 - loss 0.90791758 - time (sec): 5.10 - samples/sec: 225.84 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:34,587 epoch 3 - iter 42/64 - loss 0.90284721 - time (sec): 5.93 - samples/sec: 226.81 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:35,494 epoch 3 - iter 48/64 - loss 0.89997107 - time (sec): 6.83 - samples/sec: 224.79 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:36,305 epoch 3 - iter 54/64 - loss 0.89072626 - time (sec): 7.64 - samples/sec: 226.07 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:37,170 epoch 3 - iter 60/64 - loss 0.89468155 - time (sec): 8.51 - samples/sec: 225.64 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:37,681 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:37,681 EPOCH 3 done: loss 0.8853 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:38,739 DEV : loss 0.9235679507255554 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:39,488  - 1 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:39,490 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:40,352 epoch 4 - iter 6/64 - loss 0.82624254 - time (sec): 0.86 - samples/sec: 222.81 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:41,155 epoch 4 - iter 12/64 - loss 0.90411119 - time (sec): 1.66 - samples/sec: 230.74 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:42,076 epoch 4 - iter 18/64 - loss 0.85366339 - time (sec): 2.59 - samples/sec: 222.79 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:42,900 epoch 4 - iter 24/64 - loss 0.83558531 - time (sec): 3.41 - samples/sec: 225.26 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:43,698 epoch 4 - iter 30/64 - loss 0.85402448 - time (sec): 4.21 - samples/sec: 228.16 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:44,658 epoch 4 - iter 36/64 - loss 0.85074003 - time (sec): 5.17 - samples/sec: 222.93 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:45,493 epoch 4 - iter 42/64 - loss 0.83589199 - time (sec): 6.00 - samples/sec: 223.91 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:46,316 epoch 4 - iter 48/64 - loss 0.84322071 - time (sec): 6.83 - samples/sec: 225.03 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:47,048 epoch 4 - iter 54/64 - loss 0.83743314 - time (sec): 7.56 - samples/sec: 228.63 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:47,842 epoch 4 - iter 60/64 - loss 0.83712479 - time (sec): 8.35 - samples/sec: 229.90 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:48,357 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:48,357 EPOCH 4 done: loss 0.8385 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:49,395 DEV : loss 0.902965784072876 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:50,087  - 2 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:50,089 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:50,877 epoch 5 - iter 6/64 - loss 0.83386131 - time (sec): 0.79 - samples/sec: 243.70 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:51,643 epoch 5 - iter 12/64 - loss 0.81110337 - time (sec): 1.55 - samples/sec: 247.09 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:52,448 epoch 5 - iter 18/64 - loss 0.81918713 - time (sec): 2.36 - samples/sec: 244.19 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:53,246 epoch 5 - iter 24/64 - loss 0.82163843 - time (sec): 3.16 - samples/sec: 243.23 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:54,060 epoch 5 - iter 30/64 - loss 0.80355368 - time (sec): 3.97 - samples/sec: 241.72 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:54,888 epoch 5 - iter 36/64 - loss 0.82123225 - time (sec): 4.80 - samples/sec: 240.03 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:55,656 epoch 5 - iter 42/64 - loss 0.83147700 - time (sec): 5.57 - samples/sec: 241.39 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:56,605 epoch 5 - iter 48/64 - loss 0.82776047 - time (sec): 6.52 - samples/sec: 235.74 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:57,375 epoch 5 - iter 54/64 - loss 0.82137293 - time (sec): 7.29 - samples/sec: 237.16 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:58,180 epoch 5 - iter 60/64 - loss 0.82507927 - time (sec): 8.09 - samples/sec: 237.30 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:58,554 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:58,554 EPOCH 5 done: loss 0.8266 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:23:59,796 DEV : loss 0.8814549446105957 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:00,273  - 3 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:00,275 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:01,355 epoch 6 - iter 6/64 - loss 0.86599507 - time (sec): 1.08 - samples/sec: 177.86 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:02,147 epoch 6 - iter 12/64 - loss 0.83119471 - time (sec): 1.87 - samples/sec: 205.21 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:02,930 epoch 6 - iter 18/64 - loss 0.83965523 - time (sec): 2.65 - samples/sec: 217.00 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:03,696 epoch 6 - iter 24/64 - loss 0.82790930 - time (sec): 3.42 - samples/sec: 224.54 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:04,455 epoch 6 - iter 30/64 - loss 0.82493706 - time (sec): 4.18 - samples/sec: 229.70 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:05,286 epoch 6 - iter 36/64 - loss 0.82221150 - time (sec): 5.01 - samples/sec: 229.91 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:06,080 epoch 6 - iter 42/64 - loss 0.82115991 - time (sec): 5.80 - samples/sec: 231.56 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:06,867 epoch 6 - iter 48/64 - loss 0.82263479 - time (sec): 6.59 - samples/sec: 233.04 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:07,616 epoch 6 - iter 54/64 - loss 0.81930931 - time (sec): 7.34 - samples/sec: 235.41 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:08,577 epoch 6 - iter 60/64 - loss 0.81072097 - time (sec): 8.30 - samples/sec: 231.29 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:08,931 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:08,931 EPOCH 6 done: loss 0.8158 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:10,022 DEV : loss 0.7792848944664001 - f1-score (micro avg)  0.5556</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:10,730  - 4 epochs without improvement (above 'patience')-&gt; annealing learning_rate to [0.05]</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:10,732 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:11,539 epoch 7 - iter 6/64 - loss 0.62141190 - time (sec): 0.81 - samples/sec: 237.97 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:12,333 epoch 7 - iter 12/64 - loss 0.60887330 - time (sec): 1.60 - samples/sec: 239.91 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:13,096 epoch 7 - iter 18/64 - loss 0.60901921 - time (sec): 2.36 - samples/sec: 243.75 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:13,860 epoch 7 - iter 24/64 - loss 0.62312240 - time (sec): 3.13 - samples/sec: 245.53 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:14,832 epoch 7 - iter 30/64 - loss 0.64444851 - time (sec): 4.10 - samples/sec: 234.18 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:15,608 epoch 7 - iter 36/64 - loss 0.64126529 - time (sec): 4.88 - samples/sec: 236.27 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:16,393 epoch 7 - iter 42/64 - loss 0.65158008 - time (sec): 5.66 - samples/sec: 237.43 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:17,197 epoch 7 - iter 48/64 - loss 0.65823784 - time (sec): 6.47 - samples/sec: 237.59 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:18,004 epoch 7 - iter 54/64 - loss 0.65939955 - time (sec): 7.27 - samples/sec: 237.64 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:18,855 epoch 7 - iter 60/64 - loss 0.66072118 - time (sec): 8.12 - samples/sec: 236.37 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:19,424 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:19,425 EPOCH 7 done: loss 0.6589 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:20,492 DEV : loss 0.6003721356391907 - f1-score (micro avg)  0.6978</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:21,203  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:21,205 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:21,548 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:22,373 epoch 8 - iter 6/64 - loss 0.65252212 - time (sec): 0.82 - samples/sec: 232.88 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:23,196 epoch 8 - iter 12/64 - loss 0.63390189 - time (sec): 1.65 - samples/sec: 233.08 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:23,977 epoch 8 - iter 18/64 - loss 0.63412659 - time (sec): 2.43 - samples/sec: 237.13 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:24,767 epoch 8 - iter 24/64 - loss 0.63389341 - time (sec): 3.22 - samples/sec: 238.61 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:25,561 epoch 8 - iter 30/64 - loss 0.63322895 - time (sec): 4.01 - samples/sec: 239.26 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:26,578 epoch 8 - iter 36/64 - loss 0.63415459 - time (sec): 5.03 - samples/sec: 229.02 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:27,403 epoch 8 - iter 42/64 - loss 0.63968469 - time (sec): 5.85 - samples/sec: 229.58 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:28,177 epoch 8 - iter 48/64 - loss 0.65097602 - time (sec): 6.63 - samples/sec: 231.71 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:29,000 epoch 8 - iter 54/64 - loss 0.65496666 - time (sec): 7.45 - samples/sec: 231.89 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:29,887 epoch 8 - iter 60/64 - loss 0.64874915 - time (sec): 8.34 - samples/sec: 230.26 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:30,469 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:30,469 EPOCH 8 done: loss 0.6494 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:31,624 DEV : loss 0.6876248717308044 - f1-score (micro avg)  0.5467</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:32,363  - 1 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:32,365 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:33,265 epoch 9 - iter 6/64 - loss 0.64467014 - time (sec): 0.90 - samples/sec: 213.27 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:34,160 epoch 9 - iter 12/64 - loss 0.64915569 - time (sec): 1.80 - samples/sec: 213.88 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:35,019 epoch 9 - iter 18/64 - loss 0.63960192 - time (sec): 2.65 - samples/sec: 217.07 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:35,991 epoch 9 - iter 24/64 - loss 0.62827631 - time (sec): 3.63 - samples/sec: 211.81 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:36,903 epoch 9 - iter 30/64 - loss 0.63651646 - time (sec): 4.54 - samples/sec: 211.53 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:37,671 epoch 9 - iter 36/64 - loss 0.63269677 - time (sec): 5.31 - samples/sec: 217.11 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:38,433 epoch 9 - iter 42/64 - loss 0.64019648 - time (sec): 6.07 - samples/sec: 221.47 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:39,413 epoch 9 - iter 48/64 - loss 0.64170534 - time (sec): 7.05 - samples/sec: 217.94 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:40,240 epoch 9 - iter 54/64 - loss 0.63846545 - time (sec): 7.88 - samples/sec: 219.42 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:41,278 epoch 9 - iter 60/64 - loss 0.63938779 - time (sec): 8.91 - samples/sec: 215.41 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:41,617 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:41,618 EPOCH 9 done: loss 0.6397 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:42,726 DEV : loss 0.5814307332038879 - f1-score (micro avg)  0.7156</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:43,459  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:43,463 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:43,816 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:44,652 epoch 10 - iter 6/64 - loss 0.60317001 - time (sec): 0.84 - samples/sec: 229.69 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:45,509 epoch 10 - iter 12/64 - loss 0.61682722 - time (sec): 1.69 - samples/sec: 226.77 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:46,544 epoch 10 - iter 18/64 - loss 0.61251386 - time (sec): 2.73 - samples/sec: 211.16 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:47,391 epoch 10 - iter 24/64 - loss 0.61089186 - time (sec): 3.57 - samples/sec: 214.83 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:48,294 epoch 10 - iter 30/64 - loss 0.62348493 - time (sec): 4.48 - samples/sec: 214.40 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:49,103 epoch 10 - iter 36/64 - loss 0.61944086 - time (sec): 5.29 - samples/sec: 217.88 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:49,954 epoch 10 - iter 42/64 - loss 0.62064590 - time (sec): 6.14 - samples/sec: 218.96 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:50,803 epoch 10 - iter 48/64 - loss 0.62229136 - time (sec): 6.99 - samples/sec: 219.85 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:51,662 epoch 10 - iter 54/64 - loss 0.62610477 - time (sec): 7.85 - samples/sec: 220.26 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:52,467 epoch 10 - iter 60/64 - loss 0.62748551 - time (sec): 8.65 - samples/sec: 221.94 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:53,012 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:53,013 EPOCH 10 done: loss 0.6305 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:54,189 DEV : loss 0.5568863153457642 - f1-score (micro avg)  0.7244</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:54,901  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:54,903 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:55,728 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:55,728 Loading model from best epoch ...</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:57,453 </span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110 Corpus: 2025 train + 225 dev + 250 test sentences</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110 Train:  2025 sentences</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,110         (train_with_dev=False, train_with_test=False)</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 Training Params:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - learning_rate: "0.1" </span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - mini_batch_size: "32"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - max_epochs: "10"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - shuffle: "True"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 Plugins:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 Final evaluation on model from best epoch (best-model.pt)</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - metric: "('micro avg', 'f1-score')"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 Computation:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - compute on device: cpu</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111  - embedding storage: cpu</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 Model training base path: "classifier"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:14:59,111 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:00,197 epoch 1 - iter 6/64 - loss 1.03482102 - time (sec): 1.09 - samples/sec: 176.89 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:01,071 epoch 1 - iter 12/64 - loss 0.97625112 - time (sec): 1.96 - samples/sec: 195.97 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:02,100 epoch 1 - iter 18/64 - loss 0.97130605 - time (sec): 2.99 - samples/sec: 192.73 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:03,017 epoch 1 - iter 24/64 - loss 0.96554917 - time (sec): 3.91 - samples/sec: 196.67 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:03,958 epoch 1 - iter 30/64 - loss 0.95172536 - time (sec): 4.85 - samples/sec: 198.06 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:04,921 epoch 1 - iter 36/64 - loss 0.93596985 - time (sec): 5.81 - samples/sec: 198.29 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:06,154 epoch 1 - iter 42/64 - loss 0.93621534 - time (sec): 7.04 - samples/sec: 190.85 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:07,074 epoch 1 - iter 48/64 - loss 0.93329721 - time (sec): 7.96 - samples/sec: 192.90 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:08,014 epoch 1 - iter 54/64 - loss 0.92732978 - time (sec): 8.90 - samples/sec: 194.11 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:08,950 epoch 1 - iter 60/64 - loss 0.91905521 - time (sec): 9.84 - samples/sec: 195.16 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:09,560 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:09,560 EPOCH 1 done: loss 0.9183 - lr: 0.100000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:10,823 DEV : loss 0.969170331954956 - f1-score (micro avg)  0.4533</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:11,623  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:11,624 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:12,197 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:13,306 epoch 2 - iter 6/64 - loss 0.89565008 - time (sec): 1.11 - samples/sec: 173.30 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:14,203 epoch 2 - iter 12/64 - loss 0.91454447 - time (sec): 2.00 - samples/sec: 191.53 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:15,082 epoch 2 - iter 18/64 - loss 0.87032511 - time (sec): 2.88 - samples/sec: 199.72 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:15,989 epoch 2 - iter 24/64 - loss 0.89476166 - time (sec): 3.79 - samples/sec: 202.55 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:17,040 epoch 2 - iter 30/64 - loss 0.89790537 - time (sec): 4.84 - samples/sec: 198.24 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:17,995 epoch 2 - iter 36/64 - loss 0.88154723 - time (sec): 5.80 - samples/sec: 198.71 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:18,950 epoch 2 - iter 42/64 - loss 0.89160718 - time (sec): 6.75 - samples/sec: 199.04 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:20,202 epoch 2 - iter 48/64 - loss 0.88830253 - time (sec): 8.00 - samples/sec: 191.91 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:21,158 epoch 2 - iter 54/64 - loss 0.88188778 - time (sec): 8.96 - samples/sec: 192.86 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:22,076 epoch 2 - iter 60/64 - loss 0.87024007 - time (sec): 9.88 - samples/sec: 194.38 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:22,442 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:22,443 EPOCH 2 done: loss 0.8670 - lr: 0.100000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:23,813 DEV : loss 0.6613298654556274 - f1-score (micro avg)  0.56</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:24,317  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:24,318 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:24,753 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:25,644 epoch 3 - iter 6/64 - loss 0.97559432 - time (sec): 0.89 - samples/sec: 215.70 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:26,541 epoch 3 - iter 12/64 - loss 0.96988676 - time (sec): 1.79 - samples/sec: 214.80 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:27,668 epoch 3 - iter 18/64 - loss 0.95166033 - time (sec): 2.91 - samples/sec: 197.62 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:28,485 epoch 3 - iter 24/64 - loss 0.94594647 - time (sec): 3.73 - samples/sec: 205.80 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:29,443 epoch 3 - iter 30/64 - loss 0.92877954 - time (sec): 4.69 - samples/sec: 204.73 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:30,429 epoch 3 - iter 36/64 - loss 0.90791758 - time (sec): 5.68 - samples/sec: 202.99 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:31,393 epoch 3 - iter 42/64 - loss 0.90284721 - time (sec): 6.64 - samples/sec: 202.44 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:32,372 epoch 3 - iter 48/64 - loss 0.89997107 - time (sec): 7.62 - samples/sec: 201.62 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:33,273 epoch 3 - iter 54/64 - loss 0.89072626 - time (sec): 8.52 - samples/sec: 202.83 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:34,177 epoch 3 - iter 60/64 - loss 0.89468155 - time (sec): 9.42 - samples/sec: 203.76 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:34,793 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:34,793 EPOCH 3 done: loss 0.8853 - lr: 0.100000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:35,975 DEV : loss 0.9235679507255554 - f1-score (micro avg)  0.4533</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:36,799  - 1 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:36,800 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:37,729 epoch 4 - iter 6/64 - loss 0.82624254 - time (sec): 0.93 - samples/sec: 206.76 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:38,606 epoch 4 - iter 12/64 - loss 0.90411119 - time (sec): 1.81 - samples/sec: 212.72 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:39,503 epoch 4 - iter 18/64 - loss 0.85366339 - time (sec): 2.70 - samples/sec: 213.09 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:40,353 epoch 4 - iter 24/64 - loss 0.83558531 - time (sec): 3.55 - samples/sec: 216.15 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:41,223 epoch 4 - iter 30/64 - loss 0.85402448 - time (sec): 4.42 - samples/sec: 217.05 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:42,356 epoch 4 - iter 36/64 - loss 0.85074003 - time (sec): 5.56 - samples/sec: 207.36 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:43,306 epoch 4 - iter 42/64 - loss 0.83589199 - time (sec): 6.51 - samples/sec: 206.59 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:44,261 epoch 4 - iter 48/64 - loss 0.84322071 - time (sec): 7.46 - samples/sec: 205.88 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:45,108 epoch 4 - iter 54/64 - loss 0.83743314 - time (sec): 8.31 - samples/sec: 208.01 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:46,057 epoch 4 - iter 60/64 - loss 0.83712479 - time (sec): 9.26 - samples/sec: 207.42 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:46,716 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:46,716 EPOCH 4 done: loss 0.8385 - lr: 0.100000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:47,924 DEV : loss 0.902965784072876 - f1-score (micro avg)  0.4533</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:48,728  - 2 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:48,729 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:49,645 epoch 5 - iter 6/64 - loss 0.83386131 - time (sec): 0.92 - samples/sec: 209.58 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:50,554 epoch 5 - iter 12/64 - loss 0.81110337 - time (sec): 1.82 - samples/sec: 210.43 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:51,483 epoch 5 - iter 18/64 - loss 0.81918713 - time (sec): 2.75 - samples/sec: 209.17 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:52,451 epoch 5 - iter 24/64 - loss 0.82163843 - time (sec): 3.72 - samples/sec: 206.37 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:53,435 epoch 5 - iter 30/64 - loss 0.80355368 - time (sec): 4.71 - samples/sec: 203.99 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:54,486 epoch 5 - iter 36/64 - loss 0.82123225 - time (sec): 5.76 - samples/sec: 200.13 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:55,406 epoch 5 - iter 42/64 - loss 0.83147700 - time (sec): 6.68 - samples/sec: 201.31 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:56,555 epoch 5 - iter 48/64 - loss 0.82776047 - time (sec): 7.83 - samples/sec: 196.28 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:57,456 epoch 5 - iter 54/64 - loss 0.82137293 - time (sec): 8.73 - samples/sec: 198.01 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:58,396 epoch 5 - iter 60/64 - loss 0.82507927 - time (sec): 9.67 - samples/sec: 198.62 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:58,818 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:15:58,819 EPOCH 5 done: loss 0.8266 - lr: 0.100000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:01,783 DEV : loss 0.8814549446105957 - f1-score (micro avg)  0.4533</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:02,313  - 3 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:02,314 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:03,639 epoch 6 - iter 6/64 - loss 0.86599507 - time (sec): 1.32 - samples/sec: 144.96 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:04,612 epoch 6 - iter 12/64 - loss 0.83119471 - time (sec): 2.30 - samples/sec: 167.10 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:05,715 epoch 6 - iter 18/64 - loss 0.83965523 - time (sec): 3.40 - samples/sec: 169.36 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:06,589 epoch 6 - iter 24/64 - loss 0.82790930 - time (sec): 4.27 - samples/sec: 179.67 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:07,389 epoch 6 - iter 30/64 - loss 0.82493706 - time (sec): 5.07 - samples/sec: 189.17 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:08,279 epoch 6 - iter 36/64 - loss 0.82221150 - time (sec): 5.96 - samples/sec: 193.13 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:09,161 epoch 6 - iter 42/64 - loss 0.82115991 - time (sec): 6.85 - samples/sec: 196.28 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:10,064 epoch 6 - iter 48/64 - loss 0.82263479 - time (sec): 7.75 - samples/sec: 198.18 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:10,962 epoch 6 - iter 54/64 - loss 0.81930931 - time (sec): 8.65 - samples/sec: 199.82 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:12,179 epoch 6 - iter 60/64 - loss 0.81072097 - time (sec): 9.86 - samples/sec: 194.63 - lr: 0.100000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:12,633 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:12,634 EPOCH 6 done: loss 0.8158 - lr: 0.100000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:14,129 DEV : loss 0.7792848944664001 - f1-score (micro avg)  0.5556</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:14,893  - 4 epochs without improvement (above 'patience')-&gt; annealing learning_rate to [0.05]</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:14,895 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:15,789 epoch 7 - iter 6/64 - loss 0.62141190 - time (sec): 0.89 - samples/sec: 214.71 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:16,764 epoch 7 - iter 12/64 - loss 0.60887330 - time (sec): 1.87 - samples/sec: 205.47 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:17,772 epoch 7 - iter 18/64 - loss 0.60901921 - time (sec): 2.88 - samples/sec: 200.24 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:18,678 epoch 7 - iter 24/64 - loss 0.62312240 - time (sec): 3.78 - samples/sec: 203.02 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:19,902 epoch 7 - iter 30/64 - loss 0.64444851 - time (sec): 5.01 - samples/sec: 191.74 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:20,833 epoch 7 - iter 36/64 - loss 0.64126529 - time (sec): 5.94 - samples/sec: 194.02 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:21,741 epoch 7 - iter 42/64 - loss 0.65158008 - time (sec): 6.85 - samples/sec: 196.31 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:22,729 epoch 7 - iter 48/64 - loss 0.65823784 - time (sec): 7.83 - samples/sec: 196.08 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:23,728 epoch 7 - iter 54/64 - loss 0.65939955 - time (sec): 8.83 - samples/sec: 195.62 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:24,820 epoch 7 - iter 60/64 - loss 0.66072118 - time (sec): 9.93 - samples/sec: 193.44 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:25,588 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:25,588 EPOCH 7 done: loss 0.6589 - lr: 0.050000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:26,895 DEV : loss 0.6003721356391907 - f1-score (micro avg)  0.6978</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:27,920  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:27,921 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:28,329 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:29,285 epoch 8 - iter 6/64 - loss 0.65252212 - time (sec): 0.96 - samples/sec: 200.74 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:30,262 epoch 8 - iter 12/64 - loss 0.63390189 - time (sec): 1.93 - samples/sec: 198.69 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:31,272 epoch 8 - iter 18/64 - loss 0.63412659 - time (sec): 2.94 - samples/sec: 195.75 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:32,325 epoch 8 - iter 24/64 - loss 0.63389341 - time (sec): 4.00 - samples/sec: 192.20 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:33,480 epoch 8 - iter 30/64 - loss 0.63322895 - time (sec): 5.15 - samples/sec: 186.36 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:34,728 epoch 8 - iter 36/64 - loss 0.63415459 - time (sec): 6.40 - samples/sec: 180.03 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:35,648 epoch 8 - iter 42/64 - loss 0.63968469 - time (sec): 7.32 - samples/sec: 183.64 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:36,763 epoch 8 - iter 48/64 - loss 0.65097602 - time (sec): 8.43 - samples/sec: 182.13 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:37,716 epoch 8 - iter 54/64 - loss 0.65496666 - time (sec): 9.39 - samples/sec: 184.09 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:38,686 epoch 8 - iter 60/64 - loss 0.64874915 - time (sec): 10.36 - samples/sec: 185.38 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:39,336 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:39,336 EPOCH 8 done: loss 0.6494 - lr: 0.050000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:40,610 DEV : loss 0.6876248717308044 - f1-score (micro avg)  0.5467</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:41,487  - 1 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:41,488 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:42,655 epoch 9 - iter 6/64 - loss 0.64467014 - time (sec): 1.17 - samples/sec: 164.67 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:44,091 epoch 9 - iter 12/64 - loss 0.64915569 - time (sec): 2.60 - samples/sec: 147.57 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:45,108 epoch 9 - iter 18/64 - loss 0.63960192 - time (sec): 3.62 - samples/sec: 159.14 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:46,121 epoch 9 - iter 24/64 - loss 0.62827631 - time (sec): 4.63 - samples/sec: 165.78 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:47,098 epoch 9 - iter 30/64 - loss 0.63651646 - time (sec): 5.61 - samples/sec: 171.16 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:47,946 epoch 9 - iter 36/64 - loss 0.63269677 - time (sec): 6.46 - samples/sec: 178.39 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:48,874 epoch 9 - iter 42/64 - loss 0.64019648 - time (sec): 7.39 - samples/sec: 181.97 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:49,805 epoch 9 - iter 48/64 - loss 0.64170534 - time (sec): 8.32 - samples/sec: 184.69 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:50,742 epoch 9 - iter 54/64 - loss 0.63846545 - time (sec): 9.25 - samples/sec: 186.75 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:51,886 epoch 9 - iter 60/64 - loss 0.63938779 - time (sec): 10.40 - samples/sec: 184.67 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:52,248 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:52,248 EPOCH 9 done: loss 0.6397 - lr: 0.050000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:53,470 DEV : loss 0.5814307332038879 - f1-score (micro avg)  0.7156</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:54,275  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:54,277 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:54,648 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:55,542 epoch 10 - iter 6/64 - loss 0.60317001 - time (sec): 0.89 - samples/sec: 214.91 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:56,474 epoch 10 - iter 12/64 - loss 0.61682722 - time (sec): 1.83 - samples/sec: 210.34 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:57,603 epoch 10 - iter 18/64 - loss 0.61251386 - time (sec): 2.95 - samples/sec: 194.97 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:58,566 epoch 10 - iter 24/64 - loss 0.61089186 - time (sec): 3.92 - samples/sec: 196.01 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:16:59,514 epoch 10 - iter 30/64 - loss 0.62348493 - time (sec): 4.87 - samples/sec: 197.31 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:00,439 epoch 10 - iter 36/64 - loss 0.61944086 - time (sec): 5.79 - samples/sec: 198.93 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:01,371 epoch 10 - iter 42/64 - loss 0.62064590 - time (sec): 6.72 - samples/sec: 199.91 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:02,408 epoch 10 - iter 48/64 - loss 0.62229136 - time (sec): 7.76 - samples/sec: 197.95 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:03,541 epoch 10 - iter 54/64 - loss 0.62610477 - time (sec): 8.89 - samples/sec: 194.32 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:04,506 epoch 10 - iter 60/64 - loss 0.62748551 - time (sec): 9.86 - samples/sec: 194.76 - lr: 0.050000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:05,088 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:05,089 EPOCH 10 done: loss 0.6305 - lr: 0.050000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:06,335 DEV : loss 0.5568863153457642 - f1-score (micro avg)  0.7244</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:07,157  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:07,159 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:08,045 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:08,045 Loading model from best epoch ...</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:09,760 </span></span>
 <span><span class="co">#&gt; Results:</span></span>
 <span><span class="co">#&gt; - F-score (micro) 0.712</span></span>
 <span><span class="co">#&gt; - F-score (macro) 0.7078</span></span>
@@ -3829,7 +3829,7 @@ the way they are stored in memory.</strong></p>
 <span><span class="co">#&gt;    macro avg     0.7336    0.7166    0.7078       250</span></span>
 <span><span class="co">#&gt; weighted avg     0.7362    0.7120    0.7067       250</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:57,453 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:09,761 ----------------------------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; $test_score</span></span>
 <span><span class="co">#&gt; [1] 0.712</span></span></code></pre></div>
 </div>
@@ -3904,18 +3904,18 @@ demonstration.</p>
 <code class="sourceCode R"><span><span class="co"># load the IMDB file and downsize it to 0.1</span></span>
 <span><span class="va">IMDB</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_datasets.html">flair_datasets</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">IMDB</span></span>
 <span><span class="va">corpus</span> <span class="op">&lt;-</span> <span class="fu">IMDB</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">downsample</span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span> </span>
-<span><span class="co">#&gt; 2025-10-29 01:24:57,892 Reading data from /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:57,892 Train: /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced/train.txt</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:57,892 Dev: None</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:57,892 Test: None</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:58,471 No test split found. Using 10% (i.e. 5000 samples) of the train split as test data</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:58,487 No dev split found. Using 10% (i.e. 4500 samples) of the train split as dev data</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:58,487 Initialized corpus /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced (label type name is 'sentiment')</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,229 Reading data from /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,229 Train: /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced/train.txt</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,229 Dev: None</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,229 Test: None</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,879 No test split found. Using 10% (i.e. 5000 samples) of the train split as test data</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,896 No dev split found. Using 10% (i.e. 4500 samples) of the train split as dev data</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,896 Initialized corpus /Users/yenchiehliao/.flair/datasets/imdb_v4-rebalanced (label type name is 'sentiment')</span></span>
 <span><span class="co"># create the label dictionary</span></span>
 <span><span class="va">lbl_type</span> <span class="op">&lt;-</span> <span class="st">'sentiment'</span></span>
 <span><span class="va">label_dict</span> <span class="op">&lt;-</span> <span class="va">corpus</span><span class="op">$</span><span class="fu">make_label_dictionary</span><span class="op">(</span>label_type<span class="op">=</span><span class="va">lbl_type</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:24:58,504 Computing label dictionary. Progress:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:06,982 Dictionary created for label 'sentiment' with 2 values: POSITIVE (seen 2056 times), NEGATIVE (seen 1994 times)</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:17:10,916 Computing label dictionary. Progress:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:20,845 Dictionary created for label 'sentiment' with 2 values: POSITIVE (seen 2056 times), NEGATIVE (seen 1994 times)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="stacked-embeddings">Stacked Embeddings<a class="anchor" aria-label="anchor" href="#stacked-embeddings"></a>
@@ -4059,7 +4059,7 @@ words, for early stopping of the model.</p>
 </div>
 <div class="sourceCode" id="cb106"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old_corpus</span> <span class="op">&lt;-</span> <span class="fu">Corpus</span><span class="op">(</span>train <span class="op">=</span> <span class="va">old_train</span>, test <span class="op">=</span> <span class="va">old_test</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:09,286 No dev split found. Using 10% (i.e. 80 samples) of the train split as dev data</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:17:23,646 No dev split found. Using 10% (i.e. 80 samples) of the train split as dev data</span></span></code></pre></div>
 <p><u><strong>Step 3</strong></u> Load <code>distilbert</code>
 Transformer</p>
 <div class="sourceCode" id="cb107"><pre class="downlit sourceCode r">
@@ -4075,8 +4075,8 @@ times), Past (seen 131 times).</p>
 </div>
 <div class="sourceCode" id="cb108"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old_label_dict</span> <span class="op">&lt;-</span> <span class="va">old_corpus</span><span class="op">$</span><span class="fu">make_label_dictionary</span><span class="op">(</span>label_type<span class="op">=</span><span class="st">"classification"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,398 Computing label dictionary. Progress:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,407 Dictionary created for label 'classification' with 3 values: Future (seen 380 times), Present (seen 232 times), Past (seen 111 times)</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,655 Computing label dictionary. Progress:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,665 Dictionary created for label 'classification' with 3 values: Future (seen 380 times), Present (seen 232 times), Past (seen 111 times)</span></span></code></pre></div>
 <div style="text-align: justify;">
 <p><code>TextClassifier</code> is used to create a text classifier. The
 classifier takes the document embeddings (importing from
@@ -4099,8 +4099,8 @@ classification.</p>
 <span>                  anneal_with_restarts <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                  save_final_model<span class="op">=</span><span class="cn">TRUE</span>,</span>
 <span>                  max_epochs<span class="op">=</span><span class="fl">1L</span><span class="op">)</span>   </span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,527 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,527 Model: "TextClassifier(</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,805 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,805 Model: "TextClassifier(</span></span>
 <span><span class="co">#&gt;   (embeddings): TransformerDocumentEmbeddings(</span></span>
 <span><span class="co">#&gt;     (model): DistilBertModel(</span></span>
 <span><span class="co">#&gt;       (embeddings): Embeddings(</span></span>
@@ -4140,49 +4140,49 @@ classification.</p>
 <span><span class="co">#&gt;   (weights): None</span></span>
 <span><span class="co">#&gt;   (weight_tensor) None</span></span>
 <span><span class="co">#&gt; )"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,527 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Corpus: 723 train + 80 dev + 85 test sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Train:  723 sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528         (train_with_dev=False, train_with_test=False)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Training Params:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - learning_rate: "0.02" </span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - mini_batch_size: "8"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - max_epochs: "1"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - shuffle: "True"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Plugins:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Final evaluation on model from best epoch (best-model.pt)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - metric: "('micro avg', 'f1-score')"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Computation:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - compute on device: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528  - embedding storage: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 Model training base path: "vignettes/inst/muller-campaign-communication"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:10,528 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:12,908 epoch 1 - iter 9/91 - loss 1.15913798 - time (sec): 2.38 - samples/sec: 30.26 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:15,266 epoch 1 - iter 18/91 - loss 1.09388578 - time (sec): 4.74 - samples/sec: 30.40 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:17,464 epoch 1 - iter 27/91 - loss 0.98490597 - time (sec): 6.94 - samples/sec: 31.15 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:19,688 epoch 1 - iter 36/91 - loss 0.90666182 - time (sec): 9.16 - samples/sec: 31.44 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:21,874 epoch 1 - iter 45/91 - loss 0.86723306 - time (sec): 11.35 - samples/sec: 31.73 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:23,844 epoch 1 - iter 54/91 - loss 0.82877370 - time (sec): 13.32 - samples/sec: 32.44 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:26,208 epoch 1 - iter 63/91 - loss 0.82633138 - time (sec): 15.68 - samples/sec: 32.14 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:28,286 epoch 1 - iter 72/91 - loss 0.77545717 - time (sec): 17.76 - samples/sec: 32.44 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:30,617 epoch 1 - iter 81/91 - loss 0.75503448 - time (sec): 20.09 - samples/sec: 32.26 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:32,952 epoch 1 - iter 90/91 - loss 0.73309232 - time (sec): 22.42 - samples/sec: 32.11 - lr: 0.020000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:33,094 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:33,094 EPOCH 1 done: loss 0.7313 - lr: 0.020000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:33,994 DEV : loss 0.42103520035743713 - f1-score (micro avg)  0.8375</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:33,996  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:33,997 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:34,749 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:34,749 Loading model from best epoch ...</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:36,846 </span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,805 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,805 Corpus: 723 train + 80 dev + 85 test sentences</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,805 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,805 Train:  723 sentences</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806         (train_with_dev=False, train_with_test=False)</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 Training Params:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - learning_rate: "0.02" </span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - mini_batch_size: "8"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - max_epochs: "1"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - shuffle: "True"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 Plugins:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 Final evaluation on model from best epoch (best-model.pt)</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - metric: "('micro avg', 'f1-score')"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 Computation:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - compute on device: cpu</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806  - embedding storage: cpu</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 Model training base path: "vignettes/inst/muller-campaign-communication"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:24,806 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:27,810 epoch 1 - iter 9/91 - loss 1.15913798 - time (sec): 3.00 - samples/sec: 23.98 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:30,796 epoch 1 - iter 18/91 - loss 1.09388578 - time (sec): 5.99 - samples/sec: 24.04 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:33,867 epoch 1 - iter 27/91 - loss 0.98490597 - time (sec): 9.06 - samples/sec: 23.84 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:36,680 epoch 1 - iter 36/91 - loss 0.90666182 - time (sec): 11.87 - samples/sec: 24.26 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:39,241 epoch 1 - iter 45/91 - loss 0.86723306 - time (sec): 14.43 - samples/sec: 24.94 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:41,616 epoch 1 - iter 54/91 - loss 0.82877370 - time (sec): 16.81 - samples/sec: 25.70 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:44,421 epoch 1 - iter 63/91 - loss 0.82633138 - time (sec): 19.61 - samples/sec: 25.70 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:46,798 epoch 1 - iter 72/91 - loss 0.77545717 - time (sec): 21.99 - samples/sec: 26.19 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:49,348 epoch 1 - iter 81/91 - loss 0.75503448 - time (sec): 24.54 - samples/sec: 26.41 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:52,095 epoch 1 - iter 90/91 - loss 0.73309232 - time (sec): 27.29 - samples/sec: 26.38 - lr: 0.020000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:52,237 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:52,237 EPOCH 1 done: loss 0.7313 - lr: 0.020000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:53,332 DEV : loss 0.42103520035743713 - f1-score (micro avg)  0.8375</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:53,335  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:53,336 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:54,271 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:54,271 Loading model from best epoch ...</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:56,698 </span></span>
 <span><span class="co">#&gt; Results:</span></span>
 <span><span class="co">#&gt; - F-score (micro) 0.8235</span></span>
 <span><span class="co">#&gt; - F-score (macro) 0.8246</span></span>
@@ -4199,7 +4199,7 @@ classification.</p>
 <span><span class="co">#&gt;    macro avg     0.8412    0.8134    0.8246        85</span></span>
 <span><span class="co">#&gt; weighted avg     0.8235    0.8235    0.8205        85</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:36,846 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:56,699 ----------------------------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; $test_score</span></span>
 <span><span class="co">#&gt; [1] 0.8235294</span></span></code></pre></div>
 </div>
@@ -4237,7 +4237,7 @@ Corpus</p>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb114"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">new_corpus</span> <span class="op">&lt;-</span> <span class="fu">Corpus</span><span class="op">(</span>train<span class="op">=</span><span class="va">new_text</span>, test<span class="op">=</span><span class="va">old_test</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,416 No dev split found. Using 10% (i.e. 200 samples) of the train split as dev data</span></span></code></pre></div>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,412 No dev split found. Using 10% (i.e. 200 samples) of the train split as dev data</span></span></code></pre></div>
 <p><u><strong>Step 3</strong></u> Create a New Model Trainer with the
 Old Model and New Corpus</p>
 <div class="sourceCode" id="cb115"><pre class="downlit sourceCode r">
@@ -4248,8 +4248,8 @@ Old Model and New Corpus</p>
 <span>                  learning_rate<span class="op">=</span><span class="fl">0.002</span>, </span>
 <span>                  mini_batch_size<span class="op">=</span><span class="fl">8L</span>,  </span>
 <span>                  max_epochs<span class="op">=</span><span class="fl">1L</span><span class="op">)</span>    </span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 Model: "TextClassifier(</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,511 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 Model: "TextClassifier(</span></span>
 <span><span class="co">#&gt;   (embeddings): TransformerDocumentEmbeddings(</span></span>
 <span><span class="co">#&gt;     (model): DistilBertModel(</span></span>
 <span><span class="co">#&gt;       (embeddings): Embeddings(</span></span>
@@ -4289,49 +4289,49 @@ Old Model and New Corpus</p>
 <span><span class="co">#&gt;   (weights): None</span></span>
 <span><span class="co">#&gt;   (weight_tensor) None</span></span>
 <span><span class="co">#&gt; )"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 Corpus: 1800 train + 200 dev + 85 test sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 Train:  1800 sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497         (train_with_dev=False, train_with_test=False)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 Training Params:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497  - learning_rate: "0.002" </span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497  - mini_batch_size: "8"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497  - max_epochs: "1"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497  - shuffle: "True"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,497 Plugins:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 Final evaluation on model from best epoch (best-model.pt)</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498  - metric: "('micro avg', 'f1-score')"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 Computation:</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498  - compute on device: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498  - embedding storage: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 Model training base path: "vignettes/inst/new-muller-campaign-communication"</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:38,498 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:44,217 epoch 1 - iter 22/225 - loss 0.47686866 - time (sec): 5.72 - samples/sec: 30.78 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:50,714 epoch 1 - iter 44/225 - loss 0.47116069 - time (sec): 12.22 - samples/sec: 28.82 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:25:56,611 epoch 1 - iter 66/225 - loss 0.45405745 - time (sec): 18.11 - samples/sec: 29.15 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:03,364 epoch 1 - iter 88/225 - loss 0.42943519 - time (sec): 24.87 - samples/sec: 28.31 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:08,717 epoch 1 - iter 110/225 - loss 0.41669389 - time (sec): 30.22 - samples/sec: 29.12 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:15,096 epoch 1 - iter 132/225 - loss 0.41539676 - time (sec): 36.60 - samples/sec: 28.85 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:22,263 epoch 1 - iter 154/225 - loss 0.41510440 - time (sec): 43.77 - samples/sec: 28.15 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:27,879 epoch 1 - iter 176/225 - loss 0.41127944 - time (sec): 49.38 - samples/sec: 28.51 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:33,344 epoch 1 - iter 198/225 - loss 0.40708513 - time (sec): 54.85 - samples/sec: 28.88 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:39,464 epoch 1 - iter 220/225 - loss 0.39587166 - time (sec): 60.97 - samples/sec: 28.87 - lr: 0.002000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:40,837 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:40,837 EPOCH 1 done: loss 0.3941 - lr: 0.002000</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:43,394 DEV : loss 0.4037041962146759 - f1-score (micro avg)  0.85</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:43,398  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:43,400 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:44,094 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:44,095 Loading model from best epoch ...</span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:46,229 </span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 Corpus: 1800 train + 200 dev + 85 test sentences</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 Train:  1800 sentences</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512         (train_with_dev=False, train_with_test=False)</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 Training Params:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512  - learning_rate: "0.002" </span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512  - mini_batch_size: "8"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512  - max_epochs: "1"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512  - shuffle: "True"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,512 Plugins:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 Final evaluation on model from best epoch (best-model.pt)</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513  - metric: "('micro avg', 'f1-score')"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 Computation:</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513  - compute on device: cpu</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513  - embedding storage: cpu</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 Model training base path: "vignettes/inst/new-muller-campaign-communication"</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:17:58,513 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:05,217 epoch 1 - iter 22/225 - loss 0.47686866 - time (sec): 6.70 - samples/sec: 26.26 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:13,645 epoch 1 - iter 44/225 - loss 0.47116069 - time (sec): 15.13 - samples/sec: 23.26 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:20,886 epoch 1 - iter 66/225 - loss 0.45405745 - time (sec): 22.37 - samples/sec: 23.60 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:28,480 epoch 1 - iter 88/225 - loss 0.42943519 - time (sec): 29.97 - samples/sec: 23.49 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:35,170 epoch 1 - iter 110/225 - loss 0.41669389 - time (sec): 36.66 - samples/sec: 24.01 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:42,109 epoch 1 - iter 132/225 - loss 0.41539676 - time (sec): 43.60 - samples/sec: 24.22 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:49,725 epoch 1 - iter 154/225 - loss 0.41510440 - time (sec): 51.21 - samples/sec: 24.06 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:18:56,446 epoch 1 - iter 176/225 - loss 0.41127944 - time (sec): 57.93 - samples/sec: 24.30 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:03,110 epoch 1 - iter 198/225 - loss 0.40708513 - time (sec): 64.60 - samples/sec: 24.52 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:10,798 epoch 1 - iter 220/225 - loss 0.39587166 - time (sec): 72.28 - samples/sec: 24.35 - lr: 0.002000 - momentum: 0.000000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:12,693 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:12,693 EPOCH 1 done: loss 0.3941 - lr: 0.002000</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:16,390 DEV : loss 0.4037041962146759 - f1-score (micro avg)  0.85</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:16,396  - 0 epochs without improvement</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:16,401 saving best model</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:17,409 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:17,410 Loading model from best epoch ...</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:19,912 </span></span>
 <span><span class="co">#&gt; Results:</span></span>
 <span><span class="co">#&gt; - F-score (micro) 0.8706</span></span>
 <span><span class="co">#&gt; - F-score (macro) 0.8779</span></span>
@@ -4348,7 +4348,7 @@ Old Model and New Corpus</p>
 <span><span class="co">#&gt;    macro avg     0.8923    0.8674    0.8779        85</span></span>
 <span><span class="co">#&gt; weighted avg     0.8755    0.8706    0.8718        85</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 2025-10-29 01:26:46,229 ----------------------------------------------------------------------------------------------------</span></span>
+<span><span class="co">#&gt; 2025-10-29 03:19:19,912 ----------------------------------------------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; $test_score</span></span>
 <span><span class="co">#&gt; [1] 0.8705882</span></span></code></pre></div>
 </div>
@@ -4646,7 +4646,7 @@ tokens_context function from the conText package.</p>
 <span><span class="va">toks_nostop_feats</span> <span class="op">&lt;-</span> <span class="fu">tokens_select</span><span class="op">(</span><span class="va">toks_nostop</span>, <span class="va">feats</span>, padding <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># build a tokenized corpus of contexts surrounding the target term "immigration"</span></span>
-<span><span class="va">immig_toks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/tokens_context.html" class="external-link">tokens_context</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">toks_nostop_feats</span>, pattern <span class="op">=</span> <span class="st">"immigr*"</span>, window <span class="op">=</span> <span class="fl">6L</span><span class="op">)</span></span>
+<span><span class="va">immig_toks</span> <span class="op">&lt;-</span> <span class="fu">tokens_context</span><span class="op">(</span>x <span class="op">=</span> <span class="va">toks_nostop_feats</span>, pattern <span class="op">=</span> <span class="st">"immigr*"</span>, window <span class="op">=</span> <span class="fl">6L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 125 instances of "immigrant" found.</span></span>
 <span><span class="co">#&gt; 288 instances of "immigrants" found.</span></span>
 <span><span class="co">#&gt; 924 instances of "immigration" found.</span></span>
@@ -4687,7 +4687,7 @@ corresponding token text.</p>
 <div class="sourceCode" id="cb125"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fasttext_subset</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/process_embeddings.html">process_embeddings</a></span><span class="op">(</span><span class="va">sentence</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Extracting token embeddings...</span></span>
-<span><span class="co">#&gt; Converting embeddings to matrix format...Processing completed in 3.219 seconds</span></span>
+<span><span class="co">#&gt; Converting embeddings to matrix format...Processing completed in 4.479 seconds</span></span>
 <span><span class="co">#&gt; Generated embedding matrix with 500 tokens and 300 dimensions</span></span></code></pre></div>
 <p><u><strong>Step 3</strong></u> Computing Context-Specific Word
 Embeddings Using FastText</p>
@@ -4705,7 +4705,7 @@ information.</p>
 <span>                tri <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>           </span>
 <span></span>
 <span><span class="co"># Transform pre-trained Glove embeddings using co-occurrence information</span></span>
-<span><span class="va">ft_transform</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/compute_transform.html" class="external-link">compute_transform</a></span><span class="op">(</span></span>
+<span><span class="va">ft_transform</span> <span class="op">&lt;-</span> <span class="fu">compute_transform</span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="va">toks_fcm</span>,                    </span>
 <span>    pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>,        </span>
 <span>    weighting <span class="op">=</span> <span class="st">'log'</span>                </span>
@@ -4714,7 +4714,7 @@ information.</p>
 embeddings.</p>
 <div class="sourceCode" id="cb127"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Calculate Document Embedding Matrix (DEM) using transformed FastText embeddings</span></span>
-<span><span class="va">immig_dem_ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/dem.html" class="external-link">dem</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_dfm</span>, </span>
+<span><span class="va">immig_dem_ft</span> <span class="op">&lt;-</span> <span class="fu">dem</span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_dfm</span>, </span>
 <span>                    pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>, </span>
 <span>                    transform <span class="op">=</span> <span class="cn">TRUE</span>, </span>
 <span>                    transform_matrix <span class="op">=</span> <span class="va">ft_transform</span>, </span>
