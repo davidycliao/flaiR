@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>An R Wrapper for Accessing Flair NLP Library • flaiR</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
-<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" sizes="any" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
@@ -18,8 +18,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="An R Wrapper for Accessing Flair NLP Library">
-<meta name="description" content="Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flairs NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flairs functionality. Users need Python (&gt;= 3.9.0) with PyTorch (&gt;= 2.2.0), Transformers (&gt;= 4.37.2), and Flair (&gt;= 0.11.3) installed in their system. The package automatically checks and validates the Python environment during loading, ensuring all required dependencies are properly configured.">
-<meta property="og:description" content="Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flairs NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flairs functionality. Users need Python (&gt;= 3.9.0) with PyTorch (&gt;= 2.2.0), Transformers (&gt;= 4.37.2), and Flair (&gt;= 0.11.3) installed in their system. The package automatically checks and validates the Python environment during loading, ensuring all required dependencies are properly configured.">
+<meta name="description" content="Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flairs NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flairs functionality. Python dependencies are declared through reticulate and prepared on first use. The supported environment uses Python 3.9 through 3.12, Flair 0.15.1, PyTorch (&gt;= 2.2.2, &lt; 2.6), and Transformers (&gt;= 4.37.2, &lt; 4.50).">
+<meta property="og:description" content="Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flairs NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flairs functionality. Python dependencies are declared through reticulate and prepared on first use. The supported environment uses Python 3.9 through 3.12, Flair 0.15.1, PyTorch (&gt;= 2.2.2, &lt; 2.6), and Transformers (&gt;= 4.37.2, &lt; 4.50).">
 <meta property="og:image" content="https://davidycliao.github.io/flaiR/logo.png">
 <!-- Global site tag (gtag.js) - Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-3ZG40PPG98"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -27,7 +27,7 @@
   gtag('js', new Date());
 
   gtag('config', 'G-3ZG40PPG98');
-</script><script defer data-domain="{YOUR DOMAIN},all.tidyverse.org" src="https://plausible.io/js/plausible.js"></script>
+</script>
 </head>
 <body>
     <a href="#container" class="visually-hidden-focusable">Skip to content</a>
@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="index.html">flaiR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.8</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,12 +58,12 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorial" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-project-diagram"></span> Tutorial</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorial">
-<li><a class="dropdown-item" href="articles/tutorial.html#introduction">Introduction</a></li>
+<li><a class="dropdown-item" href="articles/tutorial.html#flair-nlp-and-flair-for-social-science">Introduction</a></li>
     <li><a class="dropdown-item" href="articles/tutorial.html#sentence-and-token">Sentence and Token</a></li>
     <li><a class="dropdown-item" href="articles/tutorial.html#sequence-taggings">Sequence Taggings</a></li>
-    <li><a class="dropdown-item" href="articles/tutorial.html#performing-ner-tasks">Performing NER Tasks</a></li>
-    <li><a class="dropdown-item" href="articles/tutorial.html#the-overview-of-embeddings">The Overview of Embedding</a></li>
-    <li><a class="dropdown-item" href="articles/tutorial.html#embedding">Embeddings Example</a></li>
+    <li><a class="dropdown-item" href="articles/tutorial.html#tag-entities-in-text">Performing NER Tasks</a></li>
+    <li><a class="dropdown-item" href="articles/tutorial.html#the-overview-of-embedding">The Overview of Embedding</a></li>
+    <li><a class="dropdown-item" href="articles/tutorial.html#embedding-examples">Embeddings Example</a></li>
     <li><a class="dropdown-item" href="articles/tutorial.html#training-a-binary-classifier">Training a Binary Classifier</a></li>
     <li><a class="dropdown-item" href="articles/tutorial.html#training-rnns">Training RNNs</a></li>
     <li><a class="dropdown-item" href="articles/tutorial.html#finetune-transformers">Finetune Transformers </a></li>
@@ -79,8 +79,9 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-newspaper-o"></span> News</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-news">
-<li><a class="dropdown-item" href="news/index.html#flair-007-2025-01-06">0.1.7</a></li>
-    <li><a class="dropdown-item" href="news/index.html#flair-007-2024-12-26">0.0.7</a></li>
+<li><a class="dropdown-item" href="news/index.html#flair-018-development">0.1.8 (development)</a></li>
+    <li><a class="dropdown-item" href="news/index.html#flair-017-2025-01-06">0.1.7</a></li>
+    <li><a class="dropdown-item" href="news/index.html#flair-007-2024-12-31">0.0.7</a></li>
     <li><a class="dropdown-item" href="news/index.html#flair-006-2023-10-29">0.0.6</a></li>
     <li><a class="dropdown-item" href="news/index.html#flair-005-2023-10-01">0.0.5</a></li>
     <li><a class="dropdown-item" href="news/index.html#flair-003-2023-09-10">0.0.3</a></li>
@@ -98,195 +99,151 @@
 </nav><div class="container template-home" id="container">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level2">
-<h2 id="flairr-an-r-wrapper-for-accessing-flair-nlp-library-">
-<u><code>flairR</code></u>: An R Wrapper for Accessing Flair NLP Library <img src="reference/figures/logo.png" align="right" width="180"><a class="anchor" aria-label="anchor" href="#flairr-an-r-wrapper-for-accessing-flair-nlp-library-"></a>
+<h2 id="flair-an-r-wrapper-for-accessing-flair-nlp-library-">
+<u><code>flaiR</code></u>: An R Wrapper for Accessing Flair NLP Library <img src="reference/figures/logo.png" alt="flaiR logo" align="right" width="180"><a class="anchor" aria-label="anchor" href="#flair-an-r-wrapper-for-accessing-flair-nlp-library-"></a>
 </h2>
-<p><a href="https://github.com/davidycliao/flaiR/actions/workflows/r_macos.yml" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/r_macos.yml/badge.svg" alt="R-MacOS"></a> <a href="https://github.com/davidycliao/flaiR/actions/workflows/r_ubuntu.yaml" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/r_ubuntu.yaml/badge.svg" alt="R-ubuntu"></a> <a href="https://github.com/davidycliao/flaiR/actions/workflows/r_window.yml" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/r_window.yml/badge.svg" alt="R-Windows"></a> <a href="https://github.com/davidycliao/flaiR" class="external-link"><img src="https://img.shields.io/badge/R-package-blue" alt="R"></a> <a href="https://github.com/davidycliao/flaiR/pkgs/container/flair-rstudio" class="external-link"><img src="https://img.shields.io/badge/Docker-ghcr.io-blue?logo=docker" alt="Docker Image"></a> <a href="https://codecov.io/gh/davidycliao/flaiR" class="external-link"><img src="https://codecov.io/gh/davidycliao/flaiR/graph/badge.svg?token=CPIBIB6L78" alt="codecov"></a> <a href="https://www.codefactor.io/repository/github/davidycliao/flair" class="external-link"><img src="https://www.codefactor.io/repository/github/davidycliao/flair/badge" alt="CodeFactor"></a></p>
+<p><a href="https://github.com/davidycliao/flaiR/actions/workflows/python-dependencies.yml?query=branch%3Adevelop" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/python-dependencies.yml/badge.svg?branch=develop&amp;event=push" alt="Python dependency compatibility"></a> <a href="https://github.com/davidycliao/flaiR" class="external-link"><img src="https://img.shields.io/badge/R-package-blue" alt="R"></a> <a href="https://github.com/davidycliao/flaiR/pkgs/container/flair-rstudio" class="external-link"><img src="https://img.shields.io/badge/Docker-ghcr.io-blue?logo=docker" alt="Docker Image"></a> <a href="https://codecov.io/gh/davidycliao/flaiR" class="external-link"><img src="https://codecov.io/gh/davidycliao/flaiR/graph/badge.svg?token=CPIBIB6L78" alt="codecov"></a> <a href="https://www.codefactor.io/repository/github/davidycliao/flair" class="external-link"><img src="https://www.codefactor.io/repository/github/davidycliao/flair/badge" alt="CodeFactor"></a></p>
 <!-- [![R](https://img.shields.io/badge/R-package-blue)](https://github.com/davidycliao/flaiR) -->
 <!-- [![flaiR-Docker](https://github.com/davidycliao/flaiR/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/davidycliao/flaiR/actions/workflows/docker-publish.yml) -->
 <!-- <!-- ![ARM64](https://img.shields.io/badge/ARM64-M1|M2-success?logo=arm) -->
 <!-- [![R](https://img.shields.io/badge/R-package-blue)](https://github.com/davidycliao/flaiR) -->
 <!-- [![Docker Image](https://img.shields.io/badge/Docker-ghcr.io-blue?logo=docker)](https://github.com/davidycliao/flaiR/pkgs/container/flair) -->
 <!-- README.md is generated from README.Rmd. Please edit that file -->
+<div style="text-align: justify">
 <p><strong>flaiR</strong> is an R package that provides convenient access to <a href="https://github.com/flairNLP/flair" class="external-link">flairNLP/flair</a>, a powerful Python-based NLP toolkit developed <a href="https://engineering.zalando.com/posts/2018/11/zalando-research-releases-flair.html" class="external-link">Zalando Research</a>.</p>
 <p>flaiR R package provides R-friendly wrapper functions integrated with R community packages for quantitative text analysis.</p>
 <!-- Through **flaiR**, R users can easily utilize and combine various word embeddings, train deep learning models, and fine-tune the latest transformer models from Hugging Face, bridging advanced NLP techniques with popular quantitative text analysis toolkits like quanteda in the R environment. -->
 <!-- Our team trains and fine-tunes the models with Flair in [our projects](). -->
+</div>
 <p><br></p>
 </div>
 <div class="section level2">
 <h2 id="some-useful-cases">Some Useful Cases<a class="anchor" aria-label="anchor" href="#some-useful-cases"></a>
 </h2>
 <ul>
-<li><p><a href="https://davidycliao.github.io/flaiR/articles/tutorial.html#embedding">Working Various Embedding Framework in R</a></p></li>
+<li><p><a href="https://davidycliao.github.io/flaiR/articles/tutorial.html#embedding-examples">Working Various Embedding Framework in R</a></p></li>
 <li><p><a href="https://davidycliao.github.io/flaiR/articles/tutorial.html#extending-contexts-embedding-regression">Beyond the ‘à la carte’ Embeddings Regression</a></p></li>
 <li><p><a href="https://davidycliao.github.io/flaiR/articles/tutorial.html#finetune-transformers">Finetune Transformers in R</a></p></li>
 </ul>
-<p>For more detailed tutorial instructions, please visit <a href="https://davidycliao.github.io/flaiR/articles/tutorial.html#introduction">Flair NLP and flaiR for Social Science</a>.</p>
+<p>For more detailed tutorial instructions, please visit <a href="https://davidycliao.github.io/flaiR/articles/tutorial.html#flair-nlp-and-flair-for-social-science">Flair NLP and flaiR for Social Science</a>.</p>
 <p><br></p>
 </div>
 <div class="section level2">
-<h2 id="required-softwares">Required Softwares<a class="anchor" aria-label="anchor" href="#required-softwares"></a>
+<h2 id="requirements">Requirements<a class="anchor" aria-label="anchor" href="#requirements"></a>
 </h2>
 <ul>
-<li>Python &gt;= 3.9 (Python 3.10 is recommended)</li>
-<li>R &gt;= 4.1.3</li>
-<li>Rstudio</li>
+<li>R &gt;= 4.1.3 and reticulate &gt;= 1.41.</li>
+<li>Python 3.9–3.12 for NLP tasks; Python 3.11 is recommended.</li>
+<li>Windows, macOS (Intel or Apple Silicon), or Linux. A GPU and RStudio are optional.</li>
 </ul>
-<p><strong>Operation Systems</strong></p>
-<table class="table">
-<colgroup>
-<col style="width: 13%">
-<col style="width: 40%">
-<col style="width: 23%">
-<col style="width: 23%">
-</colgroup>
-<thead><tr>
-<th>
-OS
-</th>
-<th>
-R Versions
-</th>
-<th>
-Python Version
-</th>
-<th>
-CI Status
-</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>
-Mac
-</td>
-<td>
-4.1.3, 4.2.3, 4.3.2 and recent
-</td>
-<td>
-3.10.x, 3.9
-</td>
-<td>
-<a href="https://github.com/davidycliao/flaiR/actions/workflows/r_macos.yml" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/r_macos.yml/badge.svg" alt="R-MacOS"></a>
-</td>
-</tr>
-<tr>
-<td>
-Windows
-</td>
-<td>
-4.1.3, 4.2.3, 4.3.2 and recent
-</td>
-<td>
-3.10.x, 3.9
-</td>
-<td>
-<a href="https://github.com/davidycliao/flaiR/actions/workflows/r_window.yml" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/r_window.yml/badge.svg" alt="R-Windows"></a>
-</td>
-</tr>
-<tr>
-<td>
-Ubuntu
-</td>
-<td>
-4.1.3, 4.2.3, 4.3.2 and recent
-</td>
-<td>
-3.10.x, 3.9
-</td>
-<td>
-<a href="https://github.com/davidycliao/flaiR/actions/workflows/r_ubuntu.yaml" class="external-link"><img src="https://github.com/davidycliao/flaiR/actions/workflows/r_ubuntu.yaml/badge.svg" alt="R-ubuntu"></a>
-</td>
-</tr>
-</tbody>
-</table>
-<p>*: <em>On R 4.2.1 and 4.0.5, particularly when using the Matrix package on ARM 64 architecture Macs (M1/M2/M3), compatibility issues with gfortran may occur. It’s recommended to avoid these versions.</em></p>
-<p><br></p>
+<p>On Linux, compiling R dependencies from source requires libpng development headers (<code>libpng-dev</code> on Ubuntu/Debian). When using the system Python, its development package must also provide the shared library used by reticulate (<code>python3-dev</code> for the default Ubuntu/Debian Python). The Docker image installs both packages automatically.</p>
 </div>
 <div class="section level2">
-<h2 id="fast-install-flair-with-remotes">Fast Install flaiR with <code>remotes</code>
-<a class="anchor" aria-label="anchor" href="#fast-install-flair-with-remotes"></a>
+<h2 id="install-flair-from-github">Install flaiR from GitHub<a class="anchor" aria-label="anchor" href="#install-flair-from-github"></a>
 </h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"davidycliao/flaiR"</span>, ref <span class="op">=</span> <span class="st">"develop"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span></code></pre></div>
+<p>These instructions install the development version checked below. Installation from the default GitHub branch may use different setup steps.</p>
+<p>Loading the R package does not initialize Python or install Python packages. When no Python environment has been selected, reticulate prepares an isolated managed environment on the first NLP call:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flair_data.sentence.html">flair_data.Sentence</a></span><span class="op">(</span><span class="st">"Flair is ready."</span><span class="op">)</span></span></code></pre></div>
+<p>The first use requires internet access to install Python dependencies. Loading a pretrained tagger or embedding model can download additional model files; later calls reuse the caches.</p>
+<p>To prepare a persistent environment explicitly, use a fresh R session:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/install_flair.html">install_flair</a></span><span class="op">(</span>envname <span class="op">=</span> <span class="st">"r-flair"</span>, python_version <span class="op">=</span> <span class="st">"3.11"</span><span class="op">)</span></span>
+<span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">use_virtualenv</a></span><span class="op">(</span><span class="st">"r-flair"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Select the environment before the first Python call. Restart R before switching from a Python environment that has already initialized. For an existing custom environment, set <code>RETICULATE_PYTHON</code> or call <code><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">reticulate::use_virtualenv()</a></code> before using an NLP function; flaiR preserves that choice. R and Python must use the same architecture, such as ARM64 for both on Apple Silicon.</p>
+<p>The shared Python dependency specification is <a href="https://github.com/davidycliao/flaiR/blob/develop/inst/python/requirements.txt" class="external-link"><code>inst/python/requirements.txt</code></a>. It selects Flair 0.15.1 with word embeddings, Gensim &gt;= 4.4, and SentencePiece 0.2.1. The PyTorch, Transformers, and NumPy upper bounds preserve compatibility with Intel Mac PyTorch wheels. Tokenizers and other transitive dependencies are resolved with Flair and Transformers rather than installed separately.</p>
+<p>For a Python environment managed outside R, install the same requirements from a checkout:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span></code></pre></div>
+<p>To pass a private package index or other pip options to the explicit installer:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/install_flair.html">install_flair</a></span><span class="op">(</span>pip_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"--index-url"</span>, <span class="st">"https://your-package-index/simple"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
+<h3 id="verify-your-installation">Verify your installation<a class="anchor" aria-label="anchor" href="#verify-your-installation"></a>
 </h3>
-<p>Before installing flaiR, ensure you have Python (&gt;= 3.9.0) and the following Python dependencies: - PyTorch (&gt;= 2.2.0) - Transformers (&gt;= 4.37.2) - Flair (&gt;= 0.11.3)</p>
-<p><u>Step 1</u>: Install and Load <code>reticulate</code> Package</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Install reticulate package</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"reticulate"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># Load reticulate library</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">library</span>(reticulate)</span></code></pre></div>
-<p><u>Step 2</u>: Check Existing Python Configuration</p>
-<p>If not, recommend referring to <a href="https://davidycliao.github.io/flaiR/articles/quickstart.html#option-1-fast-install-flair-and-python-with-reticulate">the Quick Start-flaiR Installation</a>. This quick install guide provides step-by-step instructions for installing recommended Python with reticulate.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">py_config</span>()</span></code></pre></div>
-<p>To install flaiR package</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"davidycliao/flaiR"</span>, <span class="at">force =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">library</span>(flaiR)</span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; Environment Information:</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; OS: Darwin (15.2)</span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; Using existing Python: /usr/local/bin/python3.10</span></span>
-<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; Python               ✓  3.10</span></span>
-<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; GPU                  ✓  Mac MPS</span></span>
-<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; PyTorch              ✓  2.2.2</span></span>
-<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; Transformers         ✓  4.40.1</span></span>
-<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; Flair NLP            ✓  0.13.1</span></span>
-<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; Word Embeddings      ✓  4.3.2</span></span>
-<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; flaiR: An R Wrapper for Accessing Flair NLP 0.13.1</span></span></code></pre></div>
-<p>If you have never used gensim before and gensim dependencies are not detected, you will see a message like:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co">#&gt; Environment Information:</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; OS: Darwin (15.2)</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; Using existing Python: /usr/local/bin/python3.10</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; Python               ✓  3.10</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; GPU                  ✓  Mac MPS</span></span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; PyTorch              ✓  2.2.2</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; Transformers         ✓  4.40.1</span></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; Flair NLP            ✓  0.13.1</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Word Embeddings      ✗  Not Available</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; Word embeddings feature is not detected.</span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; Install with:</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; In R:</span></span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt;  reticulate::py_install('flair[word-embeddings]', pip = TRUE)</span></span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;  system(paste(Sys.which('python3'), '-m pip install flair[word-embeddings]'))</span></span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a></span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; In terminal:</span></span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;  pip install flair[word-embeddings]</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; flaiR: An R Wrapper for Accessing Flair NLP 0.13.1</span></span></code></pre></div>
-<p><br></p>
+<p>Check the selected Python environment, then tokenize a sentence without loading a pretrained model:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">status</span><span class="op">$</span><span class="va">status</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="va">status</span><span class="op">$</span><span class="va">message</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flair_data.sentence.html">flair_data.Sentence</a></span><span class="op">(</span><span class="st">"Flair is ready."</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4L</span><span class="op">)</span></span></code></pre></div>
+<p>If no environment has been selected, this check prepares the managed environment on first use and requires internet access.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="installation-with-docker">Installation with Docker<a class="anchor" aria-label="anchor" href="#installation-with-docker"></a>
 </h2>
-<ul>
-<li><strong>Intel/AMD Processors:</strong></li>
-</ul>
-<!-- --><div class="sourceCode" id="cb5"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Pull image</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>docker pull ghcr.io<span class="sc">/</span>davidycliao<span class="sc">/</span>flair<span class="sc">-</span>rstudio<span class="sc">:</span>latest</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Run container</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>docker run <span class="sc">-</span>d <span class="sc">-</span>p <span class="dv">8787</span><span class="sc">:</span><span class="dv">8787</span> <span class="sc">--</span>user root <span class="sc">--</span>name flair<span class="sc">-</span>rstudio ghcr.io<span class="sc">/</span>davidycliao<span class="sc">/</span>flair<span class="sc">-</span>rstudio<span class="sc">:</span>latest</span></code></pre></div>
-<ul>
-<li><strong>Apple Silicon (M1/M2 Mac):</strong></li>
-</ul>
-<!-- --><div class="sourceCode" id="cb6"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Pull image</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>docker pull <span class="sc">--</span>platform linux<span class="sc">/</span>amd64 ghcr.io<span class="sc">/</span>davidycliao<span class="sc">/</span>flair<span class="sc">-</span>rstudio<span class="sc">:</span>latest</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Run container</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>docker run <span class="sc">-</span>d <span class="sc">-</span>p <span class="dv">8787</span><span class="sc">:</span><span class="dv">8787</span> <span class="sc">--</span>platform linux<span class="sc">/</span>amd64 <span class="sc">--</span>user root <span class="sc">--</span>name flair<span class="sc">-</span>rstudio ghcr.io<span class="sc">/</span>davidycliao<span class="sc">/</span>flair<span class="sc">-</span>rstudio<span class="sc">:</span>latest</span></code></pre></div>
-<p>After running these commands in terminal (or powershell), open your browser and navigate to <a href="http://localhost:8787" class="external-link"><code>http://localhost:8787</code></a> to access RStudio Server. For detailed installation instructions, please visit <a href="https://davidycliao.github.io/flaiR/articles/quickstart.html#flair-installation">Quick Start Guide</a>.</p>
+<p>Build the image from the current checkout to include this version of the R package and the shared Python dependencies:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> flair-rstudio .</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8787:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio flair-rstudio</span></code></pre></div>
+<p>The image uses CPU PyTorch and includes flaiR. The default build uses the host architecture, including native ARM64 on Apple Silicon. To select a target, add <code>--platform linux/amd64</code> or <code>--platform linux/arm64</code> to the build command. Open <a href="http://localhost:8787" class="external-link uri">http://localhost:8787</a> and log in as <code>rstudio</code> with the password supplied above. Model files are downloaded when first requested.</p>
+</div>
+<div class="section level2">
+<h2 id="tested-environments">Tested environments<a class="anchor" aria-label="anchor" href="#tested-environments"></a>
+</h2>
+<p>The following local checks were completed on <strong>2026-12-13</strong> using the <strong>flaiR 0.1.8 development checkout</strong>, including changes that had not yet been committed. These results describe that checkout; they do not certify a published GitHub release or a CI run.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Environment</th>
+<th>Python</th>
+<th>Validation completed</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>macOS Apple Silicon</td>
+<td>3.9, 3.10, 3.11, 3.12</td>
+<td>Clean virtualenv installation, dependency checks, and R/Flair integration</td>
+</tr>
+<tr>
+<td>macOS Apple Silicon, managed environment</td>
+<td>3.12.16</td>
+<td>First-use Python and dependency installation, dependency checks, and R/Flair integration</td>
+</tr>
+<tr>
+<td>macOS Intel via Rosetta</td>
+<td>3.12</td>
+<td>x86_64 Python installation, dependency checks, and Python backend; Intel R integration was not tested</td>
+</tr>
+<tr>
+<td>Linux ARM64 Docker</td>
+<td>3.12.3</td>
+<td>Image build and R/Flair integration in an ARM64 VM</td>
+</tr>
+<tr>
+<td>Linux x64 Docker via emulation</td>
+<td>3.12.3</td>
+<td>Image build and R/Flair integration on an ARM64 host</td>
+</tr>
+<tr>
+<td>Windows x64</td>
+<td>3.9, 3.10, 3.11, 3.12</td>
+<td>Dependency resolution and core binary wheel availability only; installation and runtime were not tested</td>
+</tr>
+</tbody>
+</table>
+<p>The explicit <code><a href="reference/install_flair.html">install_flair()</a></code> installer was tested with Python 3.10.13 in a fresh environment. R integration checks covered environment validation, tokenization, sentence splitting, and token embedding conversion; the managed environment check covered environment validation and tokenization. All installed Mac Python environments also passed dependency checks.</p>
+<p>Dependency resolution and binary wheel selection for the core compiled packages passed for Python 3.9–3.12 on macOS Intel, Windows x64, Linux x64, and Linux ARM64 (16 combinations). Resolution alone does not verify installation or execution. Intel Mac selected PyTorch 2.2.2; the other tested environments selected 2.5.1 (CPU wheels on Linux x64 and Windows).</p>
+<p>The Mac R checks used R 4.4.1 and reticulate 1.45; Docker used R 4.4.3 and reticulate 1.47. Docker builds reused cached layers, and container runtime checks ran offline on CPU. Conda, GPU execution, and the minimum declared R/reticulate versions were not covered by these checks.</p>
 <p><br></p>
 </div>
 <div class="section level2">
 <h2 id="contribution-and-open-source">Contribution and Open Source<a class="anchor" aria-label="anchor" href="#contribution-and-open-source"></a>
 </h2>
+<div style="text-align: justify">
 <p>R developers who want to contribute to <code>flaiR</code> are welcome – flaiR is an open source project. We warmly invite R users who share similar interests to join in contributing to this package. Please feel free to shoot me an email us to collaborate on the task. Contributions – whether they be comments, code suggestions, tutorial examples, or forking the repository – are greatly appreciated. Please note that the <code>flaiR</code> is released with the <a href="https://github.com/davidycliao/flaiR/blob/master/CONDUCT.md" class="external-link">Contributor Code of Conduct</a>. By contributing to this project, you agree to abide by its terms.</p>
 <p>The primary communication channel for R users can be found <a href="https://github.com/davidycliao/flaiR/discussions" class="external-link">here</a>. Please feel free to share your insights on the <a href="https://github.com/davidycliao/flaiR/discussions" class="external-link">Discussion</a> page and report any issues related to the R interface in the <a href="https://github.com/davidycliao/flaiR/issues" class="external-link">Issue</a> section. If the issue pertains to the actual implementation of Flair in Python, please submit a pull request to the offical <a href="https://github.com/flairnlp/flair" class="external-link">flair NLP</a>.</p>
+</div>
 <p><br></p>
 </div>
 
@@ -344,7 +301,7 @@ Ubuntu
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
 </div>
 
   </div></footer>
