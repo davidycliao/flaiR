@@ -6,7 +6,7 @@
 #'
 #' @param sentence A Flair sentence object containing tokens with embeddings.
 #'        The sentence object should have a 'tokens' attribute, where each token
-#'        has both an 'embedding' (with numpy() method) and 'text' attribute.
+#'        has both a PyTorch 'embedding' tensor and 'text' attribute.
 #' @param verbose Logical indicating whether to print progress messages. Default is FALSE.
 #'
 #' @return A matrix where:
@@ -17,6 +17,10 @@
 #'   }
 #'
 #' @details
+#' Tensor values are detached and moved to CPU for conversion to an R matrix.
+#' This supports device tensors and tensors with gradients without modifying
+#' the original embedding tensor.
+#'
 #' The function will throw errors in the following cases:
 #'   \itemize{
 #'     \item If sentence is NULL or has no tokens
@@ -60,10 +64,11 @@ process_embeddings <- function(sentence, verbose = FALSE) {
   if (verbose) message("Extracting token embeddings...")
   sen_list <- list()
   for (i in seq_along(sentence$tokens)) {
-    if (is.null(sentence$tokens[[i]]$embedding$numpy())) {
+    embedding_array <- sentence$tokens[[i]]$embedding$detach()$cpu()$numpy()
+    if (is.null(embedding_array)) {
       stop(sprintf("No embedding found for token at position %d", i))
     }
-    sen_list[[i]] <- as.vector(sentence$tokens[[i]]$embedding$numpy())
+    sen_list[[i]] <- as.vector(embedding_array)
   }
 
   # Extract token texts for labeling
@@ -131,7 +136,7 @@ process_embeddings <- function(sentence, verbose = FALSE) {
   }
 
   # Get numpy representation
-  embedding_array <- try(first_token$embedding$numpy(), silent = TRUE)
+  embedding_array <- try(first_token$embedding$detach()$cpu()$numpy(), silent = TRUE)
 
   # Check if embedding is valid (not numeric(0) and has values)
   if (inherits(embedding_array, "try-error") ||

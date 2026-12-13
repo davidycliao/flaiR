@@ -77,7 +77,8 @@ For more detailed tutorial instructions, please visit [Flair NLP and flaiR for S
 ## Requirements
 
 - R >= 4.1.3 and reticulate >= 1.41.
-- Python 3.9–3.12 for NLP tasks; Python 3.11 is recommended.
+- Modern profile: Python 3.11–3.12; macOS requires native Apple Silicon and macOS 14+.
+- Legacy profile: Python 3.9–3.12, including Intel Macs and older macOS.
 - Windows, macOS (Intel or Apple Silicon), or Linux. A GPU and RStudio are optional.
 
 On Linux, compiling R dependencies from source requires libpng development
@@ -86,11 +87,15 @@ development package must also provide the shared library used by reticulate
 (`python3-dev` for the default Ubuntu/Debian Python). The Docker image
 installs both packages automatically.
 
-The current cross-platform dependency profile includes older releases with
-known security advisories. Load only model artifacts from trusted sources;
-Flair checkpoint loading can execute Python code. Read the
-[security and model-file guidance](https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md)
-before preparing an environment or loading pretrained models.
+On Linux ARM64, R's system OpenBLAS can conflict with the Torch CPU wheel.
+The Docker image handles this at startup. For a native R or RStudio session,
+follow the [OpenBLAS startup instructions](https://davidycliao.github.io/flaiR/articles/quickstart.html#linux-arm64-and-openblas)
+if importing Torch reports an undefined `sbgemm_` symbol.
+
+The modern profile uses newer PyTorch releases; the legacy profile retains
+older dependencies with known security advisories. Both require trusted model
+artifacts because Flair checkpoint loading can execute Python code. Read the
+[security and model-file guidance](https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md).
 
 ## Install flaiR from GitHub
 
@@ -104,8 +109,8 @@ These instructions install the development version checked below. Installation
 from the default GitHub branch may use different setup steps.
 
 Loading the R package does not initialize Python or install Python packages.
-When no Python environment has been selected, reticulate prepares an isolated
-managed environment on the first NLP call:
+When no existing Python environment is selected or discovered, reticulate can
+prepare an isolated managed environment on the first NLP call:
 
 ```r
 sentence <- flair_data.Sentence("Flair is ready.")
@@ -114,6 +119,12 @@ sentence <- flair_data.Sentence("Flair is ready.")
 The first use requires internet access to install Python dependencies. Loading a
 pretrained tagger or embedding model can download additional model files; later
 calls reuse the caches.
+
+A project `.venv` can be discovered automatically. To request the managed
+environment explicitly, use a fresh R session and set
+`Sys.setenv(RETICULATE_USE_MANAGED_VENV = "yes")` before loading flaiR. An explicit
+`RETICULATE_PYTHON` selection takes precedence; update or unset it first when
+changing the intended environment.
 
 To prepare a persistent environment explicitly, use a fresh R session:
 
@@ -131,19 +142,48 @@ using an NLP function; flaiR preserves that choice.
 R and Python must use the same architecture, such as ARM64 for both on Apple
 Silicon.
 
-The shared Python dependency specification is
-[`inst/python/requirements.txt`](https://github.com/davidycliao/flaiR/blob/develop/inst/python/requirements.txt). It selects Flair
-0.15.1 with word embeddings, Gensim >= 4.4, and SentencePiece 0.2.1. The PyTorch,
-Transformers, and NumPy upper bounds preserve compatibility with Intel Mac
-PyTorch wheels. Tokenizers and other transitive dependencies are resolved with
-Flair and Transformers rather than installed separately.
+The default `auto` profile uses modern dependencies, with automatic fallback to
+legacy on Intel Macs (including x86 R under Rosetta) and macOS before 14.
+Select a profile before loading flaiR:
 
-For a Python environment managed outside R, install the same requirements from
-a checkout:
+```r
+options(flaiR.python_profile = "legacy")
+library(flaiR)
+install_flair(envname = "r-flair-legacy", python_version = "3.10", profile = "legacy")
+reticulate::use_virtualenv("r-flair-legacy", required = TRUE)
+check_flairenv(profile = "legacy")
+```
+
+Explicit function arguments take precedence over the R option, then the
+`FLAIR_PYTHON_PROFILE` environment variable, then `auto`. `auto` considers the
+platform; it does not infer a legacy profile from an existing Python 3.9/3.10
+environment. Select legacy explicitly when keeping those Python versions.
+
+| Profile | Python | PyTorch | Transformers | NumPy | Shared file |
+|---------|--------|---------|--------------|-------|-------------|
+| Modern | 3.11–3.12 | >=2.13, <2.14 | >=4.51.3, <4.52 | >=1.26.4, <3 | `inst/python/requirements.txt` |
+| Legacy | 3.9–3.12 | >=2.2.2, <2.6 | >=4.37.2, <4.50 | >=1.26.4, <2 | `inst/python/requirements-legacy.txt` |
+
+Both profiles include Flair 0.15.1 with word embeddings, Gensim >=4.4 and
+SentencePiece 0.2.1. Modern supports NumPy 1 and 2, including analysis environments
+using spaCy/Thinc. Legacy scikit-learn follows Python version markers: 3.11–3.12
+use >=1.8, 3.10 uses 1.7, and 3.9 uses 1.6.
+
+For Python environments managed outside R, choose the matching entry point from
+a checkout. These pip files are explicit; they do not apply R's automatic
+platform fallback:
 
 ```bash
 python -m pip install -r requirements.txt
+# For Intel Mac, older macOS, or Python 3.9/3.10:
+python -m pip install -r requirements-legacy.txt
 ```
+
+Each root entry point forwards to its shared file. Keep dependency updates in
+those shared files so pip, R and CI use the same requirements. Docker uses modern.
+
+Platform-specific virtualenv, Conda, CPU-wheel and diagnostic commands are in the
+[installation troubleshooting guide](https://davidycliao.github.io/flaiR/articles/quickstart.html#troubleshooting-guide).
 
 To pass a private package index or other pip options to the explicit installer:
 
@@ -167,6 +207,22 @@ stopifnot(length(sentence$tokens) == 4L)
 If no environment has been selected, this check prepares the managed environment
 on first use and requires internet access.
 
+From a source checkout with flaiR installed, run the model-free R/Python check:
+
+```bash
+Rscript --vanilla tools/check-installation.R --python=/path/to/python
+```
+
+Add `--profile=legacy` for a legacy environment, or `--profile=modern` to
+require modern. Use `--managed` instead of `--python` to request a managed environment for that
+check. Omitting both uses reticulate's discovery rules, which may select a
+project `.venv`; always read the reported path.
+
+It checks the selected environment, tokenization, sentence splitting and
+embedding-to-matrix conversion. Use `--device=mps` or `--device=cuda:0` only when
+checking an available accelerator; the default is CPU. It prints the actual
+Python path and returns a nonzero exit status when a check fails.
+
 ## Installation with Docker
 
 Build the image from the current checkout to include this version of the R
@@ -185,40 +241,32 @@ the password supplied above. Model files are downloaded when first requested.
 
 ## Tested environments
 
-[GitHub Actions at `131d51d`](https://github.com/davidycliao/flaiR/actions/runs/49069026855)
-passed on **2026-12-13**: sixteen Python 3.9–3.12 / R integration jobs across
-Linux x64, Windows x64, macOS Apple Silicon, and macOS Intel, plus four R-only
-jobs verifying installation without initializing Python. These checks use CPU
-operations and construct their own token embeddings without downloading models.
+The [dependency workflow](https://github.com/davidycliao/flaiR/actions/workflows/python-dependencies.yml?query=branch%3Adevelop)
+checks eight modern combinations (Python 3.11/3.12 on Linux x64/ARM64, Windows
+x64 and macOS ARM64), ten legacy combinations (Python 3.9/3.10 on Linux x64,
+Windows x64 and macOS ARM64, plus Python 3.9–3.12 on macOS Intel), and four
+R-only jobs. Each R-only job checks both profiles in separate fresh processes.
+Runtime checks tokenize, split sentences and convert embeddings without
+requesting pretrained models.
 
-The following additional local checks used the **flaiR 0.1.8 development
-checkout** on **2026-12-13**. Each row records the scope of that local check.
+Local modern checks on **2026-12-13** used native macOS ARM64, R 4.4.1 and
+reticulate 1.45, including NumPy 2.4.6, spaCy 3.8.7, Thinc 8.3.6 and
+sentence-transformers 5.0. Tiny local BERT and Flair checkpoints, Gensim word
+embeddings, CPU/MPS tensors and tensors with gradients passed Python/R checks.
+No pretrained model was downloaded or trained for those checks.
 
-| Environment | Python | Validation completed |
-|-------------|--------|----------------------|
-| macOS Apple Silicon | 3.9, 3.10, 3.11, 3.12 | Clean virtualenv installation, dependency checks, and R/Flair integration |
-| macOS Apple Silicon, managed environment | 3.12.16 | First-use Python and dependency installation, dependency checks, and R/Flair integration |
-| macOS Intel via Rosetta | 3.12 | x86_64 Python installation, dependency checks, and Python backend; Intel R integration was not tested |
-| Linux ARM64 Docker | 3.12.3 | Image build and R/Flair integration in an ARM64 VM |
-| Linux x64 Docker via emulation | 3.12.3 | Image build and R/Flair integration on an ARM64 host |
-| Windows x64 | 3.9, 3.10, 3.11, 3.12 | Dependency resolution and core binary wheel availability only; installation and runtime were not tested |
+The earlier [legacy CI run](https://github.com/davidycliao/flaiR/actions/runs/49076229386)
+passed all sixteen Python/R combinations across Linux x64, Windows x64 and both
+Mac architectures, plus four R-only jobs. Additional legacy checks covered
+native Mac ARM Python 3.9–3.12, Conda, managed environments, Intel Python under
+Rosetta, and Linux x64/ARM64 Docker. Rosetta checks used ARM R only for native
+ARM Python; Intel R integration was verified by CI.
 
-The explicit `install_flair()` installer was tested with Python 3.10.13 in a fresh
-environment. R integration checks covered environment validation, tokenization,
-sentence splitting, and token embedding conversion; the managed environment
-check covered environment validation and tokenization. All installed Mac Python
-environments also passed dependency checks.
-
-Dependency resolution and binary wheel selection for the core compiled packages
-passed for Python 3.9–3.12 on macOS Intel, Windows x64, Linux x64, and Linux ARM64
-(16 combinations). Resolution alone does not verify installation or execution.
-Intel Mac selected PyTorch 2.2.2; the other tested environments selected 2.5.1
-(CPU wheels on Linux x64 and Windows).
-
-The Mac R checks used R 4.4.1 and reticulate 1.45; Docker used R 4.4.3 and
-reticulate 1.47. Docker builds reused cached layers, and container runtime checks
-ran offline on CPU. Conda, GPU execution, and the minimum declared R/reticulate
-versions were not covered by these checks.
+Dependency resolution and core wheel availability are checked separately from
+runtime execution. CUDA execution, native Windows ARM64, Alpine/musl, macOS
+before 14 and the minimum R/reticulate versions have no local runtime coverage.
+The legacy profile preserves older macOS dependency bounds, but actual wheel
+availability still depends on the OS version.
 
 <br>
 

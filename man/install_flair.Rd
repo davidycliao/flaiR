@@ -9,7 +9,8 @@ install_flair(
   flair_version = NULL,
   pip_options = NULL,
   envname = "r-flair",
-  python_version = "3.11"
+  python_version = "3.11",
+  profile = NULL
 )
 }
 \arguments{
@@ -23,7 +24,13 @@ install_flair(
 \item{envname}{Name or path of the Python environment. Default is \code{"r-flair"}.}
 
 \item{python_version}{Python version used when creating the environment.
-Python 3.9 through 3.12 are supported; the default is \code{"3.11"}.}
+The modern profile supports Python 3.11 through 3.12; legacy supports
+Python 3.9 through 3.12. The default is \code{"3.11"}.}
+
+\item{profile}{One of \code{"auto"}, \code{"modern"}, or \code{"legacy"}. \code{NULL} uses
+option \code{flaiR.python_profile}, then environment variable
+\code{FLAIR_PYTHON_PROFILE}, then \code{"auto"}. Automatic selection uses legacy
+for macOS Intel or x86 R, or macOS before 14, and modern otherwise.}
 }
 \value{
 The environment name, invisibly. Installation failures raise an error.

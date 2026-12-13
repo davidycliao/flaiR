@@ -43,7 +43,8 @@ Flair is a Python library developed by [Zalando Research](https://engineering.za
 ## Requirements
 
 - R >= 4.1.3 and reticulate >= 1.41.
-- Python 3.9–3.12 for NLP tasks; Python 3.11 is recommended.
+- Modern profile: Python 3.11–3.12; macOS requires native Apple Silicon and macOS 14+.
+- Legacy profile: Python 3.9–3.12, including Intel Macs and older macOS.
 - Windows, macOS (Intel or Apple Silicon), or Linux. A GPU and RStudio are optional.
 
 On Linux, compiling R dependencies from source requires libpng development
@@ -52,11 +53,10 @@ development package must also provide the shared library used by reticulate
 (`python3-dev` for the default Ubuntu/Debian Python). The Docker image
 installs both packages automatically.
 
-The current cross-platform dependency profile includes older releases with
-known security advisories. Load only trusted model artifacts: Flair checkpoint
-loading can execute Python code. See the
-[security and model-file guidance](https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md)
-for the dependency and model-loading limitations.
+The modern profile uses newer PyTorch releases; the legacy profile retains
+older dependencies with known security advisories. Both require trusted model
+artifacts because Flair checkpoint loading can execute Python code. Read the
+[security and model-file guidance](https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md).
 
 ## Install from GitHub
 
@@ -67,8 +67,8 @@ library(flaiR)
 ```
 
 Loading the R package does not initialize Python or install Python packages.
-When no Python environment has been selected, reticulate prepares an isolated
-managed environment on the first NLP call:
+When no existing Python environment is selected or discovered, reticulate can
+prepare an isolated managed environment on the first NLP call:
 
 ```r
 sentence <- flair_data.Sentence("Flair is ready.")
@@ -77,6 +77,12 @@ sentence <- flair_data.Sentence("Flair is ready.")
 The first use requires internet access to prepare Python dependencies. Pretrained
 taggers and embedding models are downloaded separately when first requested;
 later calls reuse the caches.
+
+A project `.venv` may be selected by automatic discovery. To explicitly request
+the managed environment, start a fresh R session, update or unset any explicit
+`RETICULATE_PYTHON` selection, and set
+`Sys.setenv(RETICULATE_USE_MANAGED_VENV = "yes")` before loading flaiR. Existing
+project environments are inspected as selected and are not rewritten.
 
 ## Prepare a persistent Python environment
 
@@ -97,10 +103,145 @@ from a Python environment that has already initialized. For an existing custom
 environment, set `RETICULATE_PYTHON` or call `reticulate::use_virtualenv()` before
 using an NLP function; flaiR preserves that choice.
 
-The shared specification in
-[`inst/python/requirements.txt`](https://github.com/davidycliao/flaiR/blob/develop/inst/python/requirements.txt)
-selects Flair 0.15.1 with word embeddings, Gensim >= 4.4, and SentencePiece 0.2.1,
-with compatible PyTorch, Transformers, and NumPy version bounds.
+## Choose a dependency profile
+
+`auto` uses modern on supported systems and legacy on Intel Macs (including
+x86 R under Rosetta) or macOS before 14. Python 3.9/3.10 on other systems needs
+an explicit legacy selection. Choose the profile before loading flaiR:
+
+```r
+options(flaiR.python_profile = "legacy")
+library(flaiR)
+install_flair(envname = "r-flair-legacy", python_version = "3.10", profile = "legacy")
+reticulate::use_virtualenv("r-flair-legacy", required = TRUE)
+check_flairenv(profile = "legacy")
+```
+
+An explicit `profile` argument takes precedence over option
+`flaiR.python_profile`, then environment variable `FLAIR_PYTHON_PROFILE`, then
+`auto`. Start a fresh R session when changing the declared managed profile.
+
+| Profile | Python | PyTorch | Transformers | NumPy |
+|---------|--------|---------|--------------|-------|
+| Modern | 3.11–3.12 | >=2.13, <2.14 | >=4.51.3, <4.52 | >=1.26.4, <3 |
+| Legacy | 3.9–3.12 | >=2.2.2, <2.6 | >=4.37.2, <4.50 | >=1.26.4, <2 |
+
+Both include Flair 0.15.1 with word embeddings, Gensim >=4.4 and SentencePiece
+0.2.1. Modern supports NumPy 2 analysis environments, including spaCy/Thinc.
+Legacy scikit-learn uses Python-specific markers; its older branches have the
+security limitations described above.
+
+## Platform setup from a checkout
+
+The following commands install modern from `inst/python/requirements.txt`.
+For legacy, substitute `inst/python/requirements-legacy.txt` (or root
+`requirements-legacy.txt`) and select legacy in R as above. Pip files are explicit
+and do not apply R's automatic platform fallback.
+
+| System | Matching R and Python architecture | Profile |
+|--------|------------------------------------|---------|
+| Windows x64 | x64 | Modern on Python 3.11/3.12; legacy on 3.9/3.10 |
+| macOS Apple Silicon, macOS 14+ | ARM64 | Modern; legacy available explicitly |
+| macOS Intel, or macOS before 14 | x86_64 on Intel; ARM64 on Apple Silicon | Legacy; official modern Intel PyTorch wheels are unavailable |
+| Linux x64 / ARM64 | Matching architecture, glibc distribution | Modern; install system headers when compiling R dependencies |
+
+Native Windows ARM64, Alpine/musl, CUDA execution and the minimum R version
+are outside the current runtime checks. See the
+[tested environments](https://davidycliao.github.io/flaiR/#tested-environments)
+for CI and local validation scope.
+
+On macOS or Linux, with Python 3.11 already available:
+
+```bash
+python3.11 -m venv .venv-flair
+.venv-flair/bin/python -m pip install -r inst/python/requirements.txt
+.venv-flair/bin/python -m pip check
+```
+
+On Windows, with Python 3.11 registered with the Python launcher:
+
+```powershell
+py -3.11 -m venv .venv-flair
+.\.venv-flair\Scripts\python.exe -m pip install -r inst/python/requirements.txt
+.\.venv-flair\Scripts\python.exe -m pip check
+```
+
+Use a fresh R session and select that virtualenv before the first Python call:
+
+```r
+library(flaiR)
+reticulate::use_virtualenv(".venv-flair", required = TRUE)
+status <- check_flairenv()
+stopifnot(isTRUE(status$status))
+```
+
+For a smaller CPU installation on Linux or Windows, install the supported CPU
+PyTorch wheel in that environment before installing the shared file:
+
+```bash
+python -m pip install "torch>=2.13,<2.14" --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r inst/python/requirements.txt
+```
+
+For legacy, use `"torch>=2.2.2,<2.6"` and the legacy requirements file together.
+Here `python` must be the executable inside the new virtualenv. GPU execution
+requires a compatible driver and PyTorch build; use the
+[official PyTorch version instructions](https://pytorch.org/get-started/previous-versions/)
+and retain the package's supported version bounds.
+
+## Linux ARM64 and OpenBLAS
+
+On Ubuntu 24.04 ARM64, R can load system OpenBLAS 0.3.26 before Torch 2.13's
+bundled OpenBLAS 0.3.33. They use the same library name, but the older library
+lacks `sbgemm_`. Python alone can work while importing Torch through R fails
+with `libtorch_cpu.so: undefined symbol: sbgemm_`.
+
+For this combination, preload the selected Torch wheel's library **before
+starting R**. Activate the intended Python environment first, then run:
+
+```bash
+FLAIR_OPENBLAS="$(python -c 'import importlib.util,pathlib; print(pathlib.Path(importlib.util.find_spec("torch").origin).parent / "lib" / "libopenblas.so.0")')"
+test -f "$FLAIR_OPENBLAS"
+LD_PRELOAD="$FLAIR_OPENBLAS${LD_PRELOAD:+:$LD_PRELOAD}" R
+```
+
+Use `Rscript` with its arguments instead of `R` for scripts, or `rstudio` for
+desktop RStudio. Keep the selected environment installed while using that
+startup command. This sets the loader environment for the launched process;
+it does not replace system BLAS files. A fresh process is required after a
+failed Torch import. The Docker image and Linux ARM64 CI apply the preload
+automatically. It is not needed for the legacy profile's tested Torch wheels.
+
+The workaround was checked with R real/complex GEMM, solve, eigen and SVD,
+Torch float32/float64/BF16 matrix operations, and the model-free R/Flair helper.
+Changing the system OpenBLAS symlink alone is insufficient and can mix native
+library internals; use the tested startup command.
+
+## Conda environments
+
+Create a separate environment instead of modifying an existing analysis
+environment. Install Conda packages first, then the shared pip requirements:
+
+```bash
+conda create -n r-flair-clean --override-channels -c conda-forge python=3.11 pip
+conda run -n r-flair-clean python -m pip install -r inst/python/requirements.txt
+conda run -n r-flair-clean python -m pip check
+```
+
+Select it from a fresh R session:
+
+```r
+library(flaiR)
+reticulate::use_condaenv("r-flair-clean", required = TRUE)
+status <- check_flairenv()
+stopifnot(isTRUE(status$status))
+```
+
+When multiple Conda installations contain the same environment name, pass the
+absolute environment prefix or Python executable instead. Check
+`status$path` to confirm the selection. Follow the
+[Conda environment guidance](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)
+when later changing an environment that contains pip-installed packages.
 
 ## Docker setup
 
@@ -172,6 +313,46 @@ Python classes and may require additional model downloads and compute time.
 
 # Troubleshooting Guide
 
+## Common installation failures
+
+| Error or symptom | Cause to check | Repair |
+|------------------|----------------|--------|
+| `No matching distribution found` on Python 3.9/3.10 | Modern requires Python 3.11/3.12 | Create Python 3.11/3.12, or use the legacy pip file and `profile = "legacy"` in R |
+| No modern PyTorch wheel on Intel Mac or older macOS | Modern wheels require native Apple Silicon and macOS 14+ | Use the legacy profile; on Apple Silicon, match native ARM R and Python |
+| NumPy conflict with spaCy/Thinc | Legacy requires NumPy <2, while some analysis stacks require NumPy 2 | Use modern on a supported system, or keep the analyses in separate environments |
+| Flair 0.13.x is installed, or `No module named gensim` | A broad Flair requirement selected a different release and omitted word-embedding dependencies | Install the complete shared profile with Flair 0.15.1 and its word-embeddings extras in a clean environment |
+| `Unmet Python requirements` | The selected interpreter has packages from another profile | Read `status$path` and `status$unmet_requirements`; create and select a separate compatible environment |
+| `No module named pip` | Some uv-managed environments do not include pip | Use `uv pip check --python /path/to/python`; ordinary `python -m venv` environments include pip |
+| `incompatible architecture`, `WinError 193`, or `DLL load failed` | R, Python, or a compiled dependency has a different architecture or ABI | Match R/Python architectures and reinstall binary dependencies in a clean environment |
+| `libtorch_cpu.so: undefined symbol: sbgemm_` on Linux ARM64 | R loaded an older system OpenBLAS before Torch's bundled library | Start a fresh R/RStudio process with the [OpenBLAS preload above](#linux-arm64-and-openblas); the Docker image handles it automatically |
+| Python was already initialized | An earlier import fixed the interpreter for this R session | Restart R, check `RETICULATE_PYTHON`, and select the intended environment before any Python call |
+| A project `.venv` is selected unexpectedly | Automatic discovery found a local environment before considering managed setup | Use an explicit interpreter or request managed setup in a fresh R session; check the reported path |
+| Certificate verification fails during installation | The Python/package manager does not trust the required certificate authority | Configure the correct CA bundle; pip supports `--cert` / `PIP_CERT` as described in its certificate documentation |
+| GPU tensor cannot be converted to NumPy, or a valid tensor is reported as unembedded | An older extraction helper used NumPy directly on a device tensor or a tensor with gradients | Update flaiR; extraction now detaches and moves the tensor to CPU before conversion |
+| Requested CUDA/MPS device is unavailable | The hardware or selected PyTorch build does not provide that backend | Verify the CPU installation first; the diagnostic script reports accelerator availability explicitly |
+| macOS Python exits with `SIGBUS` after otherwise successful inference across several ML stacks | A native shutdown interaction can appear when Flair, sentence-transformers and several spaCy pipelines share one process | Run the analysis stacks in separate processes as described below; successful inference or `pip check` alone does not prove a clean exit |
+
+For certificate configuration, use the
+[pip HTTPS certificate instructions](https://pip.pypa.io/en/stable/topics/https-certificates/).
+
+### Mixed analysis stacks on macOS
+
+A local ARM64 check reproduced a shutdown `SIGBUS` after combining Flair,
+sentence-transformers and five spaCy pipelines. It also occurred in the original
+analysis environment. Each installed spaCy model passed inference and exited
+normally in a separate process. Keep the original analysis environment backed
+up and run the stacks in separate workers when this symptom occurs:
+
+```bash
+/path/to/flair-modern/bin/python -c 'from flair.data import Sentence; print(Sentence("Flair is ready."))'
+/path/to/analysis/bin/python -c 'import spacy; nlp = spacy.load("zh_core_web_sm"); print([t.text for t in nlp("這是安裝測試。")])'
+```
+
+The second command requires that the model is already installed. Use separate
+R sessions when selecting different Python interpreters. Do not hide a native
+crash by forcing a successful process exit; verify the worker's actual exit
+status as well as its output.
+
 ## Check the selected Python environment
 
 Use a fresh R session when changing environments. Loading flaiR declares its
@@ -183,6 +364,8 @@ library(flaiR)
 status <- check_flairenv()
 status$message
 status$path
+status$profile
+status$python_requirement
 status$unmet_requirements
 ```
 
@@ -197,11 +380,52 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
+From a checkout, `inst/python/requirements.txt` can also be passed directly.
+The root `requirements.txt` and `requirements-legacy.txt` must each contain only
+their matching shared-file reference; dependency updates belong in the shared
+files. CI checks both routes before
+downloading PyTorch to catch accidental divergence early.
+
 `install_flair(python_version = "3.11")` needs an available Python installation
 matching that version to create its virtualenv. The automatic managed setup is
 the default when you have not selected a Python environment. Avoid calling
 `reticulate::py_config()` before loading flaiR if you intend to use that default.
 Restart R if Python has already initialized in another environment.
+
+`RETICULATE_PYTHON` takes precedence over helper selections. If it points to an
+old environment, update or unset it in the fresh R session before selecting a
+different environment. See the
+[reticulate selection documentation](https://pkgs.rstudio.com/reticulate/reference/use_python.html).
+
+## Run the installation smoke check
+
+With this checkout's flaiR package installed, run:
+
+```bash
+Rscript --vanilla tools/check-installation.R --python=/absolute/path/to/python
+```
+
+Use `--managed` instead of `--python` to request managed setup for the check:
+
+```bash
+Rscript --vanilla tools/check-installation.R --managed
+```
+
+Add `--profile=legacy` for an existing legacy environment; `--profile=auto` is
+the platform default. The script reports the effective profile and Python range.
+The `--managed` and `--python` flags are mutually exclusive. Without either flag, the script uses normal
+discovery, including an existing project `.venv`.
+
+The script prints the installed package location, R/Python versions, dependency
+versions, and available accelerators. It checks tokenization, two-sentence
+splitting and a small tensor-to-R-matrix conversion. It loads no pretrained
+model and performs no training. When `--python` is omitted, first use can prepare
+the managed Python environment and require network access.
+
+The default device is CPU. To check a supported accelerator, add `--device=mps`
+or `--device=cuda:0`. An unavailable requested device returns a failure rather
+than silently reporting a CPU check as a GPU check. A nonzero exit status
+includes the original failure and environment repair guidance where available.
 
 ## R dependency compilation
 

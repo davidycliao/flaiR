@@ -2,20 +2,40 @@
 
 ## Installation and compatibility
 
+- Added modern and legacy Python dependency profiles. Modern uses Python
+  3.11–3.12, PyTorch >=2.13,<2.14, Transformers >=4.51.3,<4.52, and NumPy
+  >=1.26.4,<3, including NumPy 2 analysis environments. Legacy preserves Python
+  3.9–3.12, PyTorch <2.6 and NumPy <2.
+- Profile selection is shared by loading, installation and diagnostics. Automatic
+  selection uses legacy on Intel Macs, x86 R under Rosetta and macOS before 14;
+  other systems use modern. Python 3.9/3.10 elsewhere requires explicit legacy.
+  Function arguments override the R option, then the environment variable.
+- Each root pip entry point forwards to its matching packaged requirements;
+  CI checks both routes before downloading dependencies. The runtime matrix
+  covers eight modern and ten legacy targets, including Linux ARM64 modern.
+- Environment diagnostics report the effective profile and Python range, identify
+  unsupported Flair versions and preserve causes of architecture, version and
+  shared-library failures. Inactive requirement markers are excluded.
 - Loading flaiR declares Python requirements without initializing Python or
   installing packages. The first NLP call can use reticulate's isolated managed
   environment; explicitly selected environments are preserved.
-- `install_flair()` installs the shared requirements in a separate virtualenv.
-  Installation failures remain R errors, and `check_flairenv()` reports missing
-  or incompatible dependencies.
-- The supported profile uses Python 3.9–3.12, Flair 0.15.1, PyTorch >= 2.2.2 and
-  < 2.6, Transformers >= 4.37.2 and < 4.50, and NumPy < 2. The shared manifest
-  includes Gensim word embeddings and SentencePiece.
+- `install_flair(profile=...)` installs the complete selected profile in a separate
+  virtualenv. Installation failures remain R errors. Both profiles include
+  Flair 0.15.1, Gensim word embeddings and SentencePiece.
+- Explicit installation passes a requirements file to pip so reticulate versions
+  that strip quotes from package arguments cannot break Python version markers.
+- Linux ARM64 Docker and CI preload the Torch wheel's OpenBLAS before starting
+  R, avoiding a collision with the system library. Checks cover R real/complex
+  matrix operations and Torch float/BF16 operations; diagnostics link to the
+  matching native R/RStudio startup instructions.
 - Transformer wrappers stop forwarding the unsupported `memory_efficient`
   argument and warn when callers supply it.
 
 ## Fixes
 
+- Embedding extraction moves tensors to CPU and detaches them before NumPy
+  conversion, supporting MPS/CUDA tensors and tensors with gradients without
+  changing the original tensor.
 - `highlight_text()` escapes input and labels, matches entity names literally,
   resolves overlapping matches once, and validates every mapping and CSS value.
 - `map_entities()` excludes missing-result rows before grouping, so mixed NER
@@ -36,6 +56,8 @@
 
 ## Documentation
 
+- The quick start includes per-platform virtualenv and Conda setup, a common
+  installation error table, and a model-free installation-check script.
 - Security guidance records known dependency advisories and the executable-code
   trust boundary of Flair model checkpoints. Native cross-platform CI results
   are recorded separately from the earlier local installation checks.

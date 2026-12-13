@@ -9,7 +9,7 @@ process_embeddings(sentence, verbose = FALSE)
 \arguments{
 \item{sentence}{A Flair sentence object containing tokens with embeddings.
 The sentence object should have a 'tokens' attribute, where each token
-has both an 'embedding' (with numpy() method) and 'text' attribute.}
+has both a PyTorch 'embedding' tensor and 'text' attribute.}
 
 \item{verbose}{Logical indicating whether to print progress messages. Default is FALSE.}
 }
@@ -27,6 +27,10 @@ into a matrix format with token names as row names. It handles the extraction of
 embeddings from tokens, retrieval of token texts, and conversion to matrix format.
 }
 \details{
+Tensor values are detached and moved to CPU for conversion to an R matrix.
+This supports device tensors and tensors with gradients without modifying
+the original embedding tensor.
+
 The function will throw errors in the following cases:
 \itemize{
 \item If sentence is NULL or has no tokens

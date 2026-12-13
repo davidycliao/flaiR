@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flair's NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flair's functionality. Python dependencies are declared through reticulate and prepared on first use. The supported environment uses Python 3.9 through 3.12, Flair 0.15.1, PyTorch (>= 2.2.2, < 2.6), and Transformers (>= 4.37.2, < 4.50).
+Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flair's NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flair's functionality. Python dependencies are declared through reticulate and prepared on first use. The supported modern environment uses Python 3.11 through 3.12, Flair 0.15.1, PyTorch (>= 2.13, < 2.14), and Transformers (>= 4.51.3, < 4.52). A legacy profile supports Python 3.9 through 3.12 and Intel Macs.
 }
 \seealso{
 Useful links:

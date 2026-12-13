@@ -1,23 +1,39 @@
 # Security and model files
 
-## Current compatibility profile
+## Dependency profiles
 
-The development dependency profile supports Python 3.9–3.12 and Intel Macs by
-using older PyTorch and Transformers releases. It includes versions affected
-by published security advisories. Installation tests, `pip check`, and
-`check_flairenv()` verify compatibility; advisory review and model provenance
-are separate requirements.
-
-In particular, the shared `torch>=2.2.2,<2.6` requirement includes
+The modern profile uses Python 3.11–3.12, PyTorch >=2.13,<2.14,
+Transformers >=4.51.3,<4.52 and NumPy >=1.26.4,<3. It is the automatic default
+on supported systems. This raises the PyTorch baseline beyond the fix for
 [CVE-2025-32434](https://github.com/pytorch/pytorch/security/advisories/GHSA-53q9-r3pm-6pq6),
-a code-execution vulnerability in `torch.load(..., weights_only=True)` fixed in
-PyTorch 2.6.0. Intel macOS official wheels stop at PyTorch 2.2.2 after the
-[upstream retirement of macOS x86 builds](https://dev-discuss.pytorch.org/t/pytorch-macos-x86-builds-deprecation-starting-january-2024/1690), so this
-compatibility profile cannot provide that upstream fix on Intel macOS.
+the `weights_only=True` code-execution vulnerability affecting releases through
+2.5.1. A newer PyTorch version does not make arbitrary model files safe.
 
-Updating only PyTorch to 2.6.0 addresses that particular advisory. A complete
-dependency review must also cover later advisories, transitive dependencies,
-and the APIs used by the selected Flair and Transformers versions.
+Modern is not free of known advisories. Its Transformers range still includes
+published issues, including regular-expression denial of service in
+[DonutProcessor](https://github.com/advisories/GHSA-37mw-44qp-f5jm) and
+[MarianTokenizer](https://github.com/advisories/GHSA-59p9-h35m-wg4g).
+The bound preserves the tested Flair/Transformers API combination; it is not a
+security certification. Review the APIs and artifacts used by your analysis as
+well as upstream fixes before handling untrusted content.
+
+The legacy profile keeps Python 3.9–3.12, PyTorch >=2.2.2,<2.6,
+Transformers >=4.37.2,<4.50 and NumPy <2. It retains older releases with known
+advisories, including CVE-2025-32434. Automatic selection uses legacy on Intel
+Macs, x86 R under Rosetta, and macOS before 14. Explicitly choose legacy to keep
+Python 3.9/3.10 elsewhere. Intel official PyTorch wheels stop at 2.2.2 after the
+[upstream retirement of macOS x86 builds](https://dev-discuss.pytorch.org/t/pytorch-macos-x86-builds-deprecation-starting-january-2024/1690).
+Use a supported modern platform when the analysis requires a newer dependency
+baseline.
+
+Legacy scikit-learn uses Python-specific markers: Python 3.11–3.12 use >=1.8,
+3.10 uses the 1.7 series, and 3.9 uses the 1.6 series. The ftfy and tqdm minimums
+are shared by both profiles. Modern permits NumPy 2; legacy does not.
+
+Installation tests, `pip check` and `check_flairenv()` verify dependencies and
+imports. They do not audit all transitive dependencies or model contents.
+Profile selection and installation commands are documented in the
+[quick start](https://davidycliao.github.io/flaiR/articles/quickstart.html).
 
 ## Treat model artifacts as executable code
 
@@ -32,7 +48,8 @@ model artifacts and custom Python modules before loading them into an R session
 that has access to private files or credentials.
 
 The same trust requirement applies to local `.pt`/`.pkl` files, downloaded Flair
-taggers, embedding models, and custom Transformers code. A successful environment
+taggers, embedding models, custom Transformers code, and pickle-based caches
+such as sqlitedict files. A successful environment
 check verifies the installed package versions and imports; it does not inspect
 model contents.
 

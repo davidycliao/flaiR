@@ -1,10 +1,16 @@
-# Supported Python: >=3.9,<3.13. Default standalone environment: Python 3.11.
-# Keep this profile compatible with Intel Macs (last PyTorch wheel: 2.2.2).
+# Modern profile: Python >=3.11,<3.13. Default standalone environment: Python 3.11.
+# For Python 3.9/3.10 or macOS Intel, use requirements-legacy.txt explicitly.
 flair[word-embeddings]==0.15.1
-torch>=2.2.2,<2.6
-transformers[sentencepiece]>=4.37.2,<4.50
-numpy>=1.26.4,<2
+torch>=2.13,<2.14
+transformers[sentencepiece]>=4.51.3,<4.52
+numpy>=1.26.4,<3
 scipy>=1.12,<2
 gensim>=4.4,<5
 # 0.2.1 provides Python 3.12 wheels on Windows, Linux and both Mac architectures.
 sentencepiece==0.2.1
+
+# Shared minimums; the legacy profile retains older Python branches separately.
+ftfy>=6.3.1
+tqdm>=4.67.3
+conllu>=4.0,<7.0.0
+scikit-learn>=1.8.0

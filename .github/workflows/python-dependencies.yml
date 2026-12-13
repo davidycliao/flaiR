@@ -56,26 +56,44 @@ jobs:
           extra-packages: |
             any::testthat
             any::pkgload
-      - name: Install this checkout and verify Python stays uninitialized
+      - name: Install this checkout and verify both profiles defer Python
         shell: Rscript {0}
         run: |
           Sys.setenv(RETICULATE_PYTHON = file.path(tempdir(), "python-not-installed"))
           status <- system2(file.path(R.home("bin"), "R"), c("CMD", "INSTALL", "."))
           stopifnot(status == 0L)
-          library(flaiR)
-          stopifnot(!reticulate::py_available(initialize = FALSE))
-          stopifnot(Sys.getenv("RETICULATE_PYTHON") == file.path(tempdir(), "python-not-installed"))
+          # py_require() declarations are process-wide: use a fresh process for
+          # each profile so incompatible bounds are never combined.
+          script <- tempfile(fileext = ".R")
+          writeLines(c(
+            'profile <- commandArgs(trailingOnly = TRUE)[[1L]]',
+            'Sys.setenv(FLAIR_PYTHON_PROFILE = profile)',
+            'selected_python <- Sys.getenv("RETICULATE_PYTHON")',
+            'library(flaiR)',
+            'manifest <- if (profile == "legacy") "requirements-legacy.txt" else "requirements.txt"',
+            'requirements <- trimws(readLines(system.file("python", manifest, package = "flaiR", mustWork = TRUE)))',
+            'requirements <- requirements[nzchar(requirements) & !startsWith(requirements, "#")]',
+            'stopifnot(identical(flaiR:::.flair_python_requirements(), requirements))',
+            'stopifnot(!reticulate::py_available(initialize = FALSE))',
+            'stopifnot(identical(Sys.getenv("RETICULATE_PYTHON"), selected_python))',
+            'cat("Deferred Python verified for", profile, "profile\\n")'
+          ), script)
+          for (profile in c("modern", "legacy")) {
+            status <- system2(file.path(R.home("bin"), "Rscript"),
+                              c("--vanilla", shQuote(script), profile))
+            stopifnot(status == 0L)
+          }
       - name: Test dependency setup and R-only helpers without Python
         shell: Rscript {0}
         run: |
           Sys.setenv(RETICULATE_PYTHON = file.path(tempdir(), "python-not-installed"))
           testthat::test_local(
-            filter = "python_dependencies|python_package_commands|predict_label|transformer_arguments|entities_mapping|highlight_text|flair_environment|output_edge_cases",
+            filter = "python_dependencies|python_profiles|python_package_commands|predict_label|process_embeddings_device|transformer_arguments|entities_mapping|highlight_text|flair_environment|output_edge_cases",
             stop_on_failure = TRUE
           )
 
   python-backend:
-    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    name: ${{ matrix.profile }} Python ${{ matrix.python }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -83,23 +101,28 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - {os: ubuntu-22.04, python: "3.9"}
-          - {os: ubuntu-24.04, python: "3.10"}
-          - {os: ubuntu-24.04, python: "3.11"}
-          - {os: ubuntu-24.04, python: "3.12"}
-          - {os: windows-2022, python: "3.9"}
-          - {os: windows-2022, python: "3.10"}
-          - {os: windows-2022, python: "3.11"}
-          - {os: windows-2022, python: "3.12"}
-          - {os: macos-15, python: "3.9"}
-          - {os: macos-15, python: "3.10"}
-          - {os: macos-15, python: "3.11"}
-          - {os: macos-15, python: "3.12"}
-          - {os: macos-15-intel, python: "3.9"}
-          - {os: macos-15-intel, python: "3.10"}
-          - {os: macos-15-intel, python: "3.11"}
-          - {os: macos-15-intel, python: "3.12"}
+          - {profile: modern, os: ubuntu-24.04, python: "3.11"}
+          - {profile: modern, os: ubuntu-24.04, python: "3.12"}
+          - {profile: modern, os: ubuntu-24.04-arm, python: "3.11"}
+          - {profile: modern, os: ubuntu-24.04-arm, python: "3.12"}
+          - {profile: modern, os: windows-2022, python: "3.11"}
+          - {profile: modern, os: windows-2022, python: "3.12"}
+          - {profile: modern, os: macos-15, python: "3.11"}
+          - {profile: modern, os: macos-15, python: "3.12"}
+          - {profile: legacy, os: ubuntu-22.04, python: "3.9"}
+          - {profile: legacy, os: ubuntu-24.04, python: "3.10"}
+          - {profile: legacy, os: windows-2022, python: "3.9"}
+          - {profile: legacy, os: windows-2022, python: "3.10"}
+          - {profile: legacy, os: macos-15, python: "3.9"}
+          - {profile: legacy, os: macos-15, python: "3.10"}
+          - {profile: legacy, os: macos-15-intel, python: "3.9"}
+          - {profile: legacy, os: macos-15-intel, python: "3.10"}
+          - {profile: legacy, os: macos-15-intel, python: "3.11"}
+          - {profile: legacy, os: macos-15-intel, python: "3.12"}
     env:
+      FLAIR_PYTHON_PROFILE: ${{ matrix.profile }}
+      FLAIR_REQUIREMENTS_FILE: ${{ matrix.profile == 'legacy' && 'requirements-legacy.txt' || 'requirements.txt' }}
+      FLAIR_SHARED_REQUIREMENTS_FILE: ${{ matrix.profile == 'legacy' && 'inst/python/requirements-legacy.txt' || 'inst/python/requirements.txt' }}
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       TOKENIZERS_PARALLELISM: "false"
@@ -112,18 +135,54 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
+            requirements-legacy.txt
             inst/python/requirements.txt
+            inst/python/requirements-legacy.txt
+      - name: Verify both shared dependency manifests
+        shell: python
+        run: |
+          from pathlib import Path
+          import os
+          import sys
+          profiles = {
+              "modern": ("requirements.txt", "inst/python/requirements.txt"),
+              "legacy": ("requirements-legacy.txt", "inst/python/requirements-legacy.txt"),
+          }
+          for profile, (entry_point, manifest) in profiles.items():
+              entries = [
+                  " ".join(line.split("#", 1)[0].split())
+                  for line in Path(entry_point).read_text(encoding="utf-8-sig").splitlines()
+              ]
+              entries = [line for line in entries if line]
+              if entries != [f"-r {manifest}"] or not Path(manifest).is_file():
+                  print(f"::error file={entry_point}::{entry_point} must only include '-r {manifest}', and that shared manifest must exist.")
+                  sys.exit(1)
+              print(f"{profile} dependency manifest verified: {entry_point} -> {manifest}")
+          selected = profiles[os.environ["FLAIR_PYTHON_PROFILE"]]
+          assert selected == (os.environ["FLAIR_REQUIREMENTS_FILE"], os.environ["FLAIR_SHARED_REQUIREMENTS_FILE"])
       - name: Install CPU PyTorch on Linux and Windows
         if: runner.os != 'macOS'
         shell: python
         run: |
           from pathlib import Path
+          import os
+          import re
           import subprocess
           import sys
-          requirement = next(line.strip() for line in Path("inst/python/requirements.txt").read_text().splitlines() if line.startswith("torch"))
-          subprocess.check_call([sys.executable, "-m", "pip", "install", "--index-url", "https://download.pytorch.org/whl/cpu", requirement])
+          requirements = [
+              line.split("#", 1)[0].strip()
+              for line in Path(os.environ["FLAIR_SHARED_REQUIREMENTS_FILE"]).read_text(encoding="utf-8-sig").splitlines()
+          ]
+          torch_requirements = [line for line in requirements if re.match(r"^torch(?:\s|\[|[<=>!~;]|$)", line, re.IGNORECASE)]
+          assert len(torch_requirements) == 1, "The shared profile must contain exactly one torch requirement."
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "--index-url", "https://download.pytorch.org/whl/cpu", torch_requirements[0]])
       - name: Install the shared dependency profile through the pip entry point
-        run: python -m pip install -r requirements.txt
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import sys
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", os.environ["FLAIR_REQUIREMENTS_FILE"]])
       - name: Check dependencies
         run: python -m pip check
       - name: Verify Flair and word embeddings without downloading models
@@ -163,6 +222,24 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
+      - name: Preload the ARM64 PyTorch OpenBLAS before R starts
+        if: matrix.os == 'ubuntu-24.04-arm' && matrix.profile == 'modern'
+        shell: python
+        run: |
+          import importlib.util
+          import os
+          from pathlib import Path
+          specification = importlib.util.find_spec("torch")
+          if specification is None or specification.origin is None:
+              raise RuntimeError("PyTorch must be installed before configuring ARM64 R integration.")
+          library = Path(specification.origin).parent / "lib" / "libopenblas.so.0"
+          if not library.is_file():
+              raise RuntimeError(f"The ARM64 PyTorch OpenBLAS library is missing: {library}")
+          existing = os.environ.get("LD_PRELOAD", "")
+          preload = str(library) + (":" + existing if existing else "")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:
+              environment.write(f"LD_PRELOAD={preload}\n")
+          print(f"R will preload the PyTorch LP64 OpenBLAS library: {library}")
       - name: Install flaiR and verify R to Python integration
         shell: Rscript {0}
         env:
@@ -172,6 +249,18 @@ jobs:
           stopifnot(status == 0L)
           library(flaiR)
           stopifnot(!reticulate::py_available(initialize = FALSE))
+          arm_blas <- identical(Sys.info()[["sysname"]], "Linux") &&
+            Sys.info()[["machine"]] %in% c("aarch64", "arm64") &&
+            identical(Sys.getenv("FLAIR_PYTHON_PROFILE"), "modern")
+          verify_r_blas <- function() {
+            a <- matrix(c(1, 2, 3, 5), 2L)
+            stopifnot(max(abs(a %*% a - matrix(c(7, 12, 18, 31), 2L))) < 1e-10)
+            z <- matrix(c(1+1i, 2-1i, 3+2i, 5+0i), 2L)
+            parts <- svd(z)
+            stopifnot(max(Mod(z %*% solve(z) - diag(2L))) < 1e-10,
+                      max(Mod(parts$u %*% diag(parts$d) %*% Conj(t(parts$v)) - z)) < 1e-10)
+          }
+          if (arm_blas) verify_r_blas()
           selected <- check_flairenv()
           print(selected)
           stopifnot(isTRUE(selected$status))
@@ -187,3 +276,12 @@ jobs:
           embeddings <- process_embeddings(sentence)
           stopifnot(identical(dim(embeddings), c(4L, 2L)))
           stopifnot(all(embeddings[, 1] == 1), all(embeddings[, 2] == 2))
+          if (arm_blas) {
+            verify_r_blas()
+            for (dtype in list(torch$float32, torch$float64, torch$bfloat16)) {
+              values <- torch$ones(c(16L, 16L), dtype = dtype)
+              product <- values$matmul(values)$to(dtype = torch$float32)$cpu()$numpy()
+              stopifnot(all(product == 16))
+            }
+            cat("PASS: ARM64 R BLAS/LAPACK and PyTorch float/BF16 operations\n")
+          }

@@ -9,7 +9,7 @@ NULL
 
 ### Add Version Constants ------------------------------------------------------
 
-# Python package requirements live in inst/python/requirements.txt.
+# Python dependency profiles live in inst/python/requirements*.txt.
 .pkgenv$package_constants <- list(
   python_min_version = "3.9",
   python_max_version = "3.12"
@@ -273,8 +273,9 @@ initialize_modules <- function() {
 #' @noRd
 .onLoad <- function(libname, pkgname) {
   .pkgenv$initialized <- FALSE
-  reticulate::py_require(.flair_python_requirements(),
-                         python_version = .flair_python_version)
+  profile <- .flair_python_profile()
+  reticulate::py_require(.flair_python_requirements(profile = profile$name),
+                         python_version = profile$python_version)
 
   Sys.setenv(KMP_DUPLICATE_LIB_OK = "TRUE")
 
@@ -291,10 +292,6 @@ initialize_modules <- function() {
 
   if (is_docker()) {
     Sys.setenv(PYTHONNOUSERSITE = "1")
-    docker_python <- Sys.getenv("RETICULATE_PYTHON", "/opt/venv/bin/python")
-    if (file.exists(docker_python)) {
-      Sys.setenv(RETICULATE_PYTHON = docker_python)
-    }
   }
 
   options(reticulate.prompt = FALSE)
