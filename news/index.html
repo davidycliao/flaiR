@@ -79,7 +79,14 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-1-8">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-1-8"></a></h3>
-<ul><li>POS output for missing text preserves the document ID and returns a missing <code>text_id</code> value instead of accidentally storing an R function.</li>
+<ul><li>
+<code><a href="../reference/highlight_text.html">highlight_text()</a></code> escapes input and labels, matches entity names literally, resolves overlapping matches once, and validates every mapping and CSS value.</li>
+<li>
+<code><a href="../reference/map_entities.html">map_entities()</a></code> excludes missing-result rows before grouping, so mixed NER results produce a valid highlighting map.</li>
+<li>
+<code><a href="../reference/predict_label.html">predict_label()</a></code> reads the classifier’s annotation layer, preserving the prediction when a sentence already contains labels from another task.</li>
+<li>Explicit installation preserves repeated pip option flags. Legacy Python package helpers respect the selected interpreter and check subprocess status when verifying installation and removal.</li>
+<li>POS output for missing text preserves the document ID and returns a missing <code>text_id</code> value instead of accidentally storing an R function.</li>
 <li>NER output preserves document IDs and the requested <code>text_id</code> column for missing text, zero entities, and processing errors.</li>
 <li>
 <code><a href="../reference/check_flairenv.html">check_flairenv()</a></code> retains its <code>flair_version</code> result field when Flair is absent, and Python-version validation rejects malformed or incomplete strings.</li>
@@ -87,7 +94,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-0-1-8">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-1-8"></a></h3>
-<ul><li>Installation instructions now cover managed environments, explicit virtualenvs, architecture matching, and Docker builds from the current checkout.</li>
+<ul><li>Security guidance records known dependency advisories and the executable-code trust boundary of Flair model checkpoints. Native cross-platform CI results are recorded separately from the earlier local installation checks.</li>
+<li>Installation instructions now cover managed environments, explicit virtualenvs, architecture matching, and Docker builds from the current checkout.</li>
 <li>The website records installation checks with their native, emulated, or dependency-resolution scope. See the <a href="https://davidycliao.github.io/flaiR/#tested-environments">tested environments</a> for the tested checkout and limitations; these are not published-release CI results.</li>
 <li>Reference navigation and retained legacy URLs are updated. Tutorial output retained from earlier runs is labeled as historical and is not rerun during the website build.</li>
 </ul></div>

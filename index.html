@@ -137,6 +137,7 @@
 <li>Windows, macOS (Intel or Apple Silicon), or Linux. A GPU and RStudio are optional.</li>
 </ul>
 <p>On Linux, compiling R dependencies from source requires libpng development headers (<code>libpng-dev</code> on Ubuntu/Debian). When using the system Python, its development package must also provide the shared library used by reticulate (<code>python3-dev</code> for the default Ubuntu/Debian Python). The Docker image installs both packages automatically.</p>
+<p>The current cross-platform dependency profile includes older releases with known security advisories. Load only model artifacts from trusted sources; Flair checkpoint loading can execute Python code. Read the <a href="https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md" class="external-link">security and model-file guidance</a> before preparing an environment or loading pretrained models.</p>
 </div>
 <div class="section level2">
 <h2 id="install-flair-from-github">Install flaiR from GitHub<a class="anchor" aria-label="anchor" href="#install-flair-from-github"></a>
@@ -187,7 +188,8 @@
 <div class="section level2">
 <h2 id="tested-environments">Tested environments<a class="anchor" aria-label="anchor" href="#tested-environments"></a>
 </h2>
-<p>The following local checks were completed on <strong>2026-12-13</strong> using the <strong>flaiR 0.1.8 development checkout</strong>, including changes that had not yet been committed. These results describe that checkout; they do not certify a published GitHub release or a CI run.</p>
+<p><a href="https://github.com/davidycliao/flaiR/actions/runs/49069026855" class="external-link">GitHub Actions at <code>131d51d</code></a> passed on <strong>2026-12-13</strong>: sixteen Python 3.9–3.12 / R integration jobs across Linux x64, Windows x64, macOS Apple Silicon, and macOS Intel, plus four R-only jobs verifying installation without initializing Python. These checks use CPU operations and construct their own token embeddings without downloading models.</p>
+<p>The following additional local checks used the <strong>flaiR 0.1.8 development checkout</strong> on <strong>2026-12-13</strong>. Each row records the scope of that local check.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
