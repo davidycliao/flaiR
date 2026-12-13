@@ -24,6 +24,10 @@
   Flair 0.15.1, Gensim word embeddings and SentencePiece.
 - Explicit installation passes a requirements file to pip so reticulate versions
   that strip quotes from package arguments cannot break Python version markers.
+- Linux ARM64 Docker and CI preload the Torch wheel's OpenBLAS before starting
+  R, avoiding a collision with the system library. Checks cover R real/complex
+  matrix operations and Torch float/BF16 operations; diagnostics link to the
+  matching native R/RStudio startup instructions.
 - Transformer wrappers stop forwarding the unsupported `memory_efficient`
   argument and warn when callers supply it.
 

@@ -189,6 +189,34 @@ requires a compatible driver and PyTorch build; use the
 [official PyTorch version instructions](https://pytorch.org/get-started/previous-versions/)
 and retain the package's supported version bounds.
 
+## Linux ARM64 and OpenBLAS
+
+On Ubuntu 24.04 ARM64, R can load system OpenBLAS 0.3.26 before Torch 2.13's
+bundled OpenBLAS 0.3.33. They use the same library name, but the older library
+lacks `sbgemm_`. Python alone can work while importing Torch through R fails
+with `libtorch_cpu.so: undefined symbol: sbgemm_`.
+
+For this combination, preload the selected Torch wheel's library **before
+starting R**. Activate the intended Python environment first, then run:
+
+```bash
+FLAIR_OPENBLAS="$(python -c 'import importlib.util,pathlib; print(pathlib.Path(importlib.util.find_spec("torch").origin).parent / "lib" / "libopenblas.so.0")')"
+test -f "$FLAIR_OPENBLAS"
+LD_PRELOAD="$FLAIR_OPENBLAS${LD_PRELOAD:+:$LD_PRELOAD}" R
+```
+
+Use `Rscript` with its arguments instead of `R` for scripts, or `rstudio` for
+desktop RStudio. Keep the selected environment installed while using that
+startup command. This sets the loader environment for the launched process;
+it does not replace system BLAS files. A fresh process is required after a
+failed Torch import. The Docker image and Linux ARM64 CI apply the preload
+automatically. It is not needed for the legacy profile's tested Torch wheels.
+
+The workaround was checked with R real/complex GEMM, solve, eigen and SVD,
+Torch float32/float64/BF16 matrix operations, and the model-free R/Flair helper.
+Changing the system OpenBLAS symlink alone is insufficient and can mix native
+library internals; use the tested startup command.
+
 ## Conda environments
 
 Create a separate environment instead of modifying an existing analysis
@@ -296,14 +324,34 @@ Python classes and may require additional model downloads and compute time.
 | `Unmet Python requirements` | The selected interpreter has packages from another profile | Read `status$path` and `status$unmet_requirements`; create and select a separate compatible environment |
 | `No module named pip` | Some uv-managed environments do not include pip | Use `uv pip check --python /path/to/python`; ordinary `python -m venv` environments include pip |
 | `incompatible architecture`, `WinError 193`, or `DLL load failed` | R, Python, or a compiled dependency has a different architecture or ABI | Match R/Python architectures and reinstall binary dependencies in a clean environment |
+| `libtorch_cpu.so: undefined symbol: sbgemm_` on Linux ARM64 | R loaded an older system OpenBLAS before Torch's bundled library | Start a fresh R/RStudio process with the [OpenBLAS preload above](#linux-arm64-and-openblas); the Docker image handles it automatically |
 | Python was already initialized | An earlier import fixed the interpreter for this R session | Restart R, check `RETICULATE_PYTHON`, and select the intended environment before any Python call |
 | A project `.venv` is selected unexpectedly | Automatic discovery found a local environment before considering managed setup | Use an explicit interpreter or request managed setup in a fresh R session; check the reported path |
 | Certificate verification fails during installation | The Python/package manager does not trust the required certificate authority | Configure the correct CA bundle; pip supports `--cert` / `PIP_CERT` as described in its certificate documentation |
 | GPU tensor cannot be converted to NumPy, or a valid tensor is reported as unembedded | An older extraction helper used NumPy directly on a device tensor or a tensor with gradients | Update flaiR; extraction now detaches and moves the tensor to CPU before conversion |
 | Requested CUDA/MPS device is unavailable | The hardware or selected PyTorch build does not provide that backend | Verify the CPU installation first; the diagnostic script reports accelerator availability explicitly |
+| macOS Python exits with `SIGBUS` after otherwise successful inference across several ML stacks | A native shutdown interaction can appear when Flair, sentence-transformers and several spaCy pipelines share one process | Run the analysis stacks in separate processes as described below; successful inference or `pip check` alone does not prove a clean exit |
 
 For certificate configuration, use the
 [pip HTTPS certificate instructions](https://pip.pypa.io/en/stable/topics/https-certificates/).
+
+### Mixed analysis stacks on macOS
+
+A local ARM64 check reproduced a shutdown `SIGBUS` after combining Flair,
+sentence-transformers and five spaCy pipelines. It also occurred in the original
+analysis environment. Each installed spaCy model passed inference and exited
+normally in a separate process. Keep the original analysis environment backed
+up and run the stacks in separate workers when this symptom occurs:
+
+```bash
+/path/to/flair-modern/bin/python -c 'from flair.data import Sentence; print(Sentence("Flair is ready."))'
+/path/to/analysis/bin/python -c 'import spacy; nlp = spacy.load("zh_core_web_sm"); print([t.text for t in nlp("這是安裝測試。")])'
+```
+
+The second command requires that the model is already installed. Use separate
+R sessions when selecting different Python interpreters. Do not hide a native
+crash by forcing a successful process exit; verify the worker's actual exit
+status as well as its output.
 
 ## Check the selected Python environment
 

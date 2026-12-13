@@ -136,7 +136,14 @@ check_flairenv <- function(profile = NULL) {
     paste0("Python ", config$python_min, "-", config$python_max)
   }
   guidance <- character()
-  if (grepl(paste(c("incompatible architecture", "wrong architecture", "wrong ELF class",
+  if (grepl("sbgemm_", detail, fixed = TRUE)) {
+    guidance <- paste0(
+      "On Linux ARM64, R can load a system OpenBLAS that conflicts with the Torch wheel. ",
+      "Start a fresh R or RStudio process with the selected Torch wheel's bundled ",
+      "OpenBLAS preloaded. See https://davidycliao.github.io/flaiR/articles/quickstart.html",
+      "#linux-arm64-and-openblas for the startup command."
+    )
+  } else if (grepl(paste(c("incompatible architecture", "wrong architecture", "wrong ELF class",
                    "Exec format error", "Bad CPU type", "WinError 193",
                    "not a valid Win32"), collapse = "|"), detail, ignore.case = TRUE)) {
     guidance <- paste0("R architecture: ", R.version$arch, ". Use Python and binary ",

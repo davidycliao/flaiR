@@ -71,6 +71,12 @@ system Python, its development package must also provide the shared
 library used by reticulate (`python3-dev` for the default Ubuntu/Debian
 Python). The Docker image installs both packages automatically.
 
+On Linux ARM64, R’s system OpenBLAS can conflict with the Torch CPU
+wheel. The Docker image handles this at startup. For a native R or
+RStudio session, follow the [OpenBLAS startup
+instructions](https://davidycliao.github.io/flaiR/articles/quickstart.html#linux-arm64-and-openblas)
+if importing Torch reports an undefined `sbgemm_` symbol.
+
 The modern profile uses newer PyTorch releases; the legacy profile
 retains older dependencies with known security advisories. Both require
 trusted model artifacts because Flair checkpoint loading can execute

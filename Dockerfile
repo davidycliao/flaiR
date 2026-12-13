@@ -1,4 +1,5 @@
-FROM rocker/rstudio:4.4.3
+ARG TARGETARCH
+FROM rocker/rstudio:4.4.3 AS python-runtime
 
 # This pinned image provides RStudio Server and Ubuntu Noble Python 3.12.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -18,6 +19,14 @@ RUN flair_torch_requirement="$(sed -n '/^torch[<=>]/p' /tmp/flair-python-require
     && python -m pip install --no-cache-dir -r /tmp/flair-python-requirements.txt \
     && python -m pip check \
     && rm /tmp/flair-python-requirements.txt
+
+# ARM R otherwise loads Ubuntu's older OpenBLAS before PyTorch, whose ARM
+# wheel requires sbgemm_. Preload the wheel's compatible LP64 library before
+# R, RStudio Server and its sessions start. The amd64 runtime is unchanged.
+FROM python-runtime AS blas-amd64
+FROM python-runtime AS blas-arm64
+ENV LD_PRELOAD="/opt/venv/lib/python3.12/site-packages/torch/lib/libopenblas.so.0"
+FROM blas-${TARGETARCH} AS runtime
 
 # R png needs libpng headers; reticulate embeds Python via its shared library.
 RUN apt-get update && apt-get install -y --no-install-recommends libpng-dev python3-dev \
