@@ -11,35 +11,26 @@ Description: Provides an R interface to the Flair Natural Language Processing
     library in Python. This package allows R users to access Flair's NLP important features 
     including named entity recognition, part-of-speech tagging, text embeddings and 
     word embeddings. The package handles the Python dependencies management and 
-    provides R-friendly wrappers for Flair's functionality. Users need Python (>= 3.9.0) 
-    with PyTorch (>= 2.2.0), Transformers (>= 4.37.2), and Flair (>= 0.11.3) 
-    installed in their system. The package automatically checks and validates the Python 
-    environment during loading, ensuring all required dependencies are properly configured. 
+    provides R-friendly wrappers for Flair's functionality. Python dependencies
+    are declared through reticulate and prepared on first use. The supported
+    environment uses Python 3.9 through 3.12, Flair 0.15.1, PyTorch (>= 2.2.2,
+    < 2.6), and Transformers (>= 4.37.2, < 4.50).
 Maintainer: Yen-Chieh Liao <davidycliao@gmail.com>
-SystemRequirements: Python (>= 3.9.0), PyTorch (>= 2.2.0), 
-    Transformers (>= 4.37.2), flair (>= 0.11.3),  Armadillo (>= 9.800)
+SystemRequirements: Python (>= 3.9, < 3.13), Flair (== 0.15.1),
+    PyTorch (>= 2.2.2, < 2.6), Transformers (>= 4.37.2, < 4.50)
 Depends:
     R (>= 4.1.3)
 License: MIT + file LICENSE
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/testthat/start-first: python-env
-Config/reticulate:
-    list(
-      packages = list(
-        list(package = "torch", version = "2.2.0"),
-        list(package = "transformers", version = "4.37.2"),
-        list(package = "flair", version = "0.11.3")
-      )
-    )
 Encoding: UTF-8
 LazyData: true
 URL: https://davidycliao.github.io/flaiR
 BugReports: https://github.com/davidycliao/flaiR/issues
 Imports:
     data.table,
-    reticulate (>= 1.28),
-    curl,
+    reticulate (>= 1.41),
     attempt,
     htmltools,
     stringr

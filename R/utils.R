@@ -264,36 +264,21 @@ check_language_supported <- function(language, supported_lan_models) {
 #' @description This function checks if Python is installed, if the flair module
 #' is available in Python,
 #'
-#' and if there's an active internet connection.
+#' using the Python environment selected by reticulate.
 #' @param ... passing additional arguments.
 #' @return A message detailing any missing pre-requisites.
 #' @keywords internal
-#' @importFrom attempt stop_if_all
 check_prerequisites <- function(...) {
-  # Check if Python is installed
-  attempt::stop_if_all(
-    check_python_installed(),
-    isFALSE,
-    msg = "Python is not installed in your R environment."
-  )
-
-  # Check if flair module is available in Python
-  attempt::warn_if_all(
-    reticulate::py_module_available("flair"),
-    isFALSE,
-    msg = paste(
-      "flair is not installed at",
-      reticulate::py_config()[[1]]
+  if (!reticulate::py_module_available("flair")) {
+    stop(
+      "Cannot import Flair in the selected Python environment. ",
+      "Run check_flairenv() for details. To prepare a separate environment, ",
+      "run install_flair(), restart R, and select it with ",
+      "reticulate::use_virtualenv('r-flair', required = TRUE).",
+      call. = FALSE
     )
-  )
-
-  # Check for an active internet connection
-  attempt::warn_if_all(
-    curl::has_internet(),
-    isFALSE,
-    msg = "Internet connection issue. Please check your network settings."
-  )
-  return("All pre-requisites met.")
+  }
+  invisible(TRUE)
 }
 
 
@@ -328,31 +313,13 @@ check_flair_installed <- function(...) {
 #' @title Check for Available Python Installation
 #'
 #' @description
-#' This function checks if any environment is installed on the R system.
+#' This function checks whether reticulate can initialize its selected Python.
 #'
 #' @param ... any param to run.
 #' @return Logical. `TRUE` if Python is installed, `FALSE` otherwise.
-#' Additionally, if installed, the path to the Python installation is printed.
 #' @keywords internal
 check_python_installed <- function(...) {
-  # Check if running on Windows
-  if (.Platform$OS.type == "windows") {
-    command <- "where python"
-  } else {
-    command <- "which python3"
-  }
-
-  # Locate python path
-  result <- system(command, intern = TRUE, ignore.stderr = TRUE)
-
-  # Check if the result is a valid path
-  if (length(result) > 0 && file.exists(result[1])) {
-    # cat("Python is installed at:", result[1], "\n")
-    return(TRUE)
-  } else {
-    # cat("Python is not installed on this system.\n")
-    return(FALSE)
-  }
+  reticulate::py_available(initialize = TRUE)
 }
 
 
@@ -377,61 +344,78 @@ check_python_installed <- function(...) {
 #' }
 #' @export
 install_python_package <- function(package_name, package_version = NULL, python_path = Sys.which("python3")) {
-  # Check if a path is given or found by Sys.which
-  if (python_path == "") {
-    stop("Python is not installed, not found in the system PATH, or an incorrect path was provided.")
-  } else {
-    message("Using Python at: ", python_path)
+  if (!is.character(package_name) || length(package_name) != 1L ||
+      is.na(package_name) ||
+      !grepl("^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$", package_name)) {
+    stop("package_name must be a valid Python distribution name.", call. = FALSE)
   }
-
-
-  # Define the full package reference
+  if (!is.null(package_version) &&
+      (length(package_version) != 1L || is.na(package_version) ||
+       !(is.character(package_version) || is.numeric(package_version)) ||
+       !nzchar(as.character(package_version)))) {
+    stop("package_version must be NULL or a single version.", call. = FALSE)
+  }
+  package_ref <- if (is.null(package_version)) package_name else
+    paste0(package_name, "==", package_version)
   if (is.null(package_version)) {
-    package_ref <- package_name
-    warning(paste("The version of the Python package is not defined. Flair will automatically install the current version of ", "package_name", sep = " " ))
-  } else {
-    package_ref <- paste(package_name, "==", package_version, sep = "")
+    warning("No version was specified; installing the current version of ",
+            package_name, ".", call. = FALSE)
   }
 
-  # Find Python path
-  python_path <- Sys.which("python3")
-
-  # Check if Python is found
-  if (python_path == "") {
-    stop("Python is not installed or not found in the system PATH.")
-  } else {
-    message("Python found at: ", python_path)
-  }
-
-  # Check if Python location is the same as the current session
-  sys_py <- system2(python_path, "-c 'import sys; print(sys.executable)'", stdout = TRUE)
+  sys_py <- .python_package_command(
+    python_path, c("-c", "import sys; print(sys.executable)"),
+    "Failed to inspect the selected Python interpreter"
+  )
+  message("Using Python at: ", python_path)
   r_py <- Sys.getenv("RETICULATE_PYTHON")
-  if (r_py != "" && normalizePath(sys_py) != normalizePath(r_py)) {
+  if (nzchar(r_py) && length(sys_py) &&
+      normalizePath(sys_py[[length(sys_py)]], mustWork = FALSE) !=
+      normalizePath(r_py, mustWork = FALSE)) {
     warning("Python location is not the same as the current R session.")
-  } else {
-    message("Python location is consistent with the current R session.")
   }
 
-  # Install the specified package
-  install_command <- paste(python_path, "-m pip install", package_ref)
-  update_pip_first <- paste(python_path, "-m pip install --upgrade pip")
-  system(update_pip_first)
-  system(install_command)
-
-  # Check if the package is installed and get the version
-  check_version_command <- paste(python_path, "-c 'import", package_name, "; print(", package_name, ".__version__)'", sep=" ")
-  package_version_installed <- system(check_version_command, intern = TRUE)
-
-  if (length(package_version_installed) > 0 && !startsWith(package_version_installed, "Traceback")) {
-    message("Package '", package_name, "' installed successfully, version: ", package_version_installed)
-    return(list(
-      package_name = package_name,
-      package_version = package_version_installed,
-      python_path = python_path
-    ))
-  } else {
-    stop("Failed to install the package or retrieve the version.")
+  .python_package_command(
+    python_path, c("-m", "pip", "install", "--upgrade", "pip"),
+    "Failed to update pip in the selected Python environment"
+  )
+  .python_package_command(
+    python_path, c("-m", "pip", "install", package_ref),
+    paste0("Failed to install Python package '", package_name, "'")
+  )
+  package_version_installed <- .python_package_command(
+    python_path,
+    c("-c", "import importlib.metadata as metadata; import sys; print(metadata.version(sys.argv[1]))",
+      package_name),
+    paste0("Failed to retrieve the installed version of '", package_name, "'")
+  )
+  if (!length(package_version_installed)) {
+    stop("Failed to retrieve the installed package version.", call. = FALSE)
   }
+  package_version_installed <- package_version_installed[[length(package_version_installed)]]
+  message("Package '", package_name, "' installed successfully, version: ", package_version_installed)
+  list(package_name = package_name, package_version = package_version_installed,
+       python_path = python_path)
+}
+
+# Use argument boundaries for paths, requirement strings and Python snippets.
+# A failed subprocess is an error even if its output happens to look valid.
+.python_package_command <- function(python_path, args, action, runner = base::system2) {
+  if (!is.character(python_path) || length(python_path) != 1L ||
+      is.na(python_path) || !nzchar(python_path)) {
+    stop("python_path must identify a Python interpreter.", call. = FALSE)
+  }
+  output <- tryCatch(
+    suppressWarnings(runner(path.expand(python_path), args = shQuote(args),
+                            stdout = TRUE, stderr = TRUE)),
+    error = function(e) stop(action, ": ", conditionMessage(e), call. = FALSE)
+  )
+  status <- attr(output, "status", exact = TRUE)
+  if (!is.null(status) && status != 0L) {
+    stop(action, " (exit status ", status, ")",
+         if (length(output)) paste0(":\n", paste(output, collapse = "\n")) else "",
+         call. = FALSE)
+  }
+  output
 }
 
 #' @title Uninstall a Python Package
@@ -452,25 +436,26 @@ install_python_package <- function(package_name, package_version = NULL, python_
 #' uninstall_python_package("numpy")
 #' }
 uninstall_python_package <- function(package_name, python_path = Sys.which("python3")) {
-  # Check if Python is installed or found in the system PATH
-  if (python_path == "") {
-    stop("Python is not installed, not found in the system PATH, or an incorrect path was provided.")
-  } else {
-    message("Using Python at: ", python_path)
+  if (!is.character(package_name) || length(package_name) != 1L ||
+      is.na(package_name) ||
+      !grepl("^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$", package_name)) {
+    stop("package_name must be a valid Python distribution name.", call. = FALSE)
   }
-
-  # Uninstall the specified package
-  uninstall_command <- paste(python_path, "-m pip uninstall -y", package_name)
-  system(uninstall_command)
-
-  # Check if the package is still installed
-  check_uninstall_command <- paste(python_path, "-c 'import ", package_name, "'", sep="")
-  package_uninstall_check <- try(system(check_uninstall_command, intern = TRUE, ignore.stderr = TRUE), silent = TRUE)
-
-  if (inherits(package_uninstall_check, "try-error")) {
-    message("Package '", package_name, "' was successfully uninstalled.")
-    invisible(TRUE)
-  } else {
-    stop("Failed to uninstall the package. It may still be installed.")
-  }
+  .python_package_command(
+    python_path, c("-m", "pip", "uninstall", "-y", package_name),
+    paste0("Failed to uninstall Python package '", package_name, "'")
+  )
+  # Distribution names (e.g. scikit-learn) need not be valid import names.
+  check_code <- paste(
+    "import importlib.metadata as metadata", "import sys", "try:",
+    "    metadata.distribution(sys.argv[1])", "except metadata.PackageNotFoundError:",
+    "    sys.exit(0)", "print('Package is still installed', file=sys.stderr)",
+    "sys.exit(1)", sep = "\n"
+  )
+  .python_package_command(
+    python_path, c("-c", check_code, package_name),
+    paste0("Failed to verify removal of Python package '", package_name, "'")
+  )
+  message("Package '", package_name, "' was successfully uninstalled.")
+  invisible(TRUE)
 }

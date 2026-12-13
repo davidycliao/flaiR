@@ -1,5 +1,8 @@
 url: https://davidycliao.github.io/flaiR/
 
+repo:
+  branch: develop
+
 home:
   title: An R Wrapper for Accessing Flair NLP Library
   links:
@@ -24,6 +27,7 @@ reference:
   desc: <div class="text-justify">Accessing flair.data module from flair. </div>
 - contents:
   - flair_data
+  - flair_data.Sentence
 #   - flair_data()$BoundingBox
 #   - flair_data()$Dictionary
 #   - flair_data()$Label
@@ -47,7 +51,6 @@ reference:
   desc: <div class="text-justify">Accessing flair.datasets module from flair.</div>
 - contents:
   - flair_datasets
-  - flair_data.Sentence
 #   - flair_datasets()$base
 #   - flair_datasets()$biomedical
 #   - flair_datasets()$document_classification
@@ -211,8 +214,8 @@ reference:
 #   - get_sentiments
 #   - get_sentiments_batch
 
-- title: FlaiR Toolbox
-  desc: <div class="text-justify"> flairR utilities</div>
+- title: flaiR Toolbox
+  desc: <div class="text-justify"> flaiR utilities</div>
 - contents:
   - predict_label
   - process_embeddings
@@ -252,15 +255,33 @@ authors:
 template:
   package: tidytemplate
   bootstrap: 5
-  includes:
-    in_header: |
-      <script defer data-domain="{YOUR DOMAIN},all.tidyverse.org" src="https://plausible.io/js/plausible.js"></script>
   params:
     ganalytics: G-3ZG40PPG98
     css: [man/pkgdown/extra.css]
 
 development:
-  mode: auto
+  mode: unreleased
+
+redirects:
+  - [reference/create_flair_env.html, reference/install_flair.html]
+  - [reference/get_entities_batch.html, reference/get_entities.html]
+  - [reference/get_pos_batch.html, reference/get_pos.html]
+  - [reference/get_sentiments.html, reference/predict_label.html]
+  - [reference/get_sentiments_batch.html, reference/predict_label.html]
+  - [reference/load_tagger_sentiments.html, reference/predict_label.html]
+  - [reference/classify_stance2.html, reference/predict_label.html]
+  - [reference/flair_nn.classifier_load.html, reference/flair_nn.Classifier.html]
+  - [reference/dot-onAttach.html, "articles/quickstart.html#install-from-github"]
+  - [reference/flair.html, reference/import_flair.html]
+  - [articles/get_entities.html, reference/get_entities.html]
+  - [articles/get_pos.html, reference/get_pos.html]
+  - [articles/get_sentiments.html, reference/predict_label.html]
+  - [articles/highlight_text.html, reference/highlight_text.html]
+  - [articles/flair_models.html, reference/flair_models.html]
+  - [articles/flair_embeddings.html, "articles/tutorial.html#the-overview-of-embedding"]
+  - [articles/transformer_wordembeddings.html, "articles/tutorial.html#the-overview-of-embedding"]
+  - [articles/sentence_token.html, "articles/tutorial.html#sentence-and-token"]
+  - [articles/introduction.html, "articles/tutorial.html#flair-nlp-and-flair-for-social-science"]
 
 navbar:
   type: inverse
@@ -283,17 +304,17 @@ navbar:
     text: Tutorial
     menu:
     - text: "Introduction"
-      href: articles/tutorial.html#introduction
+      href: articles/tutorial.html#flair-nlp-and-flair-for-social-science
     - text: "Sentence and Token"
       href: articles/tutorial.html#sentence-and-token
     - text: "Sequence Taggings"
       href: articles/tutorial.html#sequence-taggings
     - text: "Performing NER Tasks"
-      href: articles/tutorial.html#performing-ner-tasks
+      href: articles/tutorial.html#tag-entities-in-text
     - text: "The Overview of Embedding"
-      href: articles/tutorial.html#the-overview-of-embeddings
+      href: articles/tutorial.html#the-overview-of-embedding
     - text: "Embeddings Example"
-      href: articles/tutorial.html#embedding
+      href: articles/tutorial.html#embedding-examples
     - text: "Training a Binary Classifier"
       href: articles/tutorial.html#training-a-binary-classifier
     - text: "Training RNNs"
@@ -344,10 +365,12 @@ navbar:
   - icon: fa-newspaper-o
     text: News
     menu:
+    - text: "0.1.8 (development)"
+      href: news/index.html#flair-018-development
     - text: "0.1.7"
-      href: news/index.html#flair-007-2025-01-06
+      href: news/index.html#flair-017-2025-01-06
     - text: "0.0.7"
-      href: news/index.html#flair-007-2024-12-26
+      href: news/index.html#flair-007-2024-12-31
     - text: "0.0.6"
       href: news/index.html#flair-006-2023-10-29
     - text: "0.0.5"

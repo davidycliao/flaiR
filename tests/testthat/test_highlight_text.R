@@ -76,3 +76,100 @@ test_that("highlight_text correctly highlights and justifies text", {
   expect_equal(entities_mapping$ORG$words, c("Apple", "Google"))
 })
 
+highlight_mapping <- function(words, label = "ORG") {
+  list(words = words, background_color = "yellow", font_color = "black",
+       label = label, label_color = "blue")
+}
+
+test_that("highlight_text escapes source text, matched entities and labels", {
+  mapping <- list(ORG = highlight_mapping(
+    c("A&B", "<svg/onload=alert(1)>"),
+    label = '</span><img src=x onerror=alert(1)>'
+  ))
+  result <- as.character(highlight_text(
+    '<script>alert(1)</script> A&B <svg/onload=alert(1)>', mapping
+  ))
+
+  expect_false(grepl("<(script|img|svg)", result))
+  expect_match(result, "&lt;script&gt;alert(1)&lt;/script&gt;", fixed = TRUE)
+  expect_match(result, ">A&amp;B</span>", fixed = TRUE)
+  expect_match(result, "&lt;svg/onload=alert(1)&gt;</span>", fixed = TRUE)
+  expect_match(result, "&lt;/span&gt;&lt;img src=x onerror=alert(1)&gt;", fixed = TRUE)
+  expect_false(grepl("&amp;lt;", result, fixed = TRUE))
+})
+
+test_that("highlight_text matches punctuation literally without replacing other words", {
+  mapping <- list(ORG = highlight_mapping(c("a.b", "C++", "[x]", "R&D")))
+  result <- as.character(highlight_text("axb a.b C++ [x] R&D", mapping))
+
+  expect_match(result, ">axb <span", fixed = TRUE)
+  for (word in c("a.b", "C++", "[x]", "R&amp;D")) {
+    expect_match(result, paste0(">", word, "</span>"), fixed = TRUE)
+  }
+  expect_equal(length(regmatches(result, gregexpr("<span ", result, fixed = TRUE))[[1L]]), 8L)
+})
+
+test_that("highlight_text never searches generated markup or labels", {
+  mapping <- list(ORG = highlight_mapping(c("Apple", "span", "Arial", "color", "ORG")))
+  result <- as.character(highlight_text("Apple span Arial color ORG", mapping))
+
+  expect_equal(length(regmatches(result, gregexpr("<span ", result, fixed = TRUE))[[1L]]), 10L)
+  expect_equal(length(regmatches(result, gregexpr("</span>", result, fixed = TRUE))[[1L]]), 10L)
+  expect_equal(length(regmatches(result, gregexpr("(ORG)", result, fixed = TRUE))[[1L]]), 5L)
+})
+
+test_that("highlight_text resolves overlapping and repeated entities once", {
+  mapping <- list(
+    ORG = highlight_mapping(c("New York", "New York City", "York", "New York")),
+    LOC = highlight_mapping("New York City", label = "LOC")
+  )
+  result <- as.character(highlight_text("New York City and New York.", mapping))
+
+  expect_match(result, ">New York City</span>", fixed = TRUE)
+  expect_match(result, ">New York</span>", fixed = TRUE)
+  expect_false(grepl(">York</span>", result, fixed = TRUE))
+  expect_false(grepl("(LOC)", result, fixed = TRUE))
+  expect_equal(length(regmatches(result, gregexpr("<span ", result, fixed = TRUE))[[1L]]), 4L)
+})
+
+test_that("highlight_text supports empty and unnamed mappings", {
+  expect_identical(as.character(highlight_text("<x> & y", list())),
+                   '<div style="text-align: justify; font-family: Arial">&lt;x&gt; &amp; y</div>')
+  expect_match(as.character(highlight_text("Apple", list(highlight_mapping("Apple")))),
+               ">Apple</span>", fixed = TRUE)
+  expect_identical(as.character(highlight_text("", list())),
+                   '<div style="text-align: justify; font-family: Arial"></div>')
+})
+
+test_that("highlight_text validates every mapping and prevents style injection", {
+  mapping <- list(ORG = highlight_mapping("Apple"))
+  invalid <- c(mapping, list(list(words = "Google")))
+  expect_error(highlight_text("Apple", invalid), "specific structure", fixed = TRUE)
+  invalid <- mapping
+  invalid$ORG$words <- NA_character_
+  expect_error(highlight_text("Apple", invalid), "specific structure", fixed = TRUE)
+  invalid <- mapping
+  invalid$ORG$background_color <- 'red; background-image: url(https://example.com)'
+  expect_error(highlight_text("Apple", invalid), "CSS color", fixed = TRUE)
+  invalid$ORG$background_color <- 'url(//example.com)'
+  expect_error(highlight_text("Apple", invalid), "CSS color", fixed = TRUE)
+  expect_error(highlight_text("Apple", mapping, font_family = 'Arial" onmouseover="alert(1)'),
+               "CSS font names", fixed = TRUE)
+  expect_error(highlight_text("Apple", mapping, font_family = NA_character_),
+               "single character string", fixed = TRUE)
+  expect_error(highlight_text(NA_character_, mapping), "without missing values", fixed = TRUE)
+  result <- as.character(highlight_text("Apple", mapping,
+                                         font_family = '"Noto Sans", sans-serif'))
+  expect_match(result, "&quot;Noto Sans&quot;, sans-serif", fixed = TRUE)
+})
+
+test_that("highlight_text preserves Unicode text, word boundaries and vector input", {
+  mapping <- list(ORG = highlight_mapping("café"))
+  result <- as.character(highlight_text(c("café décafé", "un café"), mapping))
+
+  expect_match(result, ">café</span>", fixed = TRUE)
+  expect_match(result, "décafé</div>", fixed = TRUE)
+  expect_equal(length(regmatches(result, gregexpr("<span ", result, fixed = TRUE))[[1L]]), 4L)
+  expect_equal(length(regmatches(result, gregexpr("<div ", result, fixed = TRUE))[[1L]]), 2L)
+})
+

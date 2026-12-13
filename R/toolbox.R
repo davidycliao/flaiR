@@ -63,6 +63,9 @@ embeddings_to_matrix <- function(embeddings, strategy = "average") {
 #' the highlighted text and label. Default is "Arial".
 #'
 #' @return An HTML object containing the text with highlighted entities.
+#' @details Text, entity names and labels are treated as plain text and escaped
+#'   for HTML. Entity names are matched literally; longer names at the same
+#'   position take precedence. Overlapping matches are highlighted only once.
 #'
 #' @examples
 #' library(flaiR)
@@ -81,43 +84,96 @@ embeddings_to_matrix <- function(embeddings, strategy = "average") {
 #' @importFrom stringr str_replace_all
 #' @export
 highlight_text <- function(text, entities_mapping, font_family = "Arial") {
-  # Ensure 'entities_mapping' and 'font_family' are not used directly without being checked
-  if(!is.list(entities_mapping) || !all(c("words", "background_color", "font_color", "label", "label_color") %in% names(entities_mapping[[1]]))) {
+  fields <- c("words", "background_color", "font_color", "label", "label_color")
+  scalar_text <- function(x) {
+    is.character(x) && length(x) == 1L && !is.na(x)
+  }
+  valid_mapping <- function(x) {
+    is.list(x) && all(fields %in% names(x)) &&
+      is.character(x$words) && !anyNA(x$words) &&
+      all(vapply(x[fields[-1L]], scalar_text, logical(1)))
+  }
+  if (!is.list(entities_mapping) ||
+      !all(vapply(entities_mapping, valid_mapping, logical(1)))) {
     stop("'entities_mapping' must be a list with specific structure.")
   }
-
-  if(!is.character(font_family) || length(font_family) != 1) {
+  if (!is.character(text) || anyNA(text)) {
+    stop("'text' must be a character vector without missing values.")
+  }
+  if (!scalar_text(font_family) || !nzchar(font_family)) {
     stop("'font_family' must be a single character string.")
   }
-
-  # Keeping track of replaced words+tags to ensure they are highlighted only once
-  already_replaced <- c()
-
-  for (category in names(entities_mapping)) {
-    words_to_highlight <- entities_mapping[[category]]$words
-    background_color <- entities_mapping[[category]]$background_color
-    font_color <- entities_mapping[[category]]$font_color
-    label <- entities_mapping[[category]]$label
-    label_color <- entities_mapping[[category]]$label_color
-
-    for (word in words_to_highlight) {
-      # Create a unique identifier for each word+tag combination
-      word_tag_identifier <- paste(word, label, sep = "_")
-
-      # Check if this word+tag has not been replaced already
-      if(!(word_tag_identifier %in% already_replaced)) {
-        replacement <- sprintf('<span style="background-color: %s; color: %s; font-family: %s">%s</span> <span style="color: %s; font-family: %s">(%s)</span>', background_color, font_color, font_family, word, label_color, font_family, label)
-        text <- gsub(paste0("\\b", word, "\\b"), replacement, text)
-
-        already_replaced <- c(already_replaced, word_tag_identifier)
-      }
+  # Limit these values to CSS colors and font names, then escape the complete
+  # attribute as well. CSS declarations, URLs and HTML attributes are not input.
+  if (!grepl("^[[:alnum:] .,'\"_-]+$", font_family)) {
+    stop("'font_family' must contain only CSS font names and separators.")
+  }
+  for (mapping in entities_mapping) {
+    colors <- unlist(mapping[c("background_color", "font_color", "label_color")],
+                     use.names = FALSE)
+    if (any(!nzchar(colors)) ||
+        any(!grepl("^[#[:alnum:](),.% /+_-]+$", colors)) ||
+        any(grepl("(url|expression)[[:space:]]*\\(", colors,
+                  ignore.case = TRUE))) {
+      stop("Entity colors must be CSS color values without declarations or URLs.")
     }
   }
+  escape <- htmltools::htmlEscape
+  styles <- lapply(entities_mapping, function(mapping) {
+    list(
+      entity = escape(sprintf("background-color: %s; color: %s; font-family: %s",
+                              mapping$background_color, mapping$font_color,
+                              font_family), attribute = TRUE),
+      label = escape(sprintf("color: %s; font-family: %s", mapping$label_color,
+                             font_family), attribute = TRUE)
+    )
+  })
+  wrapper_style <- escape(paste0("text-align: justify; font-family: ", font_family),
+                          attribute = TRUE)
 
-  # Justify the text
-  justified_text <- sprintf('<div style="text-align: justify; font-family: %s">%s</div>', font_family, text)
+  render <- function(value) {
+    starts <- widths <- categories <- integer()
+    for (category in seq_along(entities_mapping)) {
+      for (word in unique(entities_mapping[[category]]$words)) {
+        if (!nzchar(word)) next
+        positions <- gregexpr(word, value, fixed = TRUE)[[1L]]
+        lengths <- attr(positions, "match.length")
+        found <- positions > 0L
+        positions <- positions[found]
+        lengths <- lengths[found]
+        if (!length(positions)) next
+        before <- substring(value, pmax(1L, positions - 1L), positions - 1L)
+        after <- substring(value, positions + lengths, positions + lengths)
+        boundary <- !grepl("^[\\p{L}\\p{N}_]$", before, perl = TRUE) &
+          !grepl("^[\\p{L}\\p{N}_]$", after, perl = TRUE)
+        starts <- c(starts, positions[boundary])
+        widths <- c(widths, lengths[boundary])
+        categories <- c(categories, rep.int(category, sum(boundary)))
+      }
+    }
 
-  return(HTML(justified_text))
+    # Match the original text once. Generated markup never becomes input to
+    # another replacement, including when an entity is named "span" or "Arial".
+    pieces <- character()
+    cursor <- 1L
+    for (index in order(starts, -widths)) {
+      start <- starts[[index]]
+      if (start < cursor) next
+      end <- start + widths[[index]] - 1L
+      category <- categories[[index]]
+      pieces <- c(pieces, escape(substr(value, cursor, start - 1L)),
+                  sprintf('<span style="%s">%s</span> <span style="%s">(%s)</span>',
+                          styles[[category]]$entity,
+                          escape(substr(value, start, end)),
+                          styles[[category]]$label,
+                          escape(entities_mapping[[category]]$label)))
+      cursor <- end + 1L
+    }
+    pieces <- c(pieces, escape(substr(value, cursor, nchar(value))))
+    sprintf('<div style="%s">%s</div>', wrapper_style, paste0(pieces, collapse = ""))
+  }
+
+  HTML(vapply(text, render, character(1), USE.NAMES = FALSE))
 }
 
 
@@ -180,6 +236,12 @@ map_entities <- function(df, entity = "entity", tag = "tag") {
   if (!is.character(entity_col) || !is.character(tag_col)) {
     stop("Entity and tag columns should be of type character.")
   }
+
+  # Missing-result rows from get_entities() have no entity or tag. Exclude
+  # these before logical indexing so they do not add NA to every category.
+  complete <- !is.na(entity_col) & !is.na(tag_col)
+  entity_col <- entity_col[complete]
+  tag_col <- tag_col[complete]
 
   required_tags <- c("ORG", "LOC", "MISC", "PER")
 

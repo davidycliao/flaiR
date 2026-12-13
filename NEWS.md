@@ -1,3 +1,55 @@
+# flaiR 0.1.8 (development)
+
+## Installation and compatibility
+
+- Loading flaiR declares Python requirements without initializing Python or
+  installing packages. The first NLP call can use reticulate's isolated managed
+  environment; explicitly selected environments are preserved.
+- `install_flair()` installs the shared requirements in a separate virtualenv.
+  Installation failures remain R errors, and `check_flairenv()` reports missing
+  or incompatible dependencies.
+- The supported profile uses Python 3.9–3.12, Flair 0.15.1, PyTorch >= 2.2.2 and
+  < 2.6, Transformers >= 4.37.2 and < 4.50, and NumPy < 2. The shared manifest
+  includes Gensim word embeddings and SentencePiece.
+- Transformer wrappers stop forwarding the unsupported `memory_efficient`
+  argument and warn when callers supply it.
+
+## Fixes
+
+- `highlight_text()` escapes input and labels, matches entity names literally,
+  resolves overlapping matches once, and validates every mapping and CSS value.
+- `map_entities()` excludes missing-result rows before grouping, so mixed NER
+  results produce a valid highlighting map.
+- `predict_label()` reads the classifier's annotation layer, preserving the
+  prediction when a sentence already contains labels from another task.
+- Explicit installation preserves repeated pip option flags. Legacy Python
+  package helpers respect the selected interpreter and check subprocess status
+  when verifying installation and removal.
+- POS output for missing text preserves the document ID and returns a missing
+  `text_id` value instead of accidentally storing an R function.
+- NER output preserves document IDs and the requested `text_id` column for
+  missing text, zero entities, and processing errors.
+- `check_flairenv()` retains its `flair_version` result field when Flair is
+  absent, and Python-version validation rejects malformed or incomplete strings.
+- Source archives exclude local virtualenvs. The MIT license stub uses the
+  format expected by R package checks.
+
+## Documentation
+
+- Security guidance records known dependency advisories and the executable-code
+  trust boundary of Flair model checkpoints. Native cross-platform CI results
+  are recorded separately from the earlier local installation checks.
+- Installation instructions now cover managed environments, explicit virtualenvs,
+  architecture matching, and Docker builds from the current checkout.
+- The website records installation checks with their native, emulated, or
+  dependency-resolution scope. See the
+  [tested environments](https://davidycliao.github.io/flaiR/#tested-environments)
+  for the tested checkout and limitations; these are not published-release CI
+  results.
+- Reference navigation and retained legacy URLs are updated. Tutorial output
+  retained from earlier runs is labeled as historical and is not rerun during
+  the website build.
+
 # flaiR 0.1.7 (2025-01-06)
 
 <div style="text-align: justify">

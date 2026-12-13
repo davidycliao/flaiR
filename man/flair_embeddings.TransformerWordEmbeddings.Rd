@@ -42,8 +42,8 @@ maximum sequence length. By default, Flair cuts off sentences that are too
 long. If this option is set to True, Flair will split long sentences into smaller
 parts and later average the embeddings.}
 
-\item{memory_efficient}{(Optional) Enables memory efficient mode in transformers. When set to TRUE,
-uses less memory, but might be slower.}
+\item{memory_efficient}{Deprecated. Retained for compatibility and ignored;
+current Flair transformer embeddings do not accept this argument.}
 
 \item{use_context}{Logical. Whether to consider the surrounding context
 in some processing step. Default is FALSE.}

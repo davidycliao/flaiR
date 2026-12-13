@@ -11,9 +11,8 @@ check_python_installed(...)
 }
 \value{
 Logical. \code{TRUE} if Python is installed, \code{FALSE} otherwise.
-Additionally, if installed, the path to the Python installation is printed.
 }
 \description{
-This function checks if any environment is installed on the R system.
+This function checks whether reticulate can initialize its selected Python.
 }
 \keyword{internal}

@@ -28,7 +28,7 @@
 #       R_KEEP_PKG_SOURCE: yes
 #
 #     steps:
-#       - uses: actions/checkout@v2
+#       - uses: actions/checkout@v4
 #
 #       - uses: r-lib/actions/setup-r@v2
 #         with:
@@ -39,7 +39,7 @@
 #       - uses: r-lib/actions/setup-pandoc@v2
 #
 #       - name: Setup Python
-#         uses: actions/setup-python@v2
+#         uses: actions/setup-python@v5
 #         with:
 #           python-version: '3.9'
 #
@@ -63,11 +63,11 @@
 
 
 name: flaiR-Python3.9
+# Automatic installation coverage is in python-dependencies.yml.
+# Retained for manual diagnostics of the historical configurations.
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
+  workflow_dispatch:
+
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.os }}
@@ -94,13 +94,13 @@ jobs:
           echo "PKG_LIBS=-L/opt/homebrew/lib -larmadillo" >> ~/.R/Makevars
 
       # Python 環境設定 (供測試使用)
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.9'
       - name: Install Python packages
         run: |
           python -m pip install --upgrade pip
-          pip install flair torch transformers
+          python -m pip install -r requirements.txt
           python -c "import flair; print('Flair version:', flair.__version__)"
 
       # R 環境設定
@@ -131,5 +131,5 @@ jobs:
       # R CMD check 完全跳過 vignettes
       - uses: r-lib/actions/check-r-package@v2
         with:
-          args: 'c("--no-manual", "--no-vignettes", "--no-build-vignettes", "--ignore-vignettes")'
-          build_args: 'c("--no-manual", "--no-vignettes", "--no-build-vignettes")'
+          args: 'c("--no-manual", "--no-vignettes", "--no-examples", "--no-tests")'
+          build_args: 'c("--no-manual", "--no-build-vignettes")'

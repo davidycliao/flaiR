@@ -29,6 +29,11 @@ This function highlights specified entities in a text string
 with specified background colors, font colors, and optional labels.
 Additionally, it allows setting a specific font type for highlighted text.
 }
+\details{
+Text, entity names and labels are treated as plain text and escaped
+for HTML. Entity names are matched literally; longer names at the same
+position take precedence. Overlapping matches are highlighted only once.
+}
 \examples{
 library(flaiR)
 data("uk_immigration")

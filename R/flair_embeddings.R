@@ -289,8 +289,8 @@ flair_embeddings.WordEmbeddings <- function(embeddings = "glove") {
 #' long. If this option is set to True, Flair will split long sentences into
 #' smaller parts and later average the embeddings.
 #'
-#' @param memory_efficient (Optional) Enables memory efficient mode in
-#' transformers. When set to TRUE, uses less memory, but might be slower.
+#' @param memory_efficient Deprecated. Retained for compatibility and ignored;
+#'   current Flair transformer embeddings do not accept this argument.
 #'
 #' @param use_context Logical. Whether to consider the surrounding context
 #' in some processing step. Default is FALSE.
@@ -327,6 +327,10 @@ flair_embeddings.TransformerDocumentEmbeddings <- function(model = "bert-base-un
                                                            allow_long_sentences = TRUE,
                                                            memory_efficient = NULL,
                                                            use_context = FALSE) {
+  if (!is.null(memory_efficient)) {
+    warning("memory_efficient is deprecated and ignored by current Flair.",
+            call. = FALSE)
+  }
   flair_embeddings <- import("flair.embeddings")
   TransformerDocumentEmbeddings <- flair_embeddings$TransformerDocumentEmbeddings
   embedding <- TransformerDocumentEmbeddings(model = model,
@@ -334,7 +338,6 @@ flair_embeddings.TransformerDocumentEmbeddings <- function(model = "bert-base-un
                                              subtoken_pooling = subtoken_pooling,
                                              fine_tune = fine_tune,
                                              allow_long_sentences = allow_long_sentences,
-                                             memory_efficient = memory_efficient,
                                              use_context = use_context)
   return(embedding)
 }
@@ -374,8 +377,8 @@ flair_embeddings.TransformerDocumentEmbeddings <- function(model = "bert-base-un
 #' @param use_context Logical. Whether to consider the surrounding context
 #' in some processing step. Default is FALSE.
 #'
-#' @param memory_efficient (Optional) Enables memory efficient mode in transformers. When set to TRUE,
-#' uses less memory, but might be slower.
+#' @param memory_efficient Deprecated. Retained for compatibility and ignored;
+#'   current Flair transformer embeddings do not accept this argument.
 #'
 #' @return A Flair TransformerWordEmbeddings in Python class.
 #'
@@ -408,6 +411,10 @@ flair_embeddings.TransformerWordEmbeddings <- function(model = "bert-base-uncase
                                                        allow_long_sentences = TRUE,
                                                        memory_efficient = NULL,
                                                        use_context = FALSE) {
+  if (!is.null(memory_efficient)) {
+    warning("memory_efficient is deprecated and ignored by current Flair.",
+            call. = FALSE)
+  }
   flair_embeddings <- import("flair.embeddings")
   TransformerWordEmbeddings <- flair_embeddings$TransformerWordEmbeddings
   embedding <- TransformerWordEmbeddings(model = model,
@@ -415,7 +422,6 @@ flair_embeddings.TransformerWordEmbeddings <- function(model = "bert-base-uncase
                                          subtoken_pooling = subtoken_pooling,
                                          fine_tune = fine_tune,
                                          allow_long_sentences = allow_long_sentences,
-                                         memory_efficient = memory_efficient,
                                          use_context = use_context)
   return(embedding)
 }

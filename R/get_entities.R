@@ -137,6 +137,20 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
 
   Sentence <- reticulate::import("flair")$data$Sentence
 
+  # Preserve document identity and the requested schema for every outcome.
+  empty_result <- function(doc_id, text) {
+    result <- data.table::data.table(
+      doc_id = doc_id,
+      entity = NA_character_,
+      tag = NA_character_,
+      score = NA_real_
+    )
+    if (isTRUE(show.text_id)) {
+      result[, "text_id" := as.character(text)]
+    }
+    result
+  }
+
   # Helper function for progress bar
   create_progress_bar <- function(current, total, width = 50) {
     percent <- current / total
@@ -169,12 +183,7 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
 
       if (is.na(text) || is.na(doc_id)) {
         if (verbose) message("Skipping NA text or doc_id")
-        return(data.table::data.table(
-          doc_id = NA_character_,
-          entity = NA_character_,
-          tag = NA_character_,
-          score = NA_real_
-        ))
+        return(empty_result(doc_id, text))
       }
 
       tryCatch({
@@ -183,12 +192,7 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
         entities <- sentence$get_spans("ner")
 
         if (length(entities) == 0) {
-          return(data.table::data.table(
-            doc_id = doc_id,
-            entity = NA_character_,
-            tag = NA_character_,
-            score = NA_real_
-          ))
+          return(empty_result(doc_id, text))
         }
 
         # Create data table with entity information
@@ -206,12 +210,7 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
         return(dt)
       }, error = function(e) {
         warning(sprintf("Error processing text %d: %s", i, e$message))
-        return(data.table::data.table(
-          doc_id = doc_id,
-          entity = NA_character_,
-          tag = NA_character_,
-          score = NA_real_
-        ))
+        return(empty_result(doc_id, text))
       })
     })
 

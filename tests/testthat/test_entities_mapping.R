@@ -30,3 +30,17 @@ test_that("map_entities handles errors correctly", {
   # Expecting an error when running map_entities with incorrect input
   expect_error(map_entities(incorrect_df), "The specified entity or tag column names are not found in the data frame.")
 })
+
+test_that("mixed entity and missing-result rows produce a usable highlight mapping", {
+  results <- data.frame(entity = c("Apple", NA_character_, "Berlin"),
+                        tag = c("ORG", NA_character_, "LOC"))
+  mapping <- map_entities(results)
+
+  expect_identical(mapping$ORG$words, "Apple")
+  expect_identical(mapping$LOC$words, "Berlin")
+  expect_identical(mapping$PER$words, character())
+  expect_false(anyNA(unlist(lapply(mapping, `[[`, "words"))))
+  highlighted <- as.character(highlight_text("Apple in Berlin", mapping))
+  expect_match(highlighted, ">Apple</span>", fixed = TRUE)
+  expect_match(highlighted, ">Berlin</span>", fixed = TRUE)
+})
