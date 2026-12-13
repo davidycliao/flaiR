@@ -85,7 +85,8 @@ environment. Installation does not initialize Python in the current R session.</
 <span>  flair_version <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  pip_options <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  envname <span class="op">=</span> <span class="st">"r-flair"</span>,</span>
-<span>  python_version <span class="op">=</span> <span class="st">"3.11"</span></span>
+<span>  python_version <span class="op">=</span> <span class="st">"3.11"</span>,</span>
+<span>  profile <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -112,7 +113,15 @@ environment. Installation does not initialize Python in the current R session.</
 
 <dt id="arg-python-version">python_version<a class="anchor" aria-label="anchor" href="#arg-python-version"></a></dt>
 <dd><p>Python version used when creating the environment.
-Python 3.9 through 3.12 are supported; the default is <code>"3.11"</code>.</p></dd>
+The modern profile supports Python 3.11 through 3.12; legacy supports
+Python 3.9 through 3.12. The default is <code>"3.11"</code>.</p></dd>
+
+
+<dt id="arg-profile">profile<a class="anchor" aria-label="anchor" href="#arg-profile"></a></dt>
+<dd><p>One of <code>"auto"</code>, <code>"modern"</code>, or <code>"legacy"</code>. <code>NULL</code> uses
+option <code>flaiR.python_profile</code>, then environment variable
+<code>FLAIR_PYTHON_PROFILE</code>, then <code>"auto"</code>. Automatic selection uses legacy
+for macOS Intel or x86 R, or macOS before 14, and modern otherwise.</p></dd>
 
 </dl></div>
     <div class="section level2">

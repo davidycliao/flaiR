@@ -92,13 +92,25 @@ they do not update an explicitly selected environment.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">check_flairenv</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">check_flairenv</span><span class="op">(</span>profile <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-profile">profile<a class="anchor" aria-label="anchor" href="#arg-profile"></a></dt>
+<dd><p>One of <code>"auto"</code>, <code>"modern"</code>, or <code>"legacy"</code>. <code>NULL</code> uses
+option <code>flaiR.python_profile</code>, then environment variable
+<code>FLAIR_PYTHON_PROFILE</code>, then <code>"auto"</code>. This chooses the requirements
+to validate and does not switch the selected Python environment.</p></dd>
+
+</dl></div>
+    <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with <code>status</code>, <code>message</code>, <code>path</code>, <code>python_version</code>,
-<code>flair_version</code>, <code>is_docker</code> and, when available, <code>versions</code> and
+<code>flair_version</code>, <code>is_docker</code>, effective <code>profile</code>, <code>python_requirement</code>,
+and, when available, <code>versions</code> and
 <code>unmet_requirements</code>. A failed check returns <code>status = FALSE</code> with details.</p>
     </div>
 

@@ -127,7 +127,10 @@ analysis.</p>
 </h3>
 <ul>
 <li>R &gt;= 4.1.3 and reticulate &gt;= 1.41.</li>
-<li>Python 3.9–3.12 for NLP tasks; Python 3.11 is recommended.</li>
+<li>Modern profile: Python 3.11–3.12; macOS requires native Apple
+Silicon and macOS 14+.</li>
+<li>Legacy profile: Python 3.9–3.12, including Intel Macs and older
+macOS.</li>
 <li>Windows, macOS (Intel or Apple Silicon), or Linux. A GPU and RStudio
 are optional.</li>
 </ul>
@@ -137,11 +140,11 @@ using the system Python, its development package must also provide the
 shared library used by reticulate (<code>python3-dev</code> for the
 default Ubuntu/Debian Python). The Docker image installs both packages
 automatically.</p>
-<p>The current cross-platform dependency profile includes older releases
-with known security advisories. Load only trusted model artifacts: Flair
-checkpoint loading can execute Python code. See the <a href="https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md" class="external-link">security
-and model-file guidance</a> for the dependency and model-loading
-limitations.</p>
+<p>The modern profile uses newer PyTorch releases; the legacy profile
+retains older dependencies with known security advisories. Both require
+trusted model artifacts because Flair checkpoint loading can execute
+Python code. Read the <a href="https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md" class="external-link">security
+and model-file guidance</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="install-from-github">Install from GitHub<a class="anchor" aria-label="anchor" href="#install-from-github"></a>
@@ -183,70 +186,111 @@ switching from a Python environment that has already initialized. For an
 existing custom environment, set <code>RETICULATE_PYTHON</code> or call
 <code><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">reticulate::use_virtualenv()</a></code> before using an NLP function;
 flaiR preserves that choice.</p>
-<p>The shared specification in <a href="https://github.com/davidycliao/flaiR/blob/develop/inst/python/requirements.txt" class="external-link"><code>inst/python/requirements.txt</code></a>
-selects Flair 0.15.1 with word embeddings, Gensim &gt;= 4.4, and
-SentencePiece 0.2.1, with compatible PyTorch, Transformers, and NumPy
-version bounds.</p>
+</div>
+<div class="section level3">
+<h3 id="choose-a-dependency-profile">Choose a dependency profile<a class="anchor" aria-label="anchor" href="#choose-a-dependency-profile"></a>
+</h3>
+<p><code>auto</code> uses modern on supported systems and legacy on
+Intel Macs (including x86 R under Rosetta) or macOS before 14. Python
+3.9/3.10 on other systems needs an explicit legacy selection. Choose the
+profile before loading flaiR:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>flaiR.python_profile <span class="op">=</span> <span class="st">"legacy"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/install_flair.html">install_flair</a></span><span class="op">(</span>envname <span class="op">=</span> <span class="st">"r-flair-legacy"</span>, python_version <span class="op">=</span> <span class="st">"3.10"</span>, profile <span class="op">=</span> <span class="st">"legacy"</span><span class="op">)</span></span>
+<span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">use_virtualenv</a></span><span class="op">(</span><span class="st">"r-flair-legacy"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span>profile <span class="op">=</span> <span class="st">"legacy"</span><span class="op">)</span></span></code></pre></div>
+<p>An explicit <code>profile</code> argument takes precedence over
+option <code>flaiR.python_profile</code>, then environment variable
+<code>FLAIR_PYTHON_PROFILE</code>, then <code>auto</code>. Start a fresh
+R session when changing the declared managed profile.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Profile</th>
+<th>Python</th>
+<th>PyTorch</th>
+<th>Transformers</th>
+<th>NumPy</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Modern</td>
+<td>3.11–3.12</td>
+<td>&gt;=2.13, &lt;2.14</td>
+<td>&gt;=4.51.3, &lt;4.52</td>
+<td>&gt;=1.26.4, &lt;3</td>
+</tr>
+<tr class="even">
+<td>Legacy</td>
+<td>3.9–3.12</td>
+<td>&gt;=2.2.2, &lt;2.6</td>
+<td>&gt;=4.37.2, &lt;4.50</td>
+<td>&gt;=1.26.4, &lt;2</td>
+</tr>
+</tbody>
+</table>
+<p>Both include Flair 0.15.1 with word embeddings, Gensim &gt;=4.4 and
+SentencePiece 0.2.1. Modern supports NumPy 2 analysis environments,
+including spaCy/Thinc. Legacy scikit-learn uses Python-specific markers;
+its older branches have the security limitations described above.</p>
 </div>
 <div class="section level3">
 <h3 id="platform-setup-from-a-checkout">Platform setup from a checkout<a class="anchor" aria-label="anchor" href="#platform-setup-from-a-checkout"></a>
 </h3>
-<p>The commands below use the same shared file as
-<code><a href="../reference/install_flair.html">install_flair()</a></code> and Docker. Run them from the repository
-root. Python 3.11 is a convenient common choice; the compatibility
-profile supports 3.9–3.12. Python 3.9 and 3.10 use older scikit-learn
-branches, and Intel Macs use PyTorch 2.2.2. See the security guidance
-above for the limits of those compatibility versions.</p>
-<table class="table">
+<p>The following commands install modern from
+<code>inst/python/requirements.txt</code>. For legacy, substitute
+<code>inst/python/requirements-legacy.txt</code> (or root
+<code>requirements-legacy.txt</code>) and select legacy in R as above.
+Pip files are explicit and do not apply R’s automatic platform
+fallback.</p>
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="14%">
-<col width="50%">
-<col width="35%">
+<col width="15%">
+<col width="67%">
+<col width="16%">
 </colgroup>
 <thead><tr class="header">
 <th>System</th>
-<th>Python and R architecture</th>
-<th>Environment setup</th>
+<th>Matching R and Python architecture</th>
+<th>Profile</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>Windows x64</td>
-<td>x64 R and x64 Python</td>
-<td>Managed setup or the Windows virtualenv commands below</td>
+<td>x64</td>
+<td>Modern on Python 3.11/3.12; legacy on 3.9/3.10</td>
 </tr>
 <tr class="even">
-<td>macOS Apple Silicon</td>
-<td>ARM64 R and ARM64 Python</td>
-<td>Managed setup, native virtualenv, or Conda</td>
+<td>macOS Apple Silicon, macOS 14+</td>
+<td>ARM64</td>
+<td>Modern; legacy available explicitly</td>
 </tr>
 <tr class="odd">
-<td>macOS Intel</td>
-<td>Intel R and x86_64 Python</td>
-<td>Compatibility profile; no newer official Intel PyTorch wheel</td>
+<td>macOS Intel, or macOS before 14</td>
+<td>x86_64 on Intel; ARM64 on Apple Silicon</td>
+<td>Legacy; official modern Intel PyTorch wheels are unavailable</td>
 </tr>
 <tr class="even">
 <td>Linux x64 / ARM64</td>
-<td>Matching R/Python architecture, glibc-based distribution</td>
-<td>Virtualenv, Conda, or Docker; install system headers when compiling
-R dependencies</td>
+<td>Matching architecture, glibc distribution</td>
+<td>Modern; install system headers when compiling R dependencies</td>
 </tr>
 </tbody>
 </table>
-<p>Native Windows ARM64, Alpine/musl, CUDA model execution, and the
-minimum declared R version are outside the current runtime checks. Linux
-ARM64 wheel resolution and the Docker ARM64 runtime are checked
-separately.</p>
+<p>Native Windows ARM64, Alpine/musl, CUDA execution and the minimum R
+version are outside the current runtime checks. See the <a href="https://davidycliao.github.io/flaiR/#tested-environments">tested
+environments</a> for CI and local validation scope.</p>
 <p>On macOS or Linux, with Python 3.11 already available:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">python3.11</span> <span class="at">-m</span> venv .venv-flair</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">.venv-flair/bin/python</span> <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="ex">.venv-flair/bin/python</span> <span class="at">-m</span> pip check</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">python3.11</span> <span class="at">-m</span> venv .venv-flair</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="ex">.venv-flair/bin/python</span> <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="ex">.venv-flair/bin/python</span> <span class="at">-m</span> pip check</span></code></pre></div>
 <p>On Windows, with Python 3.11 registered with the Python launcher:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>py <span class="op">-</span><span class="dv">3.11</span> <span class="op">-</span>m venv <span class="op">.</span><span class="fu">venv</span><span class="op">-</span>flair</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="op">.</span>\<span class="op">.</span><span class="fu">venv</span><span class="op">-</span>flair\Scripts\python<span class="op">.</span><span class="fu">exe</span> <span class="op">-</span>m pip install <span class="op">-</span>r inst<span class="op">/</span>python<span class="op">/</span>requirements<span class="op">.</span><span class="fu">txt</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="op">.</span>\<span class="op">.</span><span class="fu">venv</span><span class="op">-</span>flair\Scripts\python<span class="op">.</span><span class="fu">exe</span> <span class="op">-</span>m pip check</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>py <span class="op">-</span><span class="dv">3.11</span> <span class="op">-</span>m venv <span class="op">.</span><span class="fu">venv</span><span class="op">-</span>flair</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="op">.</span>\<span class="op">.</span><span class="fu">venv</span><span class="op">-</span>flair\Scripts\python<span class="op">.</span><span class="fu">exe</span> <span class="op">-</span>m pip install <span class="op">-</span>r inst<span class="op">/</span>python<span class="op">/</span>requirements<span class="op">.</span><span class="fu">txt</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="op">.</span>\<span class="op">.</span><span class="fu">venv</span><span class="op">-</span>flair\Scripts\python<span class="op">.</span><span class="fu">exe</span> <span class="op">-</span>m pip check</span></code></pre></div>
 <p>Use a fresh R session and select that virtualenv before the first
 Python call:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">use_virtualenv</a></span><span class="op">(</span><span class="st">".venv-flair"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -254,11 +298,12 @@ Python call:</p>
 <p>For a smaller CPU installation on Linux or Windows, install the
 supported CPU PyTorch wheel in that environment before installing the
 shared file:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="st">"torch&gt;=2.2.2,&lt;2.6"</span> <span class="at">--index-url</span> https://download.pytorch.org/whl/cpu</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span></code></pre></div>
-<p>Here <code>python</code> must be the executable inside the new
-virtualenv. GPU execution requires a compatible driver and PyTorch
-build; use the <a href="https://pytorch.org/get-started/previous-versions/" class="external-link">official
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="st">"torch&gt;=2.13,&lt;2.14"</span> <span class="at">--index-url</span> https://download.pytorch.org/whl/cpu</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span></code></pre></div>
+<p>For legacy, use <code>"torch&gt;=2.2.2,&lt;2.6"</code> and the legacy
+requirements file together. Here <code>python</code> must be the
+executable inside the new virtualenv. GPU execution requires a
+compatible driver and PyTorch build; use the <a href="https://pytorch.org/get-started/previous-versions/" class="external-link">official
 PyTorch version instructions</a> and retain the package’s supported
 version bounds.</p>
 </div>
@@ -268,11 +313,11 @@ version bounds.</p>
 <p>Create a separate environment instead of modifying an existing
 analysis environment. Install Conda packages first, then the shared pip
 requirements:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> r-flair-clean <span class="at">--override-channels</span> <span class="at">-c</span> conda-forge python=3.11 pip</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip check</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> r-flair-clean <span class="at">--override-channels</span> <span class="at">-c</span> conda-forge python=3.11 pip</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip check</span></code></pre></div>
 <p>Select it from a fresh R session:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">use_condaenv</a></span><span class="op">(</span><span class="st">"r-flair-clean"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -289,8 +334,8 @@ contains pip-installed packages.</p>
 <p>Build from the current checkout to include this version of the R
 package and the shared Python dependencies. Docker must be installed and
 running.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> flair-rstudio .</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8787:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio flair-rstudio</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> flair-rstudio .</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8787:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio flair-rstudio</span></code></pre></div>
 <p>The image uses CPU PyTorch and includes flaiR. The default build uses
 the host architecture, including native ARM64 on Apple Silicon. To
 select a target, add <code>--platform linux/amd64</code> or
@@ -416,12 +461,23 @@ downloads and compute time.</p>
 <tbody>
 <tr class="odd">
 <td>
-<code>No matching distribution found for scikit-learn&gt;=1.8</code>
-on Python 3.9/3.10</td>
-<td>An old root requirements file applies a Python 3.11 minimum to every
-environment</td>
-<td>Use the current shared file, which selects the compatible branch, or
-create a Python 3.11 environment</td>
+<code>No matching distribution found</code> on Python 3.9/3.10</td>
+<td>Modern requires Python 3.11/3.12</td>
+<td>Create Python 3.11/3.12, or use the legacy pip file and
+<code>profile = "legacy"</code> in R</td>
+</tr>
+<tr class="even">
+<td>No modern PyTorch wheel on Intel Mac or older macOS</td>
+<td>Modern wheels require native Apple Silicon and macOS 14+</td>
+<td>Use the legacy profile; on Apple Silicon, match native ARM R and
+Python</td>
+</tr>
+<tr class="odd">
+<td>NumPy conflict with spaCy/Thinc</td>
+<td>Legacy requires NumPy &lt;2, while some analysis stacks require
+NumPy 2</td>
+<td>Use modern on a supported system, or keep the analyses in separate
+environments</td>
 </tr>
 <tr class="even">
 <td>Flair 0.13.x is installed, or
@@ -502,11 +558,13 @@ HTTPS certificate instructions</a>.</p>
 declares its Python requirements; the first Python call prepares the
 managed environment unless you have selected an existing
 environment.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">status</span><span class="op">$</span><span class="va">message</span></span>
 <span><span class="va">status</span><span class="op">$</span><span class="va">path</span></span>
+<span><span class="va">status</span><span class="op">$</span><span class="va">profile</span></span>
+<span><span class="va">status</span><span class="op">$</span><span class="va">python_requirement</span></span>
 <span><span class="va">status</span><span class="op">$</span><span class="va">unmet_requirements</span></span></code></pre></div>
 <p>A successful check returns <code>status$status = TRUE</code>. If the
 selected environment has missing or incompatible dependencies, prepare a
@@ -514,12 +572,13 @@ separate environment with <code><a href="../reference/install_flair.html">instal
 before the first Python call, as shown above. For an environment managed
 outside R, install the complete shared requirements from the package
 checkout rather than updating individual dependencies:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip check</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip check</span></code></pre></div>
 <p>From a checkout, <code>inst/python/requirements.txt</code> can also
-be passed directly. The root <code>requirements.txt</code> must contain
-only its shared-file reference; dependency updates belong in the shared
-file. CI checks that routing before downloading PyTorch to catch
+be passed directly. The root <code>requirements.txt</code> and
+<code>requirements-legacy.txt</code> must each contain only their
+matching shared-file reference; dependency updates belong in the shared
+files. CI checks both routes before downloading PyTorch to catch
 accidental divergence early.</p>
 <p><code>install_flair(python_version = "3.11")</code> needs an
 available Python installation matching that version to create its
@@ -537,12 +596,15 @@ selection documentation</a>.</p>
 <h3 id="run-the-installation-smoke-check">Run the installation smoke check<a class="anchor" aria-label="anchor" href="#run-the-installation-smoke-check"></a>
 </h3>
 <p>With this checkout’s flaiR package installed, run:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--python</span><span class="op">=</span>/absolute/path/to/python</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--python</span><span class="op">=</span>/absolute/path/to/python</span></code></pre></div>
 <p>Use <code>--managed</code> instead of <code>--python</code> to
 request managed setup for the check:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--managed</span></span></code></pre></div>
-<p>Those flags are mutually exclusive. Without either flag, the script
-uses normal discovery, including an existing project
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--managed</span></span></code></pre></div>
+<p>Add <code>--profile=legacy</code> for an existing legacy environment;
+<code>--profile=auto</code> is the platform default. The script reports
+the effective profile and Python range. The <code>--managed</code> and
+<code>--python</code> flags are mutually exclusive. Without either flag,
+the script uses normal discovery, including an existing project
 <code>.venv</code>.</p>
 <p>The script prints the installed package location, R/Python versions,
 dependency versions, and available accelerators. It checks tokenization,
@@ -575,11 +637,11 @@ optional; the Docker setup uses CPU PyTorch.</p>
 <h3 id="docker-connection-and-container-names">Docker connection and container names<a class="anchor" aria-label="anchor" href="#docker-connection-and-container-names"></a>
 </h3>
 <p>Inspect the container if RStudio Server does not respond:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="ex">docker</span> ps <span class="at">-a</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="ex">docker</span> logs flair-rstudio</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="ex">docker</span> ps <span class="at">-a</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="ex">docker</span> logs flair-rstudio</span></code></pre></div>
 <p>If port 8787 is already in use, choose another host port and a
 different container name. Set your own password:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8788:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio-alt flair-rstudio</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8788:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio-alt flair-rstudio</span></code></pre></div>
 <p>Then open <a href="http://localhost:8788" class="external-link">http://localhost:8788</a>.
 The default local build uses the host architecture; use
 <code>--platform linux/amd64</code> or
