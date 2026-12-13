@@ -90,6 +90,25 @@ test_that("a failed Python dependency installation remains an R error", {
   )
 })
 
+test_that("forced installation preserves repeated pip option flags and order", {
+  calls <- list()
+  local_mocked_bindings(
+    py_install = function(...) {
+      calls[[length(calls) + 1L]] <<- list(...)
+      invisible(NULL)
+    },
+    .package = "reticulate"
+  )
+  options <- c("--extra-index-url", "https://one.example.test/simple",
+               "--extra-index-url", "https://two.example.test/simple")
+  suppressMessages(install_flair(force = TRUE, pip_options = options))
+  expect_identical(calls[[1L]]$pip_options, c(options, "--force-reinstall"))
+
+  already_forced <- c(options, "--force-reinstall")
+  suppressMessages(install_flair(force = TRUE, pip_options = already_forced))
+  expect_identical(calls[[2L]]$pip_options, already_forced)
+})
+
 test_that("unsupported requests fail before invoking the Python installer", {
   calls <- 0L
   local_mocked_bindings(

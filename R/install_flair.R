@@ -47,7 +47,9 @@ install_flair <- function(force = FALSE, flair_version = NULL,
   }
 
   requirements <- .flair_python_requirements(flair_version)
-  if (force) pip_options <- unique(c(pip_options, "--force-reinstall"))
+  if (force && !"--force-reinstall" %in% pip_options) {
+    pip_options <- c(pip_options, "--force-reinstall")
+  }
 
   tryCatch(
     reticulate::py_install(

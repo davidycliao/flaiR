@@ -86,6 +86,12 @@ development package must also provide the shared library used by reticulate
 (`python3-dev` for the default Ubuntu/Debian Python). The Docker image
 installs both packages automatically.
 
+The current cross-platform dependency profile includes older releases with
+known security advisories. Load only model artifacts from trusted sources;
+Flair checkpoint loading can execute Python code. Read the
+[security and model-file guidance](https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md)
+before preparing an environment or loading pretrained models.
+
 ## Install flaiR from GitHub
 
 ```r
@@ -179,10 +185,14 @@ the password supplied above. Model files are downloaded when first requested.
 
 ## Tested environments
 
-The following local checks were completed on **2026-12-13** using the **flaiR
-0.1.8 development checkout**, including changes that had not yet been committed.
-These results describe that checkout; they do not certify a published GitHub
-release or a CI run.
+[GitHub Actions at `131d51d`](https://github.com/davidycliao/flaiR/actions/runs/49069026855)
+passed on **2026-12-13**: sixteen Python 3.9–3.12 / R integration jobs across
+Linux x64, Windows x64, macOS Apple Silicon, and macOS Intel, plus four R-only
+jobs verifying installation without initializing Python. These checks use CPU
+operations and construct their own token embeddings without downloading models.
+
+The following additional local checks used the **flaiR 0.1.8 development
+checkout** on **2026-12-13**. Each row records the scope of that local check.
 
 | Environment | Python | Validation completed |
 |-------------|--------|----------------------|

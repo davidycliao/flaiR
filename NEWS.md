@@ -16,6 +16,15 @@
 
 ## Fixes
 
+- `highlight_text()` escapes input and labels, matches entity names literally,
+  resolves overlapping matches once, and validates every mapping and CSS value.
+- `map_entities()` excludes missing-result rows before grouping, so mixed NER
+  results produce a valid highlighting map.
+- `predict_label()` reads the classifier's annotation layer, preserving the
+  prediction when a sentence already contains labels from another task.
+- Explicit installation preserves repeated pip option flags. Legacy Python
+  package helpers respect the selected interpreter and check subprocess status
+  when verifying installation and removal.
 - POS output for missing text preserves the document ID and returns a missing
   `text_id` value instead of accidentally storing an R function.
 - NER output preserves document IDs and the requested `text_id` column for
@@ -27,6 +36,9 @@
 
 ## Documentation
 
+- Security guidance records known dependency advisories and the executable-code
+  trust boundary of Flair model checkpoints. Native cross-platform CI results
+  are recorded separately from the earlier local installation checks.
 - Installation instructions now cover managed environments, explicit virtualenvs,
   architecture matching, and Docker builds from the current checkout.
 - The website records installation checks with their native, emulated, or

@@ -78,14 +78,15 @@ predict_label <- function(text, classifier, sentence = NULL) {
     stop("Prediction failed: ", e$message)
   })
 
-  # Verify prediction results
-  if (length(sentence$labels) == 0) {
+  # Other annotation layers (e.g. POS) may already be present on the sentence.
+  prediction_labels <- sentence$get_labels(classifier$label_type)
+  if (length(prediction_labels) == 0) {
     stop("No prediction labels generated")
   }
 
   # Get prediction details
-  predicted_label <- sentence$labels[[1]]$value
-  score <- sentence$labels[[1]]$score
+  predicted_label <- prediction_labels[[1]]$value
+  score <- prediction_labels[[1]]$score
   token_number <- length(sentence$tokens)
 
   # Return results
