@@ -20,12 +20,12 @@
 #'   \item{`doc_id`}{The document identifier corresponding to each text.}
 #'   \item{`token_id`}{The token number in the original text,
 #'   indicating the position of the token.}
-#'   \item{`text_id`}{The actual text input passed to the function.}
+#'   \item{`text_id`}{The actual text input, or NA when `show.text_id = FALSE`.}
 #'   \item{`token`}{The individual word or token from the text that was
 #'   POS tagged.}
 #'   \item{`tag`}{The part-of-speech tag assigned to the token by
 #'   the Flair library.}
-#'   \item{`precision`}{A confidence score (numeric) for the
+#'   \item{`score`}{A confidence score (numeric) for the
 #'   assigned POS tag.}
 #' }
 #'
@@ -35,7 +35,7 @@
 #' @examples
 #' \dontrun{
 #' library(reticulate)
-#' library(fliaR)
+#' library(flaiR)
 #' tagger_pos_fast <- load_tagger_pos('pos-fast')
 #' texts <- c("UCD is one of the best universities in Ireland.",
 #'            "Essex is not in the Russell Group, but it is famous for political science research.",
@@ -78,9 +78,10 @@ get_pos <- function(texts, doc_ids = NULL, tagger = NULL, language = NULL,
   ## 3. If no POS tags are detected for the text, it again returns a data.table with
   ##    NA values, indicating the absence of detected tags.
   process_text <- function(i) {
+    text <- texts[[i]]
     if (is.na(texts[[i]]) || is.na(doc_ids[[i]])) {
       return(
-        data.table(doc_id = NA,
+        data.table(doc_id = doc_ids[[i]],
                    token_id = NA,
                    text_id = ifelse(show.text_id, text, NA),
                    token = NA,

@@ -1,0 +1,52 @@
+# Website build
+
+Run from the repository root with R, pkgdown >= 2.2.0, rmarkdown, xml2,
+Python 3, and the DOM parser listed in requirements-docs.txt:
+
+First render README.Rmd to README.md using the project's safe, non-executing
+render settings. The website reads README.md; the script stops with a reminder
+if README.Rmd is newer, rather than executing README code or using a stale copy.
+
+    python3 -m pip install -r tools/requirements-docs.txt
+    PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_docs_site.py'
+    Rscript --vanilla tools/build-docs.R --output=/tmp/flair-site-review
+
+The output directory must be new or empty. The build never replaces docs/
+or publishes anything. Review the generated site and its JSON reports before
+syncing it to docs/ or deploying it. The output includes an empty .nojekyll
+file so GitHub Pages serves generated assets directly.
+
+The build copies only package/documentation sources and the existing article
+assets it needs. It does not copy model weights or training directories. It
+disables reference example evaluation and converts Rmd chunks to ordinary
+Markdown code fences before rendering articles. Inline R is displayed as code.
+A nonexistent Python selection and offline Python/model flags provide an
+additional guard against accidental NLP calls.
+
+Tutorial prose and code come from the current source. Historical output is
+retained only when the displayed chunk code matches the previous HTML, ignoring
+blank lines and trailing whitespace. Changed/unmatched chunks lose their old
+output. Figures and widget dependencies for matched chunks are retained.
+Every retained output is marked historical; it is not a new training or
+compatibility result. The preservation report lists retained and discarded
+outputs and figures. Supply --baseline=/path/to/previous/site to change the
+historical source; the default is docs/.
+
+A fresh output tree removes obsolete generated pages. Configured legacy URLs
+become redirects, which pkgdown excludes from its regenerated search/sitemap.
+The final audit checks every local href/src path against actual directory-entry
+spelling, including case, checks HTML fragments and assets, and rejects legacy
+redirects that remain searchable. The build fails before exporting the site if
+any issue remains.
+
+An existing site can be audited independently without running the build:
+
+    python3 tools/docs_site.py audit docs --report=/tmp/flair-site-audit.json
+
+After changing only redirect metadata, refresh a reviewed artifact without
+rendering articles or reference pages again:
+
+    Rscript --vanilla tools/build-docs.R --refresh-only=/tmp/flair-site-review
+
+The implementation uses pkgdown 2.2 internal helpers for article indexes,
+redirects, and sitemaps; review these calls when upgrading pkgdown.

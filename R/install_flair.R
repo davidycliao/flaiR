@@ -1,104 +1,68 @@
-#' Install Flair NLP in Python environment
+#' Install Flair NLP in an isolated Python environment
 #'
-#' @param force Logical, whether to force reinstall packages. Default is FALSE.
-#' @param flair_version Character, specify Flair version to install. Default is "0.11.3".
-#' @param pip_options Character, additional pip install options. Default is NULL.
+#' Installs the package's supported Python dependencies together, so pip can
+#' resolve a consistent environment. The default is a dedicated `r-flair`
+#' environment. Installation does not initialize Python in the current R session.
 #'
-#' @return Invisible NULL, called for side effects
-#' @importFrom utils install.packages
+#' @param force Logical. Reinstall packages even when already installed.
+#' @param flair_version Optional supported Flair release (>= 0.15.1, < 0.16).
+#'   `NULL` uses the version in the shared requirements file (currently 0.15.1).
+#' @param pip_options Character vector of additional pip install options.
+#' @param envname Name or path of the Python environment. Default is `"r-flair"`.
+#' @param python_version Python version used when creating the environment.
+#'   Python 3.9 through 3.12 are supported; the default is `"3.11"`.
+#'
+#' @return The environment name, invisibly. Installation failures raise an error.
+#' @details
+#' The default automatic setup uses reticulate's managed environment on first
+#' Python use and does not require this function. Use this installer to maintain
+#' a separate environment yourself. After installation, call
+#' `reticulate::use_virtualenv("r-flair", required = TRUE)` before the first
+#' Python call. Restart R first if Python has already been initialized.
+#'
+#' @examples
+#' \dontrun{
+#' install_flair()
+#' reticulate::use_virtualenv("r-flair", required = TRUE)
+#' }
 #' @export
-install_flair <- function(force = FALSE,
-                          flair_version = "0.11.3",
-                          pip_options = NULL) {
-  print_status <- function(component, status, extra_info = NULL) {
-    symbol <- if(status) "\u2713" else "\u2717"
-    color <- if(status) "\033[32m" else "\033[31m"
-    message <- sprintf("%s%s\033[39m %s", color, symbol, component)
-    if (!is.null(extra_info)) {
-      message <- paste0(message, ": ", extra_info)
-    }
-    message(message)
+install_flair <- function(force = FALSE, flair_version = NULL,
+                          pip_options = NULL, envname = "r-flair",
+                          python_version = "3.11") {
+  if (!is.logical(force) || length(force) != 1L || is.na(force)) {
+    stop("force must be a single non-NA logical value.", call. = FALSE)
+  }
+  if (!is.character(envname) || length(envname) != 1L ||
+      is.na(envname) || !nzchar(envname)) {
+    stop("envname must be a non-empty environment name or path.", call. = FALSE)
+  }
+  if (!is.character(python_version) || length(python_version) != 1L ||
+      is.na(python_version) || !check_python_version(python_version)) {
+    stop("python_version must be a supported Python version (3.9 through 3.12).",
+         call. = FALSE)
+  }
+  if (!is.null(pip_options) &&
+      (!is.character(pip_options) || anyNA(pip_options))) {
+    stop("pip_options must be NULL or a character vector.", call. = FALSE)
   }
 
-  if (!requireNamespace("reticulate", quietly = TRUE)) {
-    install.packages("reticulate")
-  }
+  requirements <- .flair_python_requirements(flair_version)
+  if (force) pip_options <- unique(c(pip_options, "--force-reinstall"))
 
-  tryCatch({
-    message("\nPython Configuration:")
-    py_config <- reticulate::py_config()
-    print_status("Python", TRUE, py_config$python)
-
-    print_status("Version", TRUE, paste("Using Flair version:", flair_version))
-    print_status("Installation", TRUE, "Installing required packages...")
-
-    # upgrade pip
-    reticulate::py_install(c("pip", "setuptools", "wheel"), pip = TRUE)
-
-    # dependencies
-    packages <- list(
-      base = c(
-        "numpy==1.26.4",
-        "scipy==1.12.0"
-      ),
-      torch = "torch>=2.0.0",
-      nlp = c(
-        "sentencepiece==0.1.99",  # 指定穩定版本
-        "transformers>=4.30.0",
-        "tokenizers>=0.13.3"
-      ),
-      flair = sprintf("flair==%s", flair_version)
-    )
-
-    # 安裝基礎包
-    for (pkg in packages$base) {
-      print_status("Package", TRUE, paste("Installing", pkg))
-      reticulate::py_install(pkg, pip = TRUE)
+  tryCatch(
+    reticulate::py_install(
+      packages = requirements, envname = envname, method = "virtualenv",
+      python_version = python_version, pip = TRUE, pip_options = pip_options
+    ),
+    error = function(e) {
+      stop("Flair installation failed in '", envname, "': ",
+           conditionMessage(e), call. = FALSE)
     }
+  )
 
-    # 安裝 PyTorch
-    print_status("Package", TRUE, "Installing PyTorch")
-    reticulate::py_install(packages$torch, pip = TRUE)
-
-    # 安裝 NLP 相關包
-    for (pkg in packages$nlp) {
-      print_status("Package", TRUE, paste("Installing", pkg))
-      reticulate::py_install(pkg, pip = TRUE)
-    }
-
-    # 安裝 Flair
-    print_status("Package", TRUE, paste("Installing Flair", flair_version))
-    reticulate::py_install(packages$flair, pip = TRUE)
-
-    # 驗證安裝
-    flair_check <- try({
-      flair <- reticulate::import("flair")
-      version <- reticulate::py_get_attr(flair, "__version__")
-      list(status = TRUE, version = version)
-    }, silent = TRUE)
-
-    if (!inherits(flair_check, "try-error") && flair_check$status) {
-      print_status(
-        "Flair NLP",
-        TRUE,
-        paste("Successfully installed version", flair_check$version)
-      )
-    } else {
-      print_status("Flair NLP", FALSE, "Installation failed")
-      message("\nTroubleshooting steps:")
-      message("1. Try: pip install --no-build-isolation sentencepiece==0.1.99")
-      message("2. Then run install_flair(force = TRUE)")
-      message("3. If issues persist, install system dependencies:")
-      message("   brew install pkg-config cmake")
-    }
-  }, error = function(e) {
-    print_status("Installation", FALSE, paste("Error:", e$message))
-    message("\nTroubleshooting steps:")
-    message("1. Try installing sentencepiece manually:")
-    message("   pip install --no-build-isolation sentencepiece==0.1.99")
-    message("2. Check system dependencies:")
-    message("   brew install pkg-config cmake")
-  })
-
-  invisible(NULL)
+  message("Flair dependencies installed in '", envname, "'.\n",
+          "Restart R if Python is already initialized, then select this environment:\n",
+          "  reticulate::use_virtualenv(", encodeString(envname, quote = '\"'),
+          ", required = TRUE)")
+  invisible(envname)
 }

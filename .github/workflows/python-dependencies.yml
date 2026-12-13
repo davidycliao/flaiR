@@ -1,0 +1,159 @@
+name: Python dependency compatibility
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RENV_CONFIG_AUTOLOADER_ENABLED: "false"
+
+jobs:
+  r-install-without-python:
+    name: R install and deferred Python (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15, macos-15-intel]
+    env:
+      RETICULATE_USE_MANAGED_VENV: "no"
+      UV_OFFLINE: "1"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: |
+            any::testthat
+            any::pkgload
+      - name: Install this checkout and verify Python stays uninitialized
+        shell: Rscript {0}
+        run: |
+          Sys.setenv(RETICULATE_PYTHON = file.path(tempdir(), "python-not-installed"))
+          status <- system2(file.path(R.home("bin"), "R"), c("CMD", "INSTALL", "."))
+          stopifnot(status == 0L)
+          library(flaiR)
+          stopifnot(!reticulate::py_available(initialize = FALSE))
+          stopifnot(Sys.getenv("RETICULATE_PYTHON") == file.path(tempdir(), "python-not-installed"))
+      - name: Test dependency setup and R-only helpers without Python
+        shell: Rscript {0}
+        run: |
+          Sys.setenv(RETICULATE_PYTHON = file.path(tempdir(), "python-not-installed"))
+          testthat::test_local(
+            filter = "python_dependencies|transformer_arguments|entities_mapping|highlight_text|flair_environment|output_edge_cases",
+            stop_on_failure = TRUE
+          )
+
+  python-backend:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {os: ubuntu-22.04, python: "3.9"}
+          - {os: ubuntu-24.04, python: "3.10"}
+          - {os: ubuntu-24.04, python: "3.11"}
+          - {os: ubuntu-24.04, python: "3.12"}
+          - {os: windows-2022, python: "3.9"}
+          - {os: windows-2022, python: "3.10"}
+          - {os: windows-2022, python: "3.11"}
+          - {os: windows-2022, python: "3.12"}
+          - {os: macos-15, python: "3.9"}
+          - {os: macos-15, python: "3.10"}
+          - {os: macos-15, python: "3.11"}
+          - {os: macos-15, python: "3.12"}
+          - {os: macos-15-intel, python: "3.9"}
+          - {os: macos-15-intel, python: "3.10"}
+          - {os: macos-15-intel, python: "3.11"}
+          - {os: macos-15-intel, python: "3.12"}
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: inst/python/requirements.txt
+      - name: Install CPU PyTorch on Linux and Windows
+        if: runner.os != 'macOS'
+        shell: python
+        run: |
+          from pathlib import Path
+          import subprocess
+          import sys
+          requirement = next(line.strip() for line in Path("inst/python/requirements.txt").read_text().splitlines() if line.startswith("torch"))
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "--index-url", "https://download.pytorch.org/whl/cpu", requirement])
+      - name: Install the shared dependency profile
+        run: python -m pip install -r requirements.txt
+      - name: Check dependencies
+        run: python -m pip check
+      - name: Verify Flair and word embeddings without downloading models
+        shell: python
+        run: |
+          import flair
+          import gensim
+          import sentencepiece
+          import torch
+          import transformers
+          from flair.data import Sentence
+          from flair.embeddings import TransformerDocumentEmbeddings, TransformerWordEmbeddings, WordEmbeddings
+          flair.device = torch.device("cpu")
+          sentence = Sentence("Flair is ready.")
+          assert len(sentence) == 4
+          sentence[0].set_embedding("smoke", torch.tensor([1.0, 2.0]))
+          assert sentence[0].embedding.detach().cpu().numpy().tolist() == [1.0, 2.0]
+          print({"flair": flair.__version__, "torch": torch.__version__, "transformers": transformers.__version__, "gensim": gensim.__version__, "sentencepiece": sentencepiece.__version__})
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+      - name: Install flaiR and verify R to Python integration
+        shell: Rscript {0}
+        env:
+          RETICULATE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          status <- system2(file.path(R.home("bin"), "R"), c("CMD", "INSTALL", "."))
+          stopifnot(status == 0L)
+          library(flaiR)
+          stopifnot(!reticulate::py_available(initialize = FALSE))
+          selected <- check_flairenv()
+          print(selected)
+          stopifnot(isTRUE(selected$status))
+          flair_device("cpu")
+          sentence <- flair_data.Sentence("Flair is ready.")
+          stopifnot(length(sentence$tokens) == 4L)
+          splitter <- flair_splitter.SegtokSentenceSplitter()
+          stopifnot(length(splitter$split("First sentence. Second sentence.")) == 2L)
+          torch <- reticulate::import("torch")
+          for (token in sentence$tokens) {
+            token$set_embedding("smoke", torch$tensor(c(1, 2)))
+          }
+          embeddings <- process_embeddings(sentence)
+          stopifnot(identical(dim(embeddings), c(4L, 2L)))
+          stopifnot(all(embeddings[, 1] == 1), all(embeddings[, 2] == 2))

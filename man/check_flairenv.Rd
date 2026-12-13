@@ -2,34 +2,23 @@
 % Please edit documentation in R/check_flairenv.R
 \name{check_flairenv}
 \alias{check_flairenv}
-\title{Check Flair Environment Status}
+\title{Check the selected Flair Python environment}
 \usage{
 check_flairenv()
 }
 \value{
-A list containing environment status information:
-\itemize{
-\item status: Logical indicating if environment check passed
-\item message: Status message
-\item path: Path to Python environment
-\item python_version: Installed Python version
-\item flair_version: Installed Flair version (if available)
-\item is_docker: Logical indicating if running in Docker
-}
+A list with \code{status}, \code{message}, \code{path}, \code{python_version},
+\code{flair_version}, \code{is_docker} and, when available, \code{versions} and
+\code{unmet_requirements}. A failed check returns \code{status = FALSE} with details.
 }
 \description{
-Check and verify the status of Python and Flair NLP installation in the environment.
-}
-\details{
-Check Flair Environment Status
+Inspect the Python environment selected by reticulate and verify the shared
+dependency requirements. This explicit check initializes Python if necessary;
+the default managed environment may download dependencies on first use.
+User-selected virtualenv and Conda environments are inspected as selected.
 }
 \examples{
 \dontrun{
-# Check environment status
-env_status <- check_flairenv()
-
-# Print status information
-print(env_status)
+check_flairenv()
 }
-
 }

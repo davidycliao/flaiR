@@ -1,13 +1,8 @@
 name: flaiR-Ubuntu
+# Automatic installation coverage is in python-dependencies.yml.
+# Retained for manual diagnostics of the historical configurations.
 on:
-  push:
-    branches:
-      - main
-      - develop
-  pull_request:
-    branches:
-      - main
-      - develop
+  workflow_dispatch:
 
 jobs:
   test-installation:
@@ -36,7 +31,7 @@ jobs:
           libfreetype6-dev
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -50,7 +45,7 @@ jobs:
         r-version: ${{ matrix.r-version }}
 
     - name: Setup R package dependencies cache
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ${{ env.R_LIBS_USER }}
         key: ${{ runner.os }}-r-${{ matrix.r-version }}-${{ hashFiles('**/DESCRIPTION') }}
@@ -72,7 +67,7 @@ jobs:
         Rscript -e '
           Sys.setenv(GITHUB_PAT = Sys.getenv("GITHUB_PAT"))
           tryCatch({
-            remotes::install_github("davidycliao/flaiR", force = TRUE)
+            remotes::install_local(".", force = TRUE)
             library(flaiR)
             cat("flaiR installed and loaded successfully\n")
           }, error = function(e) {

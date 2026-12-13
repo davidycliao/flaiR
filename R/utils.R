@@ -264,36 +264,21 @@ check_language_supported <- function(language, supported_lan_models) {
 #' @description This function checks if Python is installed, if the flair module
 #' is available in Python,
 #'
-#' and if there's an active internet connection.
+#' using the Python environment selected by reticulate.
 #' @param ... passing additional arguments.
 #' @return A message detailing any missing pre-requisites.
 #' @keywords internal
-#' @importFrom attempt stop_if_all
 check_prerequisites <- function(...) {
-  # Check if Python is installed
-  attempt::stop_if_all(
-    check_python_installed(),
-    isFALSE,
-    msg = "Python is not installed in your R environment."
-  )
-
-  # Check if flair module is available in Python
-  attempt::warn_if_all(
-    reticulate::py_module_available("flair"),
-    isFALSE,
-    msg = paste(
-      "flair is not installed at",
-      reticulate::py_config()[[1]]
+  if (!reticulate::py_module_available("flair")) {
+    stop(
+      "Cannot import Flair in the selected Python environment. ",
+      "Run check_flairenv() for details. To prepare a separate environment, ",
+      "run install_flair(), restart R, and select it with ",
+      "reticulate::use_virtualenv('r-flair', required = TRUE).",
+      call. = FALSE
     )
-  )
-
-  # Check for an active internet connection
-  attempt::warn_if_all(
-    curl::has_internet(),
-    isFALSE,
-    msg = "Internet connection issue. Please check your network settings."
-  )
-  return("All pre-requisites met.")
+  }
+  invisible(TRUE)
 }
 
 
@@ -328,31 +313,13 @@ check_flair_installed <- function(...) {
 #' @title Check for Available Python Installation
 #'
 #' @description
-#' This function checks if any environment is installed on the R system.
+#' This function checks whether reticulate can initialize its selected Python.
 #'
 #' @param ... any param to run.
 #' @return Logical. `TRUE` if Python is installed, `FALSE` otherwise.
-#' Additionally, if installed, the path to the Python installation is printed.
 #' @keywords internal
 check_python_installed <- function(...) {
-  # Check if running on Windows
-  if (.Platform$OS.type == "windows") {
-    command <- "where python"
-  } else {
-    command <- "which python3"
-  }
-
-  # Locate python path
-  result <- system(command, intern = TRUE, ignore.stderr = TRUE)
-
-  # Check if the result is a valid path
-  if (length(result) > 0 && file.exists(result[1])) {
-    # cat("Python is installed at:", result[1], "\n")
-    return(TRUE)
-  } else {
-    # cat("Python is not installed on this system.\n")
-    return(FALSE)
-  }
+  reticulate::py_available(initialize = TRUE)
 }
 
 

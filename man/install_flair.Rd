@@ -2,20 +2,47 @@
 % Please edit documentation in R/install_flair.R
 \name{install_flair}
 \alias{install_flair}
-\title{Install Flair NLP in Python environment}
+\title{Install Flair NLP in an isolated Python environment}
 \usage{
-install_flair(force = FALSE, flair_version = "0.11.3", pip_options = NULL)
+install_flair(
+  force = FALSE,
+  flair_version = NULL,
+  pip_options = NULL,
+  envname = "r-flair",
+  python_version = "3.11"
+)
 }
 \arguments{
-\item{force}{Logical, whether to force reinstall packages. Default is FALSE.}
+\item{force}{Logical. Reinstall packages even when already installed.}
 
-\item{flair_version}{Character, specify Flair version to install. Default is "0.11.3".}
+\item{flair_version}{Optional supported Flair release (>= 0.15.1, < 0.16).
+\code{NULL} uses the version in the shared requirements file (currently 0.15.1).}
 
-\item{pip_options}{Character, additional pip install options. Default is NULL.}
+\item{pip_options}{Character vector of additional pip install options.}
+
+\item{envname}{Name or path of the Python environment. Default is \code{"r-flair"}.}
+
+\item{python_version}{Python version used when creating the environment.
+Python 3.9 through 3.12 are supported; the default is \code{"3.11"}.}
 }
 \value{
-Invisible NULL, called for side effects
+The environment name, invisibly. Installation failures raise an error.
 }
 \description{
-Install Flair NLP in Python environment
+Installs the package's supported Python dependencies together, so pip can
+resolve a consistent environment. The default is a dedicated \code{r-flair}
+environment. Installation does not initialize Python in the current R session.
+}
+\details{
+The default automatic setup uses reticulate's managed environment on first
+Python use and does not require this function. Use this installer to maintain
+a separate environment yourself. After installation, call
+\code{reticulate::use_virtualenv("r-flair", required = TRUE)} before the first
+Python call. Restart R first if Python has already been initialized.
+}
+\examples{
+\dontrun{
+install_flair()
+reticulate::use_virtualenv("r-flair", required = TRUE)
+}
 }

@@ -12,25 +12,15 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
+  eval = FALSE,
   collapse = TRUE,
   comment = "#>"
 )
 ```
 
 ```{r, include = FALSE}
-# system(paste(Sys.which("python3"), "-m pip install --upgrade pip"))
-# system(paste(Sys.which("python3"), "-m pip install torch"))
-# system(paste(Sys.which("python3"), "-m pip install transformers==4.5.0"))
-# system(paste(Sys.which("python3"), "-m pip install flair"))
-# Sys.setenv(RETICULATE_PYTHON = Sys.which("python3"))
 library(flaiR)
 library(reticulate)
-# remotes::install_github("prodriguezsosa/conText", force = TRUE)
-# renv::install("prodriguezsosa/conText")
-
-# system(paste(reticulate::py_config()$python, "-m pip install flair"))
-# reticulate::py_install("flair")
-# Sys.setenv(FLAIR_CACHE_ROOT = path.expand("~/.cache/flair"))
 ```
 
 # Flair NLP and flaiR for Social Science
@@ -39,29 +29,39 @@ library(reticulate)
 
 Flair NLP is an open-source Natural Language Processing (NLP) library developed by [Zalando Research](https://github.com/zalandoresearch/). Known for its state-of-the-art solutions, it excels in contextual string embeddings, Named Entity Recognition (NER), and Part-of-Speech tagging (POS). Flair offers robust text analysis tools through multiple embedding approaches, including Flair contextual string embeddings, transformer-based embeddings from Hugging Face, and traditional models like GloVe and fasttext. Additionally, it provides pre-trained models for various languages and seamless integration with fine-tuned transformers hosted on Hugging Face. 
 
-flaiR bridges these powerful NLP features from Python to the R environment, making advanced text analysis accessible for social science researcher by combining Flair's ease of use with R's familiar interface for integration with popular R packages such as [quanteda](https://quanteda.io) and more.
+flaiR bridges these powerful NLP features from Python to the R environment, making advanced text analysis accessible for social science researchers by combining Flair's ease of use with R's familiar interface for integration with popular R packages such as [quanteda](https://quanteda.io) and more.
 
 </div>
 
+Examples are displayed without execution during document builds. Follow the
+[installation guide](quickstart.html#flair-installation), then run selected
+chunks interactively to try them. Loading pretrained models can download large
+files; training examples write model files and logs to the paths shown. Use a
+new output directory when running a training example.
+
+Existing output blocks and figures are historical examples and were not
+regenerated for this documentation update. They are not validation results for
+the revised code or the current dependency versions.
+
 # The Overview
 
-- [**Sentence and Token Object in FlaiR**](#tutorial.html#sentence-and-token)
+- [**Sentence and Token Objects in flaiR**](#sentence-and-token)
 
-- [**Sequence Taggings**](#tutorial.html#sequence-taggings)
+- [**Sequence Taggings**](#sequence-taggings)
 
-- [**The Overview of Embedding**](#tutorial.html#the-overview-of-embedding)
+- [**The Overview of Embedding**](#the-overview-of-embedding)
 
-- [**Embedding Examples**](#tutorial.html#embedding-examples)
+- [**Embedding Examples**](#embedding-examples)
 
-- [**Performing NER Tasks**](#tutorial.html#performing-ner-tasks)
+- [**Performing NER Tasks**](#tag-entities-in-text)
 
-- [**Training a Binary Classifier in flaiR**](#tutorial.html#training-a-binary-classifier-in-flair)
+- [**Training a Binary Classifier in flaiR**](#training-a-binary-classifier)
 
-- [**Training RNNa**](#tutorial.html#training-rnns)
+- [**Training RNNs**](#training-rnns)
 
-- [**Finetune BERT**](#tutorial.html#finetune-transformers)
+- [**Finetune Transformers**](#finetune-transformers)
 
-- [**Extending conText's Embedding Regression**](#tutorial.html#extending-contexts-embedding-regression)
+- [**Extending conText's Embedding Regression**](#extending-contexts-embedding-regression)
 
 &nbsp;
 
@@ -89,7 +89,8 @@ Sentence <- flair_data()$Sentence
 sentence <- Sentence(string)
 ```
 
-`Sentence[26]` means that there are a total of 26 tokens in the sentence.
+The printed `Sentence[n]` representation reports the number of tokens. You can
+also obtain this count with `length(sentence$tokens)`.
 
 ```{r}
 print(sentence)
@@ -102,7 +103,9 @@ print(sentence)
 
 When you use Flair to handle text data,[^1] `Sentence` and `Token` objects often play central roles in many use cases. When you create a Sentence object, it automatically tokenizes the text, removing the need to create the Token object manually.
 
-Unlike R, which indexes from 1, Python indexes from 0. Therefore, when using a for loop, I use `seq_along(sentence) - 1`. The output should be something like:
+Direct indexing of a Python Sentence uses zero-based positions. Its `$tokens`
+attribute is converted to an R list, which uses one-based positions. Iterating
+over that list avoids mixing the two conventions:
 
 </div>
 
@@ -110,12 +113,12 @@ Unlike R, which indexes from 1, Python indexes from 0. Therefore, when using a f
 # The Sentence object has automatically created and contains multiple Token objects
 # We can iterate through the Sentence object to view each Token
 
-for (i in seq_along(sentence)-1) {
-  print(sentence[[i]])
+for (token in sentence$tokens) {
+  print(token)
 }
 ```
 
-Or you can directly use `$tokens` method to print all tokens.
+Or print the `$tokens` attribute directly.
 
 ```{r}
 print(sentence$tokens)
@@ -126,19 +129,23 @@ print(sentence$tokens)
 
 <div style="text-align: justify;">
 
-To comprehend the string representation format of the Sentence object, tagging at least one token is adequate. Python's `get_token(n)` method allows us to retrieve the Token object for a particular token. Additionally, we can use **`[]`** to index a specific token.
+Flair's `get_token(n)` looks up a token's one-based ID. To retrieve the fifth
+token, use `get_token(5L)`, direct Python indexing at position `4L`, or the fifth
+element of the converted R token list:
 
 </div>
 
 
 ```{r}
-# method in Python
-sentence$get_token(5)
+# One-based Flair token ID
+sentence$get_token(5L)
 ```
 
 ```{r}
-# indexing in R 
-sentence[6]
+# Zero-based indexing on the Python Sentence
+sentence[4L]
+# One-based indexing on the converted R list
+sentence$tokens[[5L]]
 ```
 
 <div style="text-align: justify;">
@@ -155,7 +162,9 @@ This makes Flair very flexible when handling text data since the automatic token
 
 <div style="text-align: justify;">
 
-The `add_label(label_type, value)` method can be employed to assign a label to the token. In Universal POS tags, if `sentence[10]` is 'see', 'seen' might be tagged as `VERB`, indicating it is a past participle form of a verb.
+The `add_label(label_type, value)` method assigns a label to a token. In this
+sentence, `sentence[10L]` is "seen", which can be annotated with the Universal
+POS tag `VERB`.
 
 </div>
 
@@ -183,7 +192,8 @@ print(sentence[4])
 
 <div style="text-align: justify;">
 
-If we print the sentence object, `Sentence[50]` provides information for 50 tokens → ['in'/ORG, 'seen'/VERB], thus displaying two tagging pieces of information.
+Printing the sentence now includes the manually assigned labels for "UCD" and
+"seen", alongside the token count.
 
 </div>
 
@@ -272,7 +282,11 @@ sprintf("Corpus object sizes - Train: %d |  Test: %d", length(train), length(tes
 
 <div style="text-align: justify;">
 
-If you don't provide a dev set, flaiR will not force you to carve out a portion of your test set to serve as a dev set. However, in some cases when only the train and test sets are provided without a dev set, flaiR might automatically take a fraction of the train set (e.g., 10%) to use as a dev set ([#2259](https://github.com/flairNLP/flair/issues/2259#issuecomment-830040253)). This is to offer a mechanism for model selection and to prevent the model from overfitting on the train set.
+When a development set is omitted, Flair's `Corpus` can reserve part of the
+training split for development. Training data is used to fit model parameters,
+development data is used for model selection and early stopping, and test data
+is held out for final evaluation. The fine-tuning example below creates all
+three splits explicitly.
 
 In the "Corpus" function, there is a random selection of the `"dev"` dataset. To ensure reproducibility, we need to set the seed in the flaiR framework. We can accomplish this by calling the top-level module "flair" from flaiR and using `$set_seed(1964L)` to set the seed.
 
@@ -285,7 +299,6 @@ flair$set_seed(1964L)
 
 ```{r}
 corp <- Corpus(train=train, 
-                 # dev=test,
                  test=test)
 sprintf("Corpus object sizes - Train: %d | Test: %d | Dev: %d", 
         length(corp$train), 
@@ -394,7 +407,8 @@ print(sentence)
 
 <div style="text-align: justify;">
 
-Use a for loop to print out each POS tag. It's important to note that Python is indexed from 0. Therefore, in an R environment, we must use `seq_along(sentence$get_labels()) - 1`.
+Use a for loop to print each label. `sentence$get_labels()` is converted to an
+R list, so its indices start at 1; do not subtract 1 here.
 
 </div>
 
@@ -602,7 +616,9 @@ tagger_ner <- load_tagger_ner("flair/ner-english-ontonotes")
 
 <div style="text-align: justify;">
 
-I load a pre-trained NER model. Since I'm using a Mac M1/M2, I set the model to run on the MPS device for faster processing. If I want to use other pre-trained models, I can check the Flair documentation website for available options.
+This example uses the default CPU device. It does not enable MPS acceleration.
+Other pretrained models can be selected using the model IDs in the Flair
+documentation.
 
 </div>
 
@@ -692,14 +708,14 @@ Here are the types of embeddings currently supported in FlairNLP:
 
 | Class | Type | Paper |
 | ------------- | -------------  | -------------  |
-| [`BytePairEmbeddings`](articles/transformer_wordembeddings.html#bytepairembeddings) | Subword-level word embeddings | [Heinzerling and Strube (2018)](https://www.aclweb.org/anthology/L18-1473)  |
-| [`CharacterEmbeddings`]() | Task-trained character-level embeddings of words | [Lample et al. (2016)](https://www.aclweb.org/anthology/N16-1030) |
-| [`ELMoEmbeddings`]() | Contextualized word-level embeddings | [Peters et al. (2018)](https://aclweb.org/anthology/N18-1202)  |
-| [`FastTextEmbeddings`]() | Word embeddings with subword features | [Bojanowski et al. (2017)](https://aclweb.org/anthology/Q17-1010)  |
-| [`FlairEmbeddings`](articles/transformer_wordembeddings.html#flair-embeddings) | Contextualized character-level embeddings | [Akbik et al. (2018)](https://www.aclweb.org/anthology/C18-1139/)  |
-| [`OneHotEmbeddings`]() | Standard one-hot embeddings of text or tags | - |
-| [`PooledFlairEmbeddings`](articles/transformer_wordembeddings.html#pooled-flair-embeddings) | Pooled variant of `FlairEmbeddings` |  [Akbik et al. (2019)](https://www.aclweb.org/anthology/N19-1078/)  |
-| [`TransformerWordEmbeddings`](articles/transformer_wordembeddings.html#transformer-embeddings)) | Embeddings from pretrained [transformers](https://huggingface.co/transformers/pretrained_models.html) (BERT, XLM, GPT, RoBERTa, XLNet, DistilBERT etc.) | [Devlin et al. (2018)](https://www.aclweb.org/anthology/N19-1423/) [Radford et al. (2018)](https://d4mucfpksywv.cloudfront.net/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)  [Liu et al. (2019)](https://arxiv.org/abs/1907.11692) [Dai et al. (2019)](https://arxiv.org/abs/1901.02860) [Yang et al. (2019)](https://arxiv.org/abs/1906.08237) [Lample and Conneau (2019)](https://arxiv.org/abs/1901.07291) |
+| [`BytePairEmbeddings`](#byte-pair-embeddings) | Subword-level word embeddings | [Heinzerling and Strube (2018)](https://www.aclweb.org/anthology/L18-1473)  |
+| `CharacterEmbeddings` | Task-trained character-level embeddings of words | [Lample et al. (2016)](https://www.aclweb.org/anthology/N16-1030) |
+| `ELMoEmbeddings` | Contextualized word-level embeddings | [Peters et al. (2018)](https://aclweb.org/anthology/N18-1202)  |
+| `FastTextEmbeddings` | Word embeddings with subword features | [Bojanowski et al. (2017)](https://aclweb.org/anthology/Q17-1010)  |
+| [`FlairEmbeddings`](#flair-embeddings) | Contextualized character-level embeddings | [Akbik et al. (2018)](https://www.aclweb.org/anthology/C18-1139/)  |
+| `OneHotEmbeddings` | Standard one-hot embeddings of text or tags | - |
+| [`PooledFlairEmbeddings`](#pooled-flair-embeddings) | Pooled variant of `FlairEmbeddings` |  [Akbik et al. (2019)](https://www.aclweb.org/anthology/N19-1078/)  |
+| [`TransformerWordEmbeddings`](#transformer-embeddings) | Embeddings from pretrained [transformers](https://huggingface.co/transformers/pretrained_models.html) (BERT, XLM, GPT, RoBERTa, XLNet, DistilBERT etc.) | [Devlin et al. (2018)](https://www.aclweb.org/anthology/N19-1423/) [Radford et al. (2018)](https://d4mucfpksywv.cloudfront.net/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)  [Liu et al. (2019)](https://arxiv.org/abs/1907.11692) [Dai et al. (2019)](https://arxiv.org/abs/1901.02860) [Yang et al. (2019)](https://arxiv.org/abs/1906.08237) [Lample and Conneau (2019)](https://arxiv.org/abs/1901.07291) |
 | [`WordEmbeddings`](https://github.com/flairNLP/flair/tree/master/resources/docs/embeddings/CLASSIC_WORD_EMBEDDINGS.md) | Classic word embeddings |  |
 
 </div>
@@ -712,7 +728,7 @@ Here are the types of embeddings currently supported in FlairNLP:
 ## Byte Pair Embeddings 
 <div style="text-align: justify">
 
-_Please note that ihis document for R is a conversion of the  [Flair NLP](https://github.com/flairNLP/flair/blob/master/resources/docs/embeddings/BYTE_PAIR_EMBEDDINGS.md) document implemented in Python._
+_Please note that this document for R is a conversion of the  [Flair NLP](https://github.com/flairNLP/flair/blob/master/resources/docs/embeddings/BYTE_PAIR_EMBEDDINGS.md) document implemented in Python._
 
 
 
@@ -724,10 +740,8 @@ To initialize BytePairEmbeddings, you need to specify:
 - Number of syllables
 - Number of dimensions (options: 50, 100, 200, or 300)
 
-```{r include=FALSE}
-# 在 R console 中執行
-unlink("~/.cache/flair", recursive = TRUE)  
-```
+Downloaded models are cached and reused. This example does not clear existing
+model caches.
 
 
 ```{r}
@@ -781,7 +795,7 @@ You can also load custom `BytePairEmbeddings` by specifying a path to model_file
 
 <div style="text-align: justify">
 
-__The following example manual is translated into R from Flair NLP by [Zalando Research](https://engineering.zalando.com/posts/2018/11/zalando-research-releases-flair.html).__ In Flair, the use of embedding is very quite straightforward. Here’s an example code snippet of how to use Flair’s contextual string embeddings:
+__The following example manual is translated into R from Flair NLP by [Zalando Research](https://engineering.zalando.com/posts/2018/11/zalando-research-releases-flair.html).__ In Flair, the use of embedding is straightforward. Here’s an example code snippet of how to use Flair’s contextual string embeddings:
 
 ```{r}
 library(flaiR)
@@ -955,7 +969,7 @@ Note that while we get some of our best results with `PooledFlairEmbeddings` the
 <div style="text-align: justify">
 
 Please note that content and examples in this section have been extensively revised from the [`TransformerWordEmbeddings`](https://github.com/flairNLP/flair/tree/master/resources/docs/embeddings/TRANSFORMER_EMBEDDINGS.md) official documentation. Flair supports various Transformer-based architectures like BERT or XLNet from [HuggingFace](https://github.com/huggingface), 
-with two classes [`TransformerWordEmbeddings`](#flair.embeddings.token.TransformerWordEmbeddings) (to embed words or tokens) and [`TransformerDocumentEmbeddings`](#flair.embeddings.document.TransformerDocumentEmbeddings) (to embed documents).
+with two classes [`TransformerWordEmbeddings`](#embeddings-words-with-transformers) (to embed words or tokens) and [`TransformerDocumentEmbeddings`](#embedding-documents-with-transformers) (to embed documents).
 
 </div>
 
@@ -971,7 +985,7 @@ For instance, to load a standard BERT transformer model, do:
 
 ```{r}
 library(flaiR)
-# initiate embedding and load BERT model from HugginFaces
+# initiate embedding and load BERT model from Hugging Face
 TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
 embedding <- TransformerWordEmbeddings('bert-base-uncased')
 
@@ -992,12 +1006,12 @@ sentence <- Sentence('The grass is green .')
 embedding$embed(sentence)
 ```
 
-{`flaiR`} interacts with Flair NLP ([Zalando Research](https://github.com/zalandoresearch/)), allowing you to use pre-trained models from [HuggingFace](https://https://huggingface.co/models) , where you can search for models to use. 
+{`flaiR`} interacts with Flair NLP ([Zalando Research](https://github.com/zalandoresearch/)), allowing you to use pre-trained models from [HuggingFace](https://huggingface.co/models) , where you can search for models to use.
 
 
 ## Embedding Documents with Transformers
 
-To embed a whole sentence as one (instead of each word in the sentence), simply use the [`TransformerDocumentEmbeddings`](#flair.embeddings.document.TransformerDocumentEmbeddings) 
+To embed a whole sentence as one (instead of each word in the sentence), simply use the [`TransformerDocumentEmbeddings`](#embedding-documents-with-transformers)
 instead:
 
 ```{r}
@@ -1015,18 +1029,29 @@ embedding$embed(sentence)
 <div style="text-align: justify">
 
 
-There are several options that you can set when you init the [`TransformerWordEmbeddings`](#flair.embeddings.token.TransformerWordEmbeddings) 
-and [`TransformerDocumentEmbeddings`](#flair.embeddings.document.TransformerDocumentEmbeddings) classes:
+The examples obtain the Python classes directly through
+`flair_embeddings()$TransformerWordEmbeddings` or
+`flair_embeddings()$TransformerDocumentEmbeddings`. Their defaults in Flair
+0.15.1 are:
 
-| Argument               | Default              | Description
-|------------------------|----------------------| ------------------------------------------------------------------------------
-| `model`                | `bert-base-uncased`  | The string identifier of the transformer model you want to use (see above)
-| `layers`               | `all`                | Defines the layers of the Transformer-based model that produce the embedding
-| `subtoken_pooling`     | `first`              | See [Pooling operation section](#Pooling-operation).
-| `layer_mean`           | `True`               | See [Layer mean section](#Layer-mean).
-| `fine_tune`            | `False`              | Whether or not embeddings are fine-tuneable.
-| `allow_long_sentences` | `True`               | Whether or not texts longer than maximal sequence length are supported.
-| `use_context`          | `False`              | Set to True to include context outside of sentences. This can greatly increase accuracy on some tasks, but slows down embedding generation.
+| Argument | Word class | Document class | Meaning |
+|----------|------------|----------------|---------|
+| `model` | `"bert-base-uncased"` | `"bert-base-uncased"` | Transformer model ID |
+| `layers` | `"-1"` | `"-1"` | Last layer; use `"all"` or a comma-separated list to select others |
+| `subtoken_pooling` | `"first"` | `"first"` | Subword aggregation for token embeddings; see [pooling](#pooling-operation) |
+| `layer_mean` | `TRUE` | `FALSE` | Average selected layers when TRUE; concatenate when FALSE |
+| `fine_tune` | `TRUE` | `TRUE` | Allow transformer weights to update during training |
+| `allow_long_sentences` | `TRUE` | `FALSE` | Enable splitting and combining inputs beyond the model's length limit |
+| `use_context` | `FALSE` | `FALSE` | Include surrounding sentence context |
+
+The R convenience functions `flair_embeddings.TransformerWordEmbeddings()` and
+`flair_embeddings.TransformerDocumentEmbeddings()` have their own defaults:
+`layers = "all"`, `subtoken_pooling = "mean"`, `fine_tune = FALSE`,
+`allow_long_sentences = TRUE`, and `use_context = FALSE`. They do not expose
+`layer_mean`; use the Python class directly to set that option. The legacy
+`memory_efficient` argument in these R helpers is deprecated and ignored.
+
+Set `fine_tune = FALSE` explicitly when you want fixed transformer features.
 
 </div>
 
@@ -1034,7 +1059,10 @@ and [`TransformerDocumentEmbeddings`](#flair.embeddings.document.TransformerDocu
 
 <div style="text-align: justify">
 
-The `layers` argument controls which transformer layers are used for the embedding. If you set this value to '-1,-2,-3,-4', the top 4 layers are used to make an embedding. If you set it to '-1', only the last layer is used. If you set it to "all", then all layers are used. This affects the length of an embedding, since layers are just concatenated.
+The `layers` argument controls which transformer layers are used for the
+embedding. `"-1,-2,-3,-4"` selects the top four layers, `"-1"` selects the last
+layer, and `"all"` selects every layer. With `layer_mean = FALSE`, their vectors
+are concatenated, so selecting more layers increases the embedding length.
 
 ```{r}
 Sentence <- flair_data()$Sentence
@@ -1095,7 +1123,7 @@ torch$Size(list(9984L))
 ```
 
 
-Notice the L after the numbers in the list? This ensures that R treats the numbers as integers. If you're generating these numbers dynamically (e.g., through computation), you might want to ensure they are integers before attempting to create the tensor. I.e. the size of the embedding increases the mode layers we use (but ONLY if layer_mean is set to False, otherwise the length is always the same).
+Notice the L after the numbers in the list? This ensures that R treats the numbers as integers. If you're generating these numbers dynamically (e.g., through computation), you might want to ensure they are integers before attempting to create the tensor. I.e. the size of the embedding increases with the number of layers we use (but ONLY if layer_mean is set to False, otherwise the length is always the same).
 
 </div>
 
@@ -1130,9 +1158,10 @@ print(sentence[0]$embedding$size())
 
 <div style="text-align: justify">
 
-The Transformer-based models have a certain number of layers. By default, all layers you select are
-concatenated as explained above. Alternatively, you can set `layer_mean=True` to do a mean over all
-selected layers. The resulting vector will then always have the same dimensionality as a single layer:
+With `layer_mean = FALSE`, the selected layers are concatenated. With
+`layer_mean = TRUE`, they are averaged, so the resulting vector has the same
+dimensionality as a single layer. The default differs between the direct word
+and document classes, as shown in the table above:
 
 ```{r}
 # initiate embedding from transformer. This model will be downloaded from Flair NLP huggingface.
@@ -1142,7 +1171,7 @@ embeddings <- TransformerWordEmbeddings('bert-base-uncased', layers="all", layer
 sentence = Sentence("The Oktoberfest is the world's largest Volksfest .")
 
 # embed words in sentence
-embedding$embed(sentence)
+embeddings$embed(sentence)
 ```
 
 </div>
@@ -1150,7 +1179,9 @@ embedding$embed(sentence)
 ## Fine-tuneable or Not
 <div style="text-align: justify">
 
-Here's an example of how it might be done: In some setups, you may wish to fine-tune the transformer embeddings. In this case, set `fine_tune=True` in the init method. When fine-tuning, you should also only use the topmost layer, so best set `layers='-1'`.
+To fine-tune transformer embeddings, set `fine_tune = TRUE` when creating them;
+this is already the default for the direct Python classes in Flair 0.15.1.
+Using `layers = "-1"` selects the topmost layer for this example.
 ```{r}
 # use first and last subtoken for each word
 TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
@@ -1220,7 +1251,7 @@ sentence = Sentence('The grass is green .')
 glove_embedding$embed(sentence)
 ```
 
-This prints out the tokens and their embeddings. GloVe embeddings are Pytorch vectors of dimensionality 100.
+This prints out the tokens and their embeddings. GloVe embeddings are PyTorch vectors of dimensionality 100.
 
 ```{r}
 # view embedded tokens.
@@ -1235,7 +1266,9 @@ You choose which pre-trained embeddings you load by passing the appropriate id s
 
 For English, we provide a few more options, so here you can choose between instantiating '`en-glove`', '`en-extvec`' and so on.
 
-### Suppored Models:
+<a id="suppored-models"></a>
+
+### Supported Models
 
 The following embeddings are currently supported:
 
@@ -1466,7 +1499,9 @@ Flair supports a range of classic word embeddings, each offering unique features
 
 
 
-## Contexual Embeddings
+<a id="contexual-embeddings"></a>
+
+## Contextual Embeddings
 
 <div style="text-align: justify;">
 
@@ -1573,12 +1608,14 @@ for (i in seq_along(sentence$tokens)) {
 
 ------------------------------------------------------------------------
 
-## Visialized Embeddings
+<a id="visialized-embeddings"></a>
+
+## Visualizing Embeddings
 
 
 ###  Word Embeddings (GloVe)
 
-- GloVe embeddings are Pytorch vectors of dimensionality 100. 
+- GloVe embeddings are PyTorch vectors of dimensionality 100.
 
 - For English, Flair provides a few more options. Here, you can use `en-glove` and `en-extvec` with the __WordEmbeddings__ class.
 
@@ -1645,7 +1682,9 @@ glove_plot3D <- plot_ly(data = word_embeddings_matrix,
 glove_plot3D
 ```
 
-### Stack Embeddings Method (GloVe + Back/forwad FlairEmbeddings or More)
+<a id="stack-embeddings-method-glove-backforwad-flairembeddings-or-more"></a>
+
+### Stack Embeddings Method (GloVe and Forward/Backward Flair Embeddings)
 
 ```{r}
 # Initialize Embeddings -----------------------------
@@ -1855,11 +1894,16 @@ classifier <- TextClassifier(document_embeddings,
 ```
 
 
-`$to` allows you to set the device to use CPU, GPU, or specific MPS devices on Mac (such as mps:0, mps:1, mps:2).
+`$to` moves a classifier to a device. CPU is the default in this tutorial.
+On a Mac with a compatible PyTorch build, MPS is optional and must be checked
+before selecting it; the example below is not run during document builds.
 
 
 ```{r eval=FALSE, include=TRUE}
-classifier$to(flair_device("mps")) 
+torch <- reticulate::import("torch")
+if (isTRUE(torch$backends$mps$is_available())) {
+  classifier$to(flair_device("mps"))
+}
 ```
 
 ```         
@@ -2117,25 +2161,30 @@ old_text <- map2(old_text, old_labels, ~ {
 print(length(old_text))
 ```
 
-```{r}
+```{r split-finetuning-data}
 set.seed(2046)
-sample <- sample(c(TRUE, FALSE), length(old_text), replace=TRUE, prob=c(0.8, 0.2))
-old_train  <- old_text[sample]
-old_test   <- old_text[!sample]
+train_ids <- sample(seq_along(old_text), size = floor(0.8 * length(old_text)))
+holdout_ids <- setdiff(seq_along(old_text), train_ids)
+test_ids <- sample(holdout_ids, size = floor(length(holdout_ids) / 2))
+dev_ids <- setdiff(holdout_ids, test_ids)
 
-test_id <- sample(c(TRUE, FALSE), length(old_test), replace=TRUE, prob=c(0.5, 0.5))
-old_test   <- old_test[test_id]
-old_dev   <- old_test[!test_id]
+old_train <- old_text[train_ids]
+old_dev <- old_text[dev_ids]
+old_test <- old_text[test_ids]
 ```
 
 <div style="text-align: justify;">
 
-If you do not provide a development set (dev set) while using Flair, it will automatically split the training data into training and development datasets. The test set is used for training the model and evaluating its final performance, whereas the development set is used for adjusting model parameters and preventing overfitting, or in other words, for early stopping of the model.
+The split above assigns 80% of the examples to training and divides the held-out
+examples between development and test sets. The three sets contain distinct
+examples. Use training data to fit parameters and development data for early
+stopping and model selection. Keep the test set out of both steps, and use it
+only to evaluate the selected model.
 
 </div>
 
 ```{r}
-old_corpus <- Corpus(train = old_train, test = old_test)
+old_corpus <- Corpus(train = old_train, dev = old_dev, test = old_test)
 ```
 
 <u>**Step 3**</u> Load `distilbert` Transformer
@@ -2171,11 +2220,11 @@ old_classifier <- TextClassifier(document_embeddings,
 
 `ModelTrainer` is used to train the model.
 
-```{r eval=TRUE}
+```{r}
 old_trainer <- ModelTrainer(model = old_classifier, corpus = old_corpus)
 ```
 
-```{r eval=TRUE}
+```{r}
 old_trainer$train("vignettes/inst/muller-campaign-communication",  
                   learning_rate=0.02,              
                   mini_batch_size=8L,              
@@ -2189,7 +2238,10 @@ old_trainer$train("vignettes/inst/muller-campaign-communication",
 
 <div style="text-align: justify;">
 
-Now, we can continue to fine tune the already fine tuned model with an additional 2000 pieces of data. First, let's say we have another 2000 entries called `cc_muller_new`. We can fine-tune the previous model with these 2000 entries. The steps are the same as before. For this case, we don't need to split the dataset again. We can use the entire 2000 entries as the training set and use the `old_test` set to evaluate how well our refined model performs.
+We can continue fine-tuning with the additional 2000 examples in
+`cc_muller_new`. Use those new examples for training and keep the original
+development set for model selection. The original test set remains held out
+for the final comparison.
 
 </div>
 
@@ -2218,7 +2270,7 @@ new_text <- map2(new_text, new_labels, ~ {
 ```
 
 ```{r}
-new_corpus <- Corpus(train=new_text, test=old_test)
+new_corpus <- Corpus(train = new_text, dev = old_dev, test = old_test)
 ```
 
 <u>**Step 3**</u> Create a New Model Trainer with the Old Model and New Corpus
@@ -2229,7 +2281,7 @@ new_trainer <- ModelTrainer(old_model, new_corpus)
 
 <u>**Step 4**</u> Train the New Model
 
-```{r eval=TRUE}
+```{r}
 new_trainer$train("vignettes/inst/new-muller-campaign-communication",
                   learning_rate=0.002, 
                   mini_batch_size=8L,  
@@ -2240,7 +2292,11 @@ new_trainer$train("vignettes/inst/new-muller-campaign-communication",
 ## Model Performance Metrics: Pre and Post Fine-tuning
 
 
-After fine-tuning for 1 epoch, the model showed improved performance on the same test set.
+The scores below and the existing training output are historical examples from
+an earlier tutorial run. Training was not rerun for this documentation build.
+These numbers were not produced by the corrected split above and should not be
+used as validation of the revised example. Rerun both training stages with the
+same held-out test set to make a new comparison.
 
 
 | Evaluation Metric | Pre-finetune | Post-finetune | Improvement |
@@ -2326,12 +2382,12 @@ In this case study, we will demonstrate how to use the conText package alongside
 
 - Access flaiR's powerful embedding models
 
-- Connect with any transformer-based embedding models from HuggingFace via FlaiR
+- Connect with any transformer-based embedding models from HuggingFace via flaiR
 
 
 <div style="text-align: justify;">
 
-We will be following the example directly from [Rodriguez et al.'s Quick Start Guide]() as this case study. It's important to note that results obtained using alternative embedding frameworks may deviate from the original implementation, and should be interpreted with caution. These comparative results are primarily intended for reference and educational use.
+We will be following the example directly from [the conText documentation](https://prodriguezsosa.github.io/conText/) as this case study. It's important to note that results obtained using alternative embedding frameworks may deviate from the original implementation, and should be interpreted with caution. These comparative results are primarily intended for reference and educational use.
 
 First of all, when loading the conText package, you'll find three pre-loaded datasets: `cr_sample_corpus`, `cr_glove_subset`, and `cr_transform.` These datasets are used in the package's tutorial to demonstrate preprocessing steps. For this exercise, we only use `cr_sample_corpus` to explore other embedding frameworks, including:
 
@@ -2346,8 +2402,10 @@ First of all, when loading the conText package, you'll find three pre-loaded dat
 
 ## Build Document-Embedding-Matrix with Other Embedding Frameworks
 
+Install conText and its dependencies separately before opting into this section;
+the tutorial does not install or upgrade R packages during document builds.
+
 ```{r warning=FALSE, include=FALSE}
-remotes::install_github("prodriguezsosa/conText", force = TRUE)
 library(conText)
 library(quanteda)
 library(dplyr)
@@ -2607,226 +2665,226 @@ immig_ncs[["R"]]
 immig_ncs[["D"]]
 ```
 
-<!-- ## Comparative Analysis of A La Carte, Flair Stacked, and BERT Embeddings -->
+## Comparative Analysis of A La Carte, Flair Stacked, and BERT Embeddings
 
-<!-- ### Build A La Carte Document-Embedding-Matrix   -->
+### Build A La Carte Document-Embedding-Matrix
 
-<!-- ```{r} -->
-<!-- # build a document-embedding-matrix -->
-<!-- immig_dem <- dem(x = immig_dfm, pre_trained = cr_glove_subset, transform = TRUE, transform_matrix = cr_transform, verbose = TRUE) -->
+```{r}
+# build a document-embedding-matrix
+immig_dem <- dem(x = immig_dfm, pre_trained = cr_glove_subset, transform = TRUE, transform_matrix = cr_transform, verbose = TRUE)
 
-<!-- set.seed(2021L) -->
-<!-- alc_model <- conText(formula = immigration ~ party + gender, -->
-<!--                      data = toks_nostop_feats, -->
-<!--                      pre_trained = cr_glove_subset, -->
-<!--                      transform = TRUE,  -->
-<!--                      transform_matrix = cr_transform, -->
-<!--                      jackknife = TRUE,  -->
-<!--                      confidence_level = 0.95, -->
-<!--                      permute = TRUE,  -->
-<!--                      num_permutations = 100, -->
-<!--                      window = 6,  -->
-<!--                      case_insensitive = TRUE, -->
-<!--                      verbose = FALSE) -->
-<!-- ``` -->
+set.seed(2021L)
+alc_model <- conText(formula = immigration ~ party + gender,
+                     data = toks_nostop_feats,
+                     pre_trained = cr_glove_subset,
+                     transform = TRUE,
+                     transform_matrix = cr_transform,
+                     jackknife = TRUE,
+                     confidence_level = 0.95,
+                     permute = TRUE,
+                     num_permutations = 100,
+                     window = 6,
+                     case_insensitive = TRUE,
+                     verbose = FALSE)
+```
 
-<!-- ### Document Embedding Matrix Construction Using Flair Contextual Stacked Embeddings -->
+### Document Embedding Matrix Construction Using Flair Contextual Stacked Embeddings
 
-<!-- <div style="text-align: justify;"> -->
+<div style="text-align: justify;">
 
-<!-- To facilitate the loading of different embedding types, I'll import the following __classes__ and __functions__ from flaiF: `WordEmbeddings`, `FlairEmbeddings`, `TransformerWordEmbeddings`, `StackedEmbeddings`, and `Sentence`. These components enable us to work with GloVe embeddings, Flair's contextual embeddings, and transformer-based embeddings from the HuggingFace library. -->
+To facilitate the loading of different embedding types, I'll import the following __classes__ and __functions__ from flaiR: `WordEmbeddings`, `FlairEmbeddings`, `TransformerWordEmbeddings`, `StackedEmbeddings`, and `Sentence`. These components enable us to work with GloVe embeddings, Flair's contextual embeddings, and transformer-based embeddings from the HuggingFace library.
 
-<!-- </div> -->
+</div>
 
-<!-- ```{r include=FALSE} -->
-<!-- # Load the flaiR library -->
-<!-- library(flaiR) -->
+```{r include=FALSE}
+# Load the flaiR library
+library(flaiR)
 
-<!-- # Import embedding classes from flair -->
-<!-- WordEmbeddings <- flair_embeddings()$WordEmbeddings  -->
-<!-- FlairEmbeddings <- flair_embeddings()$FlairEmbeddings -->
-<!-- TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings -->
-<!-- StackedEmbeddings <- flair_embeddings()$StackedEmbeddings -->
+# Import embedding classes from flair
+WordEmbeddings <- flair_embeddings()$WordEmbeddings
+FlairEmbeddings <- flair_embeddings()$FlairEmbeddings
+TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
+StackedEmbeddings <- flair_embeddings()$StackedEmbeddings
 
-<!-- # Import Sentence class for text processing -->
-<!-- Sentence <- flair_data()$Sentence -->
+# Import Sentence class for text processing
+Sentence <- flair_data()$Sentence
 
-<!-- # Initialize FastText embeddings trained on Common Crawl -->
-<!-- fasttext_embeddings <- WordEmbeddings('en-crawl') -->
+# Initialize FastText embeddings trained on Common Crawl
+fasttext_embeddings <- WordEmbeddings('en-crawl')
 
-<!-- # Initialize Flair's forward language model embeddings trained on news data -->
-<!-- flair_forward <- FlairEmbeddings('news-forward') -->
+# Initialize Flair's forward language model embeddings trained on news data
+flair_forward <- FlairEmbeddings('news-forward')
 
-<!-- # Initialize Flair's backward language model embeddings trained on news data   -->
-<!-- flair_backward <- FlairEmbeddings('news-backward') -->
+# Initialize Flair's backward language model embeddings trained on news data
+flair_backward <- FlairEmbeddings('news-backward')
 
-<!-- ``` -->
+```
 
-<!-- Combine three different types of embeddings into a stacked embedding model. -->
+Combine three different types of embeddings into a stacked embedding model.
 
-<!-- This creates a stacked embedding model that combines: -->
+This creates a stacked embedding model that combines:
 
-<!-- - `FastText embeddings`: Captures general word semantics -->
-<!-- - `Forward Flair`: Captures contextual information reading text left-to-right -->
-<!-- - `Backward Flair`: Captures contextual information reading text right-to-left -->
-
-
-<!-- ```{r} -->
-<!-- stacked_embeddings  <- StackedEmbeddings(list( -->
-<!--   fasttext_embeddings,     -->
-<!--   flair_forward,           -->
-<!--   flair_backward         -->
-<!-- )) -->
-<!-- ``` -->
-
-<!-- ```{r} -->
-<!-- # Step 1: Create a Flair Sentence object from the text -->
-<!-- sentence <- Sentence(paste(rownames(cr_glove_subset), collapse = " ")) -->
-
-<!-- # Step 2: Generate embeddings using our stacked model -->
-<!-- stacked_embeddings$embed(sentence) -->
-
-<!-- # Step 3: Extract and store embeddings for each token -->
-<!-- stacked_subset <- process_embeddings(sentence, verbose = TRUE) -->
-
-<!-- # Step 4: Compute transformation matrix -->
-
-<!-- st_transform <- compute_transform( -->
-<!--    x = toks_fcm,                -->
-<!--    pre_trained = stacked_subset, -->
-<!--    weighting = 'log'           -->
-<!-- ) -->
-
-<!-- # Step 5: Generate document embeddings matrix -->
-<!-- immig_dem_st <- dem( -->
-<!--    x = immig_dfm,               -->
-<!--    pre_trained = stacked_subset, -->
-<!--    transform = TRUE,           -->
-<!--    transform_matrix = st_transform, -->
-<!--    verbose = TRUE              -->
-<!-- ) -->
-
-<!-- # Step 6: Fit conText model for analysis -->
-<!-- set.seed(2021L)                  -->
-<!-- st_model <- conText(formula = immigration ~ party + gender,   -->
-<!--                     data = toks_nostop_feats,                 -->
-<!--                     pre_trained = stacked_subset,           -->
-<!--                     transform = TRUE,                       -->
-<!--                     transform_matrix = st_transform,        -->
-<!--                     jackknife = TRUE,                       -->
-<!--                     confidence_level = 0.95,              -->
-<!--                     permute = TRUE,                       -->
-<!--                     num_permutations = 100,                -->
-<!--                     window = 6,                           -->
-<!--                     case_insensitive = TRUE,               -->
-<!--                     verbose = FALSE) -->
-<!-- ``` -->
-
-<!-- ### Document Embedding Matrix Construction with BERT -->
-
-<!-- <div style="text-align: justify;"> -->
-<!-- BERT embeddings provide powerful contextual representations through their bidirectional transformer architecture. These embeddings are good at understanding context from both directions within text, generating deep contextual representations through multiple transformer layers, and leveraging pre-training on large text corpora to achieve strong performance across NLP tasks.  The classic BERT base model generates 768-dimensional embeddings for each token, providing rich semantic representations. -->
-
-<!-- </div> -->
-
-<!-- By utilizing the Flair framework, we also can seamlessly integrate: -->
-
-<!-- - Multiple BERT variants like RoBERTa and DistilBERT -->
-<!-- - Cross-lingual models such as XLM-RoBERTa   -->
-<!-- - Domain-adapted BERT models -->
-<!-- - Any transformer model available on HuggingFace -->
+- `FastText embeddings`: Captures general word semantics
+- `Forward Flair`: Captures contextual information reading text left-to-right
+- `Backward Flair`: Captures contextual information reading text right-to-left
 
 
+```{r}
+stacked_embeddings  <- StackedEmbeddings(list(
+  fasttext_embeddings,
+  flair_forward,
+  flair_backward
+))
+```
 
-<!-- ```{r} -->
-<!-- # Initialize BERT base uncased model embeddings from HuggingFace -->
-<!-- bert_embeddings <- TransformerWordEmbeddings('bert-base-uncased') -->
-<!-- ``` -->
+```{r}
+# Step 1: Create a Flair Sentence object from the text
+sentence <- Sentence(paste(rownames(cr_glove_subset), collapse = " "))
 
-<!-- ```{r} -->
-<!-- # Step 1: Create a Flair Sentence object from the text -->
-<!-- sentence <- Sentence(paste(rownames(cr_glove_subset), collapse = " ")) -->
+# Step 2: Generate embeddings using our stacked model
+stacked_embeddings$embed(sentence)
 
-<!-- # Step 2: Generate embeddings using BERT model from HugginFace -->
-<!-- bert_embeddings$embed(sentence) -->
+# Step 3: Extract and store embeddings for each token
+stacked_subset <- process_embeddings(sentence, verbose = TRUE)
 
-<!-- # Step 3: Extract and store embeddings for each token -->
-<!-- bert_subset <- process_embeddings(sentence, verbose = TRUE) -->
+# Step 4: Compute transformation matrix
 
-<!-- # Step 4: Compute transformation matrix  -->
-<!-- bt_transform <- compute_transform(x = toks_fcm,      -->
-<!--                                   pre_trained = bert_subset, -->
-<!--                                   weighting = 'log') -->
+st_transform <- compute_transform(
+   x = toks_fcm,
+   pre_trained = stacked_subset,
+   weighting = 'log'
+)
 
-<!-- # Step 5: Generate document embeddings matrix -->
-<!-- immig_dem_bt <- dem(x = immig_dfm, -->
-<!--                     pre_trained = bert_subset, -->
-<!--                     transform = TRUE,           -->
-<!--                     transform_matrix = bt_transform, -->
-<!--                     verbose = TRUE) -->
+# Step 5: Generate document embeddings matrix
+immig_dem_st <- dem(
+   x = immig_dfm,
+   pre_trained = stacked_subset,
+   transform = TRUE,
+   transform_matrix = st_transform,
+   verbose = TRUE
+)
 
-<!-- # Step 6: Fit conText model for analysis -->
-<!-- set.seed(2021L)                  -->
-<!-- bt_model <- conText(formula = immigration ~ party + gender,   -->
-<!--                     data = toks_nostop_feats,                 -->
-<!--                     pre_trained = bert_subset,           -->
-<!--                     transform = TRUE,                       -->
-<!--                     transform_matrix = bt_transform,        -->
-<!--                     jackknife = TRUE,                       -->
-<!--                     confidence_level = 0.95,              -->
-<!--                     permute = TRUE,                       -->
-<!--                     num_permutations = 100,                -->
-<!--                     window = 6,                           -->
-<!--                     case_insensitive = TRUE,               -->
-<!--                     verbose = FALSE) -->
-<!-- ``` -->
+# Step 6: Fit conText model for analysis
+set.seed(2021L)
+st_model <- conText(formula = immigration ~ party + gender,
+                    data = toks_nostop_feats,
+                    pre_trained = stacked_subset,
+                    transform = TRUE,
+                    transform_matrix = st_transform,
+                    jackknife = TRUE,
+                    confidence_level = 0.95,
+                    permute = TRUE,
+                    num_permutations = 100,
+                    window = 6,
+                    case_insensitive = TRUE,
+                    verbose = FALSE)
+```
 
-<!-- ### Comparision of Different Embedding Approaches -->
+### Document Embedding Matrix Construction with BERT
 
-<!-- <div style="text-align: justify;"> -->
+<div style="text-align: justify;">
+BERT embeddings provide powerful contextual representations through their bidirectional transformer architecture. These embeddings are good at understanding context from both directions within text, generating deep contextual representations through multiple transformer layers, and leveraging pre-training on large text corpora to achieve strong performance across NLP tasks.  The classic BERT base model generates 768-dimensional embeddings for each token, providing rich semantic representations.
 
-<!-- While this tutorial doesn't determine a definitive best approach, it's important to understand the key distinctions between word embedding methods. BERT, FastText, Flair Stacked Embeddings, and GloVe can be categorized into two groups: dynamic and static embeddings. -->
+</div>
 
-<!-- Dynamic embeddings, particularly BERT and Flair, adapt their word representations based on context using high-dimensional vector spaces (BERT uses 768 dimensions in its base model). BERT employs self-attention mechanisms and subword tokenization, while Flair uses character-level modeling. Both effectively handle out-of-vocabulary words through these mechanisms. -->
+By utilizing the Flair framework, we also can seamlessly integrate:
 
-<!-- However, there is a notable difference between their case study and here. While they provide selected words, we directly extract individual word vectors from BERT and Flair (forward/backward) embeddings using the same set of words. This doesn't truly utilize BERT and Flair embeddings' capability of modeling context. A more meaningful approach would be to extract embeddings at the quasi-sentence or paragraph level, or alternatively, to pool the entire document before extracting embeddings. -->
+- Multiple BERT variants like RoBERTa and DistilBERT
+- Cross-lingual models such as XLM-RoBERTa
+- Domain-adapted BERT models
+- Any transformer model available on HuggingFace
 
-<!-- These context-based approaches stand in stark contrast to GloVe's methodology, which relies on pre-computed global word-word co-occurrence statistics to generate static word vectors. -->
-
-<!-- </div> -->
 
 
-<!-- ```{r echo=FALSE, message = TRUE, warning = TRUE, out.width="95%"} -->
+```{r}
+# Initialize BERT base uncased model embeddings from HuggingFace
+bert_embeddings <- TransformerWordEmbeddings('bert-base-uncased')
+```
 
-<!-- st <- as.data.frame(st_model@normed_coefficients) -->
-<!-- st["model"] <- "Flair Stacked Embeddings" -->
-<!-- ft <- as.data.frame(ft_model@normed_coefficients) -->
-<!-- ft["model"] <- "FastTest" -->
-<!-- bt <- as.data.frame(bt_model@normed_coefficients) -->
-<!-- bt["model"] <- "BERT" -->
-<!-- ac <- as.data.frame(alc_model@normed_coefficients) -->
-<!-- ac["model"] <- "Glove" -->
+```{r}
+# Step 1: Create a Flair Sentence object from the text
+sentence <- Sentence(paste(rownames(cr_glove_subset), collapse = " "))
 
-<!-- merged_df <- rbind(st,ft,bt,ac) -->
+# Step 2: Generate embeddings using BERT model from HugginFace
+bert_embeddings$embed(sentence)
 
-<!-- library(ggplot2) -->
-<!-- # Create a faceted plot comparing different embedding results in a 2x2 grid -->
-<!-- ggplot(merged_df, aes(x = coefficient, y = normed.estimate)) + -->
-<!--  geom_errorbar(aes(ymin = lower.ci, ymax = upper.ci), width = 0.2) + -->
-<!--  geom_point(size = 3) + -->
-<!--  # Add reference line at y=0 -->
-<!--  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") + -->
-<!--  theme_minimal() + -->
-<!--  labs( -->
-<!--    title = "Estimated Coefficients with 95% CIs", -->
-<!--    x = "", -->
-<!--    y = "Normalized Estimate" -->
-<!--  ) + -->
-<!--  theme(axis.text.x = element_text(angle = 45, hjust = 1)) + -->
-<!--  facet_wrap(~model, nrow = 2, ncol = 2, scales = "free_y") -->
-<!-- ``` -->
+# Step 3: Extract and store embeddings for each token
+bert_subset <- process_embeddings(sentence, verbose = TRUE)
 
-<!-- &nbsp; -->
+# Step 4: Compute transformation matrix
+bt_transform <- compute_transform(x = toks_fcm,
+                                  pre_trained = bert_subset,
+                                  weighting = 'log')
+
+# Step 5: Generate document embeddings matrix
+immig_dem_bt <- dem(x = immig_dfm,
+                    pre_trained = bert_subset,
+                    transform = TRUE,
+                    transform_matrix = bt_transform,
+                    verbose = TRUE)
+
+# Step 6: Fit conText model for analysis
+set.seed(2021L)
+bt_model <- conText(formula = immigration ~ party + gender,
+                    data = toks_nostop_feats,
+                    pre_trained = bert_subset,
+                    transform = TRUE,
+                    transform_matrix = bt_transform,
+                    jackknife = TRUE,
+                    confidence_level = 0.95,
+                    permute = TRUE,
+                    num_permutations = 100,
+                    window = 6,
+                    case_insensitive = TRUE,
+                    verbose = FALSE)
+```
+
+### Comparision of Different Embedding Approaches
+
+<div style="text-align: justify;">
+
+While this tutorial doesn't determine a definitive best approach, it's important to understand the key distinctions between word embedding methods. BERT, FastText, Flair Stacked Embeddings, and GloVe can be categorized into two groups: dynamic and static embeddings.
+
+Dynamic embeddings, particularly BERT and Flair, adapt their word representations based on context using high-dimensional vector spaces (BERT uses 768 dimensions in its base model). BERT employs self-attention mechanisms and subword tokenization, while Flair uses character-level modeling. Both effectively handle out-of-vocabulary words through these mechanisms.
+
+However, there is a notable difference between their case study and here. While they provide selected words, we directly extract individual word vectors from BERT and Flair (forward/backward) embeddings using the same set of words. This doesn't truly utilize BERT and Flair embeddings' capability of modeling context. A more meaningful approach would be to extract embeddings at the quasi-sentence or paragraph level, or alternatively, to pool the entire document before extracting embeddings.
+
+These context-based approaches stand in stark contrast to GloVe's methodology, which relies on pre-computed global word-word co-occurrence statistics to generate static word vectors.
+
+</div>
+
+
+```{r echo=FALSE, message = TRUE, warning = TRUE, out.width="95%"}
+
+st <- as.data.frame(st_model@normed_coefficients)
+st["model"] <- "Flair Stacked Embeddings"
+ft <- as.data.frame(ft_model@normed_coefficients)
+ft["model"] <- "FastTest"
+bt <- as.data.frame(bt_model@normed_coefficients)
+bt["model"] <- "BERT"
+ac <- as.data.frame(alc_model@normed_coefficients)
+ac["model"] <- "Glove"
+
+merged_df <- rbind(st,ft,bt,ac)
+
+library(ggplot2)
+# Create a faceted plot comparing different embedding results in a 2x2 grid
+ggplot(merged_df, aes(x = coefficient, y = normed.estimate)) +
+ geom_errorbar(aes(ymin = lower.ci, ymax = upper.ci), width = 0.2) +
+ geom_point(size = 3) +
+ # Add reference line at y=0
+ geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+ theme_minimal() +
+ labs(
+   title = "Estimated Coefficients with 95% CIs",
+   x = "",
+   y = "Normalized Estimate"
+ ) +
+ theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+ facet_wrap(~model, nrow = 2, ncol = 2, scales = "free_y")
+```
+
+&nbsp;
 
 -----
 
