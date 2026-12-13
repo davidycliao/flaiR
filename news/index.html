@@ -71,7 +71,9 @@
 <h2 class="pkg-version" data-toc-text="0.1.8" id="flair-018-development">flaiR 0.1.8 (development)<a class="anchor" aria-label="anchor" href="#flair-018-development"></a></h2>
 <div class="section level3">
 <h3 id="installation-and-compatibility-0-1-8">Installation and compatibility<a class="anchor" aria-label="anchor" href="#installation-and-compatibility-0-1-8"></a></h3>
-<ul><li>Loading flaiR declares Python requirements without initializing Python or installing packages. The first NLP call can use reticulate’s isolated managed environment; explicitly selected environments are preserved.</li>
+<ul><li>The root pip entry point again uses the package’s shared requirements. Merged ftfy and tqdm minimums are retained; scikit-learn requirements follow Python markers so the existing Python 3.9–3.12 compatibility range remains installable.</li>
+<li>Environment diagnostics identify installed unsupported Flair versions and include repair steps for version, architecture and shared-library failures. Inactive Python requirement markers are excluded from validation.</li>
+<li>Loading flaiR declares Python requirements without initializing Python or installing packages. The first NLP call can use reticulate’s isolated managed environment; explicitly selected environments are preserved.</li>
 <li>
 <code><a href="../reference/install_flair.html">install_flair()</a></code> installs the shared requirements in a separate virtualenv. Installation failures remain R errors, and <code><a href="../reference/check_flairenv.html">check_flairenv()</a></code> reports missing or incompatible dependencies.</li>
 <li>The supported profile uses Python 3.9–3.12, Flair 0.15.1, PyTorch &gt;= 2.2.2 and &lt; 2.6, Transformers &gt;= 4.37.2 and &lt; 4.50, and NumPy &lt; 2. The shared manifest includes Gensim word embeddings and SentencePiece.</li>
@@ -79,7 +81,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixes-0-1-8">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-1-8"></a></h3>
-<ul><li>
+<ul><li>Embedding extraction moves tensors to CPU and detaches them before NumPy conversion, supporting MPS/CUDA tensors and tensors with gradients without changing the original tensor.</li>
+<li>
 <code><a href="../reference/highlight_text.html">highlight_text()</a></code> escapes input and labels, matches entity names literally, resolves overlapping matches once, and validates every mapping and CSS value.</li>
 <li>
 <code><a href="../reference/map_entities.html">map_entities()</a></code> excludes missing-result rows before grouping, so mixed NER results produce a valid highlighting map.</li>
@@ -94,7 +97,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-0-1-8">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-1-8"></a></h3>
-<ul><li>Security guidance records known dependency advisories and the executable-code trust boundary of Flair model checkpoints. Native cross-platform CI results are recorded separately from the earlier local installation checks.</li>
+<ul><li>The quick start includes per-platform virtualenv and Conda setup, a common installation error table, and a model-free installation-check script.</li>
+<li>Security guidance records known dependency advisories and the executable-code trust boundary of Flair model checkpoints. Native cross-platform CI results are recorded separately from the earlier local installation checks.</li>
 <li>Installation instructions now cover managed environments, explicit virtualenvs, architecture matching, and Docker builds from the current checkout.</li>
 <li>The website records installation checks with their native, emulated, or dependency-resolution scope. See the <a href="https://davidycliao.github.io/flaiR/#tested-environments">tested environments</a> for the tested checkout and limitations; these are not published-release CI results.</li>
 <li>Reference navigation and retained legacy URLs are updated. Tutorial output retained from earlier runs is labeled as historical and is not rerun during the website build.</li>

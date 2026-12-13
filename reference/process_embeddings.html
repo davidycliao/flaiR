@@ -90,7 +90,7 @@ embeddings from tokens, retrieval of token texts, and conversion to matrix forma
 <dl><dt id="arg-sentence">sentence<a class="anchor" aria-label="anchor" href="#arg-sentence"></a></dt>
 <dd><p>A Flair sentence object containing tokens with embeddings.
 The sentence object should have a 'tokens' attribute, where each token
-has both an 'embedding' (with numpy() method) and 'text' attribute.</p></dd>
+has both a PyTorch 'embedding' tensor and 'text' attribute.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -105,7 +105,10 @@ has both an 'embedding' (with numpy() method) and 'text' attribute.</p></dd>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function will throw errors in the following cases:</p><ul><li><p>If sentence is NULL or has no tokens</p></li>
+    <p>Tensor values are detached and moved to CPU for conversion to an R matrix.
+This supports device tensors and tensors with gradients without modifying
+the original embedding tensor.</p>
+<p>The function will throw errors in the following cases:</p><ul><li><p>If sentence is NULL or has no tokens</p></li>
 <li><p>If any token is missing an embedding</p></li>
 <li><p>If any token is missing text</p></li>
 </ul></div>
