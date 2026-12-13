@@ -5,7 +5,7 @@ check_environment_fixture <- function(versions = c(
   conllu = "4.5.3", `scikit-learn` = "1.8.0"
 ), python = "3.11.9", reject = character(), fail_import = NULL,
    config_error = NULL, fail_message = NULL, marker_results = NULL,
-   reject_specifications = character()) {
+   reject_specifications = character(), profile = "legacy") {
   imports <- character()
   queried <- character()
   initialized <- .pkgenv$initialized
@@ -44,7 +44,7 @@ check_environment_fixture <- function(versions = c(
       )
     }, .package = "reticulate"
   )
-  result <- check_flairenv()
+  result <- check_flairenv(profile = profile)
   list(result = result, imports = imports, queried = queried)
 }
 
@@ -176,7 +176,7 @@ test_that("an initialized interpreter is diagnosed without changing the requeste
     use_virtualenv = function(...) stop("Diagnostics must not switch Python"),
     .package = "reticulate"
   )
-  result <- check_flairenv()
+  result <- check_flairenv(profile = "legacy")
   expect_false(result$status)
   expect_identical(result$path, "/already/initialized/python")
   expect_match(result$message, "Unsupported Python version", fixed = TRUE)
@@ -215,7 +215,7 @@ test_that("package loading declares requirements without inspecting or switching
   local_mocked_bindings(is_docker = function() FALSE, .package = "flaiR")
   expect_no_error(.onLoad(NULL, "flaiR"))
   expect_identical(declared$packages, .flair_python_requirements())
-  expect_identical(declared$python_version, .flair_python_version)
+  expect_identical(declared$python_version, .flair_python_profile()$python_version)
   expect_identical(Sys.getenv("RETICULATE_PYTHON"), "/user/selected/python")
 })
 
@@ -241,4 +241,23 @@ test_that("only the active Python marker is checked for a version-specific depen
     expect_false("never-installed" %in% check$queried)
     expect_length(check$result$unmet_requirements, 0L)
   }
+})
+
+test_that("environment results expose and validate the effective dependency profile", {
+  local_mocked_bindings(.flair_is_macos_intel = function() FALSE,
+                        .flair_macos_older_than_modern = function() FALSE,
+                        .package = "flaiR")
+  versions <- eval(formals(check_environment_fixture)$versions)
+  versions[["torch"]] <- "2.13.0"
+  versions[["transformers"]] <- "4.51.3"
+  modern <- check_environment_fixture(versions, profile = "modern")
+  expect_true(modern$result$status)
+  expect_identical(modern$result$profile, "modern")
+  expect_identical(modern$result$python_requirement, ">=3.11,<3.13")
+  modern <- check_environment_fixture(versions, profile = "modern", reject = "torch")
+  expect_match(modern$result$message, "torch>=2.13,<2.14", fixed = TRUE)
+  legacy <- check_environment_fixture(profile = "legacy", reject = "torch")
+  expect_identical(legacy$result$profile, "legacy")
+  expect_identical(legacy$result$python_requirement, ">=3.9,<3.13")
+  expect_match(legacy$result$message, "torch>=2.2.2,<2.6", fixed = TRUE)
 })

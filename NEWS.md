@@ -2,21 +2,28 @@
 
 ## Installation and compatibility
 
-- The root pip entry point again uses the package's shared requirements. Merged
-  ftfy and tqdm minimums are retained; scikit-learn requirements follow Python
-  markers so the existing Python 3.9–3.12 compatibility range remains installable.
-- Environment diagnostics identify installed unsupported Flair versions and
-  include repair steps for version, architecture and shared-library failures.
-  Inactive Python requirement markers are excluded from validation.
+- Added modern and legacy Python dependency profiles. Modern uses Python
+  3.11–3.12, PyTorch >=2.13,<2.14, Transformers >=4.51.3,<4.52, and NumPy
+  >=1.26.4,<3, including NumPy 2 analysis environments. Legacy preserves Python
+  3.9–3.12, PyTorch <2.6 and NumPy <2.
+- Profile selection is shared by loading, installation and diagnostics. Automatic
+  selection uses legacy on Intel Macs, x86 R under Rosetta and macOS before 14;
+  other systems use modern. Python 3.9/3.10 elsewhere requires explicit legacy.
+  Function arguments override the R option, then the environment variable.
+- Each root pip entry point forwards to its matching packaged requirements;
+  CI checks both routes before downloading dependencies. The runtime matrix
+  covers eight modern and ten legacy targets, including Linux ARM64 modern.
+- Environment diagnostics report the effective profile and Python range, identify
+  unsupported Flair versions and preserve causes of architecture, version and
+  shared-library failures. Inactive requirement markers are excluded.
 - Loading flaiR declares Python requirements without initializing Python or
   installing packages. The first NLP call can use reticulate's isolated managed
   environment; explicitly selected environments are preserved.
-- `install_flair()` installs the shared requirements in a separate virtualenv.
-  Installation failures remain R errors, and `check_flairenv()` reports missing
-  or incompatible dependencies.
-- The supported profile uses Python 3.9–3.12, Flair 0.15.1, PyTorch >= 2.2.2 and
-  < 2.6, Transformers >= 4.37.2 and < 4.50, and NumPy < 2. The shared manifest
-  includes Gensim word embeddings and SentencePiece.
+- `install_flair(profile=...)` installs the complete selected profile in a separate
+  virtualenv. Installation failures remain R errors. Both profiles include
+  Flair 0.15.1, Gensim word embeddings and SentencePiece.
+- Explicit installation passes a requirements file to pip so reticulate versions
+  that strip quotes from package arguments cannot break Python version markers.
 - Transformer wrappers stop forwarding the unsupported `memory_efficient`
   argument and warn when callers supply it.
 

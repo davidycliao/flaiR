@@ -1,6 +1,6 @@
 FROM rocker/rstudio:4.4.3
 
-# This pinned image provides RStudio Server and an Ubuntu LTS Python (3.10/3.12).
+# This pinned image provides RStudio Server and Ubuntu Noble Python 3.12.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip python3-venv ca-certificates \
     libcurl4-openssl-dev libssl-dev libxml2-dev \

@@ -4,11 +4,18 @@
 \alias{check_flairenv}
 \title{Check the selected Flair Python environment}
 \usage{
-check_flairenv()
+check_flairenv(profile = NULL)
+}
+\arguments{
+\item{profile}{One of \code{"auto"}, \code{"modern"}, or \code{"legacy"}. \code{NULL} uses
+option \code{flaiR.python_profile}, then environment variable
+\code{FLAIR_PYTHON_PROFILE}, then \code{"auto"}. This chooses the requirements
+to validate and does not switch the selected Python environment.}
 }
 \value{
 A list with \code{status}, \code{message}, \code{path}, \code{python_version},
-\code{flair_version}, \code{is_docker} and, when available, \code{versions} and
+\code{flair_version}, \code{is_docker}, effective \code{profile}, \code{python_requirement},
+and, when available, \code{versions} and
 \code{unmet_requirements}. A failed check returns \code{status = FALSE} with details.
 }
 \description{

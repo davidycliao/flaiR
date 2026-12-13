@@ -4,12 +4,13 @@ main <- function() {
   args <- commandArgs(trailingOnly = TRUE)
   if ("--help" %in% args) {
     cat("Usage: Rscript --vanilla tools/check-installation.R",
-        "[--python=/path/to/python | --managed] [--device=cpu|mps|cuda:0]\n",
+        "[--python=/path/to/python | --managed] [--profile=auto|modern|legacy]",
+        "[--device=cpu|mps|cuda:0]\n",
         "Uses the installed flaiR package. A managed Python environment may be",
         "prepared on first use when --python is omitted. No model is loaded.\n")
     return(0L)
   }
-  if (any(args != "--managed" & !grepl("^--(python|device)=.+$", args))) {
+  if (any(args != "--managed" & !grepl("^--(python|device|profile)=.+$", args))) {
     stop("Unknown or empty argument; use --help.", call. = FALSE)
   }
   value <- function(name, default = NULL) {
@@ -18,6 +19,13 @@ main <- function() {
     if (length(values)) substring(values, nchar(name) + 4L) else default
   }
   python <- value("python")
+  profile <- value("profile")
+  if (!is.null(profile)) {
+    if (!profile %in% c("auto", "modern", "legacy")) {
+      stop("Use --profile=auto, modern, or legacy.", call. = FALSE)
+    }
+    options(flaiR.python_profile = profile)
+  }
   managed <- sum(args == "--managed")
   if (managed > 1L || (managed == 1L && !is.null(python))) {
     stop("Choose either --python or --managed, once.", call. = FALSE)
@@ -43,6 +51,7 @@ main <- function() {
   cat("Selection:", if (managed == 1L) "managed" else if (!is.null(python)) python else
     "automatic discovery", "\n")
   selected <- flaiR::check_flairenv()
+  cat("Profile:", selected$profile, "(Python", selected$python_requirement, ")\n")
   cat("Python:", selected$path, "(", selected$python_version, ")\n")
   if (!isTRUE(selected$status)) stop(selected$message, call. = FALSE)
   platform <- reticulate::import("platform")
