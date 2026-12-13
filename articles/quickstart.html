@@ -308,16 +308,44 @@ PyTorch version instructions</a> and retain the package’s supported
 version bounds.</p>
 </div>
 <div class="section level3">
+<h3 id="linux-arm64-and-openblas">Linux ARM64 and OpenBLAS<a class="anchor" aria-label="anchor" href="#linux-arm64-and-openblas"></a>
+</h3>
+<p>On Ubuntu 24.04 ARM64, R can load system OpenBLAS 0.3.26 before Torch
+2.13’s bundled OpenBLAS 0.3.33. They use the same library name, but the
+older library lacks <code>sbgemm_</code>. Python alone can work while
+importing Torch through R fails with
+<code>libtorch_cpu.so: undefined symbol: sbgemm_</code>.</p>
+<p>For this combination, preload the selected Torch wheel’s library
+<strong>before starting R</strong>. Activate the intended Python
+environment first, then run:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="va">FLAIR_OPENBLAS</span><span class="op">=</span><span class="st">"</span><span class="va">$(</span><span class="ex">python</span> <span class="at">-c</span> <span class="st">'import importlib.util,pathlib; print(pathlib.Path(importlib.util.find_spec("torch").origin).parent / "lib" / "libopenblas.so.0")'</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="bu">test</span> <span class="at">-f</span> <span class="st">"</span><span class="va">$FLAIR_OPENBLAS</span><span class="st">"</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="va">LD_PRELOAD</span><span class="op">=</span><span class="st">"</span><span class="va">$FLAIR_OPENBLAS${LD_PRELOAD</span><span class="op">:+</span>:<span class="va">$LD_PRELOAD}</span><span class="st">"</span> <span class="ex">R</span></span></code></pre></div>
+<p>Use <code>Rscript</code> with its arguments instead of <code>R</code>
+for scripts, or <code>rstudio</code> for desktop RStudio. Keep the
+selected environment installed while using that startup command. This
+sets the loader environment for the launched process; it does not
+replace system BLAS files. A fresh process is required after a failed
+Torch import. The Docker image and Linux ARM64 CI apply the preload
+automatically. It is not needed for the legacy profile’s tested Torch
+wheels.</p>
+<p>The workaround was checked with R real/complex GEMM, solve, eigen and
+SVD, Torch float32/float64/BF16 matrix operations, and the model-free
+R/Flair helper. Changing the system OpenBLAS symlink alone is
+insufficient and can mix native library internals; use the tested
+startup command.</p>
+</div>
+<div class="section level3">
 <h3 id="conda-environments">Conda environments<a class="anchor" aria-label="anchor" href="#conda-environments"></a>
 </h3>
 <p>Create a separate environment instead of modifying an existing
 analysis environment. Install Conda packages first, then the shared pip
 requirements:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> r-flair-clean <span class="at">--override-channels</span> <span class="at">-c</span> conda-forge python=3.11 pip</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip check</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> r-flair-clean <span class="at">--override-channels</span> <span class="at">-c</span> conda-forge python=3.11 pip</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="ex">conda</span> run <span class="at">-n</span> r-flair-clean python <span class="at">-m</span> pip check</span></code></pre></div>
 <p>Select it from a fresh R session:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">use_condaenv</a></span><span class="op">(</span><span class="st">"r-flair-clean"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -334,8 +362,8 @@ contains pip-installed packages.</p>
 <p>Build from the current checkout to include this version of the R
 package and the shared Python dependencies. Docker must be installed and
 running.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> flair-rstudio .</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8787:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio flair-rstudio</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> flair-rstudio .</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8787:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio flair-rstudio</span></code></pre></div>
 <p>The image uses CPU PyTorch and includes flaiR. The default build uses
 the host architecture, including native ARM64 on Apple Silicon. To
 select a target, add <code>--platform linux/amd64</code> or
@@ -512,26 +540,35 @@ ABI</td>
 clean environment</td>
 </tr>
 <tr class="even">
+<td>
+<code>libtorch_cpu.so: undefined symbol: sbgemm_</code> on Linux
+ARM64</td>
+<td>R loaded an older system OpenBLAS before Torch’s bundled
+library</td>
+<td>Start a fresh R/RStudio process with the <a href="#linux-arm64-and-openblas">OpenBLAS preload above</a>; the Docker
+image handles it automatically</td>
+</tr>
+<tr class="odd">
 <td>Python was already initialized</td>
 <td>An earlier import fixed the interpreter for this R session</td>
 <td>Restart R, check <code>RETICULATE_PYTHON</code>, and select the
 intended environment before any Python call</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>A project <code>.venv</code> is selected unexpectedly</td>
 <td>Automatic discovery found a local environment before considering
 managed setup</td>
 <td>Use an explicit interpreter or request managed setup in a fresh R
 session; check the reported path</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Certificate verification fails during installation</td>
 <td>The Python/package manager does not trust the required certificate
 authority</td>
 <td>Configure the correct CA bundle; pip supports <code>--cert</code> /
 <code>PIP_CERT</code> as described in its certificate documentation</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GPU tensor cannot be converted to NumPy, or a valid tensor is
 reported as unembedded</td>
 <td>An older extraction helper used NumPy directly on a device tensor or
@@ -539,17 +576,42 @@ a tensor with gradients</td>
 <td>Update flaiR; extraction now detaches and moves the tensor to CPU
 before conversion</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Requested CUDA/MPS device is unavailable</td>
 <td>The hardware or selected PyTorch build does not provide that
 backend</td>
 <td>Verify the CPU installation first; the diagnostic script reports
 accelerator availability explicitly</td>
 </tr>
+<tr class="even">
+<td>macOS Python exits with <code>SIGBUS</code> after otherwise
+successful inference across several ML stacks</td>
+<td>A native shutdown interaction can appear when Flair,
+sentence-transformers and several spaCy pipelines share one process</td>
+<td>Run the analysis stacks in separate processes as described below;
+successful inference or <code>pip check</code> alone does not prove a
+clean exit</td>
+</tr>
 </tbody>
 </table>
 <p>For certificate configuration, use the <a href="https://pip.pypa.io/en/stable/topics/https-certificates/" class="external-link">pip
 HTTPS certificate instructions</a>.</p>
+<div class="section level4">
+<h4 id="mixed-analysis-stacks-on-macos">Mixed analysis stacks on macOS<a class="anchor" aria-label="anchor" href="#mixed-analysis-stacks-on-macos"></a>
+</h4>
+<p>A local ARM64 check reproduced a shutdown <code>SIGBUS</code> after
+combining Flair, sentence-transformers and five spaCy pipelines. It also
+occurred in the original analysis environment. Each installed spaCy
+model passed inference and exited normally in a separate process. Keep
+the original analysis environment backed up and run the stacks in
+separate workers when this symptom occurs:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="ex">/path/to/flair-modern/bin/python</span> <span class="at">-c</span> <span class="st">'from flair.data import Sentence; print(Sentence("Flair is ready."))'</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="ex">/path/to/analysis/bin/python</span> <span class="at">-c</span> <span class="st">'import spacy; nlp = spacy.load("zh_core_web_sm"); print([t.text for t in nlp("這是安裝測試。")])'</span></span></code></pre></div>
+<p>The second command requires that the model is already installed. Use
+separate R sessions when selecting different Python interpreters. Do not
+hide a native crash by forcing a successful process exit; verify the
+worker’s actual exit status as well as its output.</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="check-the-selected-python-environment">Check the selected Python environment<a class="anchor" aria-label="anchor" href="#check-the-selected-python-environment"></a>
@@ -558,7 +620,7 @@ HTTPS certificate instructions</a>.</p>
 declares its Python requirements; the first Python call prepares the
 managed environment unless you have selected an existing
 environment.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_flairenv.html">check_flairenv</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">status</span><span class="op">$</span><span class="va">message</span></span>
@@ -572,8 +634,8 @@ separate environment with <code><a href="../reference/install_flair.html">instal
 before the first Python call, as shown above. For an environment managed
 outside R, install the complete shared requirements from the package
 checkout rather than updating individual dependencies:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip check</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip check</span></code></pre></div>
 <p>From a checkout, <code>inst/python/requirements.txt</code> can also
 be passed directly. The root <code>requirements.txt</code> and
 <code>requirements-legacy.txt</code> must each contain only their
@@ -596,10 +658,10 @@ selection documentation</a>.</p>
 <h3 id="run-the-installation-smoke-check">Run the installation smoke check<a class="anchor" aria-label="anchor" href="#run-the-installation-smoke-check"></a>
 </h3>
 <p>With this checkout’s flaiR package installed, run:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--python</span><span class="op">=</span>/absolute/path/to/python</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--python</span><span class="op">=</span>/absolute/path/to/python</span></code></pre></div>
 <p>Use <code>--managed</code> instead of <code>--python</code> to
 request managed setup for the check:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--managed</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> tools/check-installation.R <span class="at">--managed</span></span></code></pre></div>
 <p>Add <code>--profile=legacy</code> for an existing legacy environment;
 <code>--profile=auto</code> is the platform default. The script reports
 the effective profile and Python range. The <code>--managed</code> and
@@ -637,11 +699,11 @@ optional; the Docker setup uses CPU PyTorch.</p>
 <h3 id="docker-connection-and-container-names">Docker connection and container names<a class="anchor" aria-label="anchor" href="#docker-connection-and-container-names"></a>
 </h3>
 <p>Inspect the container if RStudio Server does not respond:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="ex">docker</span> ps <span class="at">-a</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="ex">docker</span> logs flair-rstudio</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="ex">docker</span> ps <span class="at">-a</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="ex">docker</span> logs flair-rstudio</span></code></pre></div>
 <p>If port 8787 is already in use, choose another host port and a
 different container name. Set your own password:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8788:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio-alt flair-rstudio</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8788:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio-alt flair-rstudio</span></code></pre></div>
 <p>Then open <a href="http://localhost:8788" class="external-link">http://localhost:8788</a>.
 The default local build uses the host architecture; use
 <code>--platform linux/amd64</code> or

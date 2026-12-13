@@ -79,6 +79,7 @@
 <li>
 <code>install_flair(profile=...)</code> installs the complete selected profile in a separate virtualenv. Installation failures remain R errors. Both profiles include Flair 0.15.1, Gensim word embeddings and SentencePiece.</li>
 <li>Explicit installation passes a requirements file to pip so reticulate versions that strip quotes from package arguments cannot break Python version markers.</li>
+<li>Linux ARM64 Docker and CI preload the Torch wheel’s OpenBLAS before starting R, avoiding a collision with the system library. Checks cover R real/complex matrix operations and Torch float/BF16 operations; diagnostics link to the matching native R/RStudio startup instructions.</li>
 <li>Transformer wrappers stop forwarding the unsupported <code>memory_efficient</code> argument and warn when callers supply it.</li>
 </ul></div>
 <div class="section level3">

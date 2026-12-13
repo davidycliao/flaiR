@@ -138,6 +138,7 @@
 <li>Windows, macOS (Intel or Apple Silicon), or Linux. A GPU and RStudio are optional.</li>
 </ul>
 <p>On Linux, compiling R dependencies from source requires libpng development headers (<code>libpng-dev</code> on Ubuntu/Debian). When using the system Python, its development package must also provide the shared library used by reticulate (<code>python3-dev</code> for the default Ubuntu/Debian Python). The Docker image installs both packages automatically.</p>
+<p>On Linux ARM64, R’s system OpenBLAS can conflict with the Torch CPU wheel. The Docker image handles this at startup. For a native R or RStudio session, follow the <a href="https://davidycliao.github.io/flaiR/articles/quickstart.html#linux-arm64-and-openblas">OpenBLAS startup instructions</a> if importing Torch reports an undefined <code>sbgemm_</code> symbol.</p>
 <p>The modern profile uses newer PyTorch releases; the legacy profile retains older dependencies with known security advisories. Both require trusted model artifacts because Flair checkpoint loading can execute Python code. Read the <a href="https://github.com/davidycliao/flaiR/blob/develop/SECURITY.md" class="external-link">security and model-file guidance</a>.</p>
 </div>
 <div class="section level2">
