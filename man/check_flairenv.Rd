@@ -16,6 +16,9 @@ Inspect the Python environment selected by reticulate and verify the shared
 dependency requirements. This explicit check initializes Python if necessary;
 the default managed environment may download dependencies on first use.
 User-selected virtualenv and Conda environments are inspected as selected.
+Only requirements whose Python markers match the selected environment are
+validated. Failed checks retain the original cause and include repair steps;
+they do not update an explicitly selected environment.
 }
 \examples{
 \dontrun{

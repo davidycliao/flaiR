@@ -6,7 +6,13 @@ test_that("the shipped Python requirements include the supported Flair release",
   expect_true("flair[word-embeddings]==0.15.1" %in% requirements)
 
   package_names <- sub("[<>=!~\\[].*$", "", requirements)
-  expect_equal(anyDuplicated(tolower(package_names)), 0L)
+  conditional <- grepl(";", requirements, fixed = TRUE)
+  # A package may have distinct PEP 508 branches for different Python versions.
+  # The resolver matrix and environment checks validate the active branch.
+  expect_equal(anyDuplicated(tolower(package_names[!conditional])), 0L)
+  expect_equal(anyDuplicated(requirements), 0L)
+  expect_length(intersect(tolower(package_names[conditional]),
+                          tolower(package_names[!conditional])), 0L)
 })
 
 test_that("an in-range Flair override preserves all other requirements", {

@@ -2,6 +2,12 @@
 
 ## Installation and compatibility
 
+- The root pip entry point again uses the package's shared requirements. Merged
+  ftfy and tqdm minimums are retained; scikit-learn requirements follow Python
+  markers so the existing Python 3.9–3.12 compatibility range remains installable.
+- Environment diagnostics identify installed unsupported Flair versions and
+  include repair steps for version, architecture and shared-library failures.
+  Inactive Python requirement markers are excluded from validation.
 - Loading flaiR declares Python requirements without initializing Python or
   installing packages. The first NLP call can use reticulate's isolated managed
   environment; explicitly selected environments are preserved.
@@ -16,6 +22,9 @@
 
 ## Fixes
 
+- Embedding extraction moves tensors to CPU and detaches them before NumPy
+  conversion, supporting MPS/CUDA tensors and tensors with gradients without
+  changing the original tensor.
 - `highlight_text()` escapes input and labels, matches entity names literally,
   resolves overlapping matches once, and validates every mapping and CSS value.
 - `map_entities()` excludes missing-result rows before grouping, so mixed NER
@@ -36,6 +45,8 @@
 
 ## Documentation
 
+- The quick start includes per-platform virtualenv and Conda setup, a common
+  installation error table, and a model-free installation-check script.
 - Security guidance records known dependency advisories and the executable-code
   trust boundary of Flair model checkpoints. Native cross-platform CI results
   are recorded separately from the earlier local installation checks.

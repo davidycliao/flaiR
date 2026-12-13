@@ -58,3 +58,25 @@ rendering articles or reference pages again:
 
 The implementation uses pkgdown 2.2 internal helpers for article indexes,
 redirects, and sitemaps; review these calls when upgrading pkgdown.
+
+# Installation checks
+
+With flaiR installed from this checkout, run the R/Python bridge check using an
+explicit Python executable:
+
+    Rscript --vanilla tools/check-installation.R --python=/path/to/python
+
+Use `--managed` instead of `--python` to request reticulate's managed setup.
+That choice clears interpreter overrides only inside the diagnostic process.
+Without either flag, automatic discovery may select an existing project `.venv`.
+
+The default device is CPU. Use `--device=mps` or `--device=cuda:0` for a small
+tensor check on hardware that supports that device. An unavailable requested
+device fails explicitly. No model is loaded, downloaded, or trained. When Python
+is not selected explicitly, reticulate may prepare its managed environment on
+first use; package installation can require network access.
+
+The script prints R/Python versions, the installed package path, active dependency
+versions, accelerator availability, and the result of tokenization, sentence
+splitting and embedding conversion. It exits with status 1 on failure. It does
+not update an explicitly selected environment.

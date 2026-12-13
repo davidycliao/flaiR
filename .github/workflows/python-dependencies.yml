@@ -70,7 +70,7 @@ jobs:
         run: |
           Sys.setenv(RETICULATE_PYTHON = file.path(tempdir(), "python-not-installed"))
           testthat::test_local(
-            filter = "python_dependencies|python_package_commands|predict_label|transformer_arguments|entities_mapping|highlight_text|flair_environment|output_edge_cases",
+            filter = "python_dependencies|python_package_commands|predict_label|process_embeddings_device|transformer_arguments|entities_mapping|highlight_text|flair_environment|output_edge_cases",
             stop_on_failure = TRUE
           )
 
@@ -113,6 +113,20 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             inst/python/requirements.txt
+      - name: Verify the shared dependency manifest
+        shell: python
+        run: |
+          from pathlib import Path
+          import sys
+          entries = [
+              " ".join(line.split("#", 1)[0].split())
+              for line in Path("requirements.txt").read_text(encoding="utf-8-sig").splitlines()
+          ]
+          entries = [line for line in entries if line]
+          if entries != ["-r inst/python/requirements.txt"]:
+              print("::error file=requirements.txt::requirements.txt must only include '-r inst/python/requirements.txt'. Put dependency updates in inst/python/requirements.txt so pip, R and Docker use the same profile.")
+              sys.exit(1)
+          print("Dependency manifest verified: pip, R and Docker share inst/python/requirements.txt")
       - name: Install CPU PyTorch on Linux and Windows
         if: runner.os != 'macOS'
         shell: python

@@ -1,25 +1,42 @@
 check_environment_fixture <- function(versions = c(
   flair = "0.15.1", torch = "2.2.2", transformers = "4.49.0",
   numpy = "1.26.4", scipy = "1.12.0", gensim = "4.4.0",
-  sentencepiece = "0.2.1"
-), python = "3.11.9", reject = character(), fail_import = NULL) {
+  sentencepiece = "0.2.1", ftfy = "6.3.1", tqdm = "4.67.3",
+  conllu = "4.5.3", `scikit-learn` = "1.8.0"
+), python = "3.11.9", reject = character(), fail_import = NULL,
+   config_error = NULL, fail_message = NULL, marker_results = NULL,
+   reject_specifications = character()) {
   imports <- character()
+  queried <- character()
   initialized <- .pkgenv$initialized
   on.exit(.pkgenv$initialized <- initialized, add = TRUE)
   local_mocked_bindings(
-    py_config = function(...) list(python = "/test/python", version = python),
+    py_config = function(...) {
+      if (!is.null(config_error)) stop(config_error)
+      list(python = "/test/python", version = python)
+    },
     import = function(module, ...) {
       imports <<- c(imports, module)
-      if (identical(module, fail_import)) stop("binary import failed: ", module)
+      if (identical(module, fail_import)) {
+        if (!is.null(fail_message)) stop(fail_message)
+        stop("binary import failed: ", module)
+      }
       switch(module,
         "importlib.metadata" = list(version = function(name) {
+          queried <<- c(queried, name)
           if (!name %in% names(versions)) stop("not installed")
           unname(versions[[name]])
         }),
         "packaging.requirements" = list(Requirement = function(specification) {
           name <- sub("[<>=!~\\[].*$", "", specification)
-          list(name = name, specifier = list(contains = function(...) {
-            !name %in% reject
+          marker <- if (grepl(";", specification, fixed = TRUE)) list(evaluate = function() {
+            if (specification %in% names(marker_results)) {
+              return(unname(marker_results[[specification]]))
+            }
+            TRUE
+          }) else NULL
+          list(name = name, marker = marker, specifier = list(contains = function(...) {
+            !name %in% reject && !specification %in% reject_specifications
           }))
         }),
         "flair" = list(), "gensim.models" = list(),
@@ -28,16 +45,17 @@ check_environment_fixture <- function(versions = c(
     }, .package = "reticulate"
   )
   result <- check_flairenv()
-  list(result = result, imports = imports)
+  list(result = result, imports = imports, queried = queried)
 }
 
 test_that("environment checks preserve their result schema when Flair is missing", {
-  versions <- c(torch = "2.2.2", transformers = "4.49.0", numpy = "1.26.4",
-                scipy = "1.12.0", gensim = "4.4.0", sentencepiece = "0.2.1")
+  versions <- eval(formals(check_environment_fixture)$versions)
+  versions <- versions[names(versions) != "flair"]
   check <- check_environment_fixture(versions)
   expect_false(check$result$status)
   expect_true("flair_version" %in% names(check$result))
   expect_null(check$result$flair_version)
+  expect_length(check$result$unmet_requirements, 1L)
   expect_match(check$result$message, "flair[word-embeddings]==0.15.1 (not installed)",
                fixed = TRUE)
   expect_false("flair" %in% check$imports)
@@ -75,4 +93,152 @@ test_that("Python version validation rejects malformed and unsupported inputs", 
   invalid <- list(NA_character_, character(), c("3.11", "3.12"), 3.11, NULL,
                   "3.11.not-a-version", "3.11.-9", "3.11.1.2", "3.8", "3.13", "4.1")
   for (version in invalid) expect_false(check_python_version(version))
+})
+
+test_that("unsupported installed Flair versions report the actual and expected versions", {
+  for (flair_version in c("0.13.1", "0.15.0", "0.16.0")) {
+    versions <- eval(formals(check_environment_fixture)$versions)
+    versions[["flair"]] <- flair_version
+    check <- check_environment_fixture(versions)
+    expect_false(check$result$status)
+    expect_identical(check$result$flair_version, flair_version)
+    expect_identical(check$result$versions$flair, flair_version)
+    expect_match(check$result$message, paste0("Unsupported installed Flair version: ", flair_version), fixed = TRUE)
+    expect_match(check$result$message, "flair[word-embeddings]==0.15.1", fixed = TRUE)
+    expect_match(check$result$unmet_requirements, paste0("installed: ", flair_version), fixed = TRUE)
+    expect_match(check$result$message, "install_flair(envname", fixed = TRUE)
+    expect_match(check$result$message, "Restart R", fixed = TRUE)
+    expect_false("flair" %in% check$imports)
+  }
+})
+
+test_that("missing and incompatible dependencies include an isolated environment repair path", {
+  versions <- eval(formals(check_environment_fixture)$versions)
+  versions <- versions[names(versions) != "gensim"]
+  for (check in list(check_environment_fixture(versions),
+                     check_environment_fixture(reject = "numpy"))) {
+    expect_false(check$result$status)
+    expect_match(check$result$message, "Unmet Python requirements:", fixed = TRUE)
+    expect_match(check$result$message, 'install_flair(envname = "r-flair-clean"', fixed = TRUE)
+    expect_match(check$result$message, 'use_virtualenv("r-flair-clean", required = TRUE)', fixed = TRUE)
+    expect_match(check$result$message, "before the first Python call", fixed = TRUE)
+  }
+})
+
+test_that("architecture and shared library failures retain their original cause", {
+  architecture_error <- "dlopen(libpython): incompatible architecture (have x86_64, need arm64)"
+  check <- check_environment_fixture(config_error = architecture_error)
+  expect_false(check$result$status)
+  expect_match(check$result$message, architecture_error, fixed = TRUE)
+  expect_match(check$result$message, paste0("R architecture: ", R.version$arch), fixed = TRUE)
+  expect_match(check$result$message, "same architecture as R", fixed = TRUE)
+  expect_match(check$result$message, "Restart R", fixed = TRUE)
+  expect_length(check$imports, 0L)
+
+  for (cause in c("ImportError: DLL load failed while importing _C: module could not be found",
+                  "ImportError: undefined symbol: _PyFloat_Type")) {
+    check <- check_environment_fixture(fail_import = "flair", fail_message = cause)
+    expect_false(check$result$status)
+    expect_match(check$result$message, cause, fixed = TRUE)
+    expect_match(check$result$message, "missing library or symbol", fixed = TRUE)
+    expect_identical(check$result$path, "/test/python")
+    expect_identical(check$result$flair_version, "0.15.1")
+  }
+})
+
+test_that("missing Python and missing packaging errors give actionable diagnostics", {
+  cause <- "Python specified in RETICULATE_PYTHON (/missing/python) does not exist"
+  check <- check_environment_fixture(config_error = cause)
+  expect_false(check$result$status)
+  expect_match(check$result$message, cause, fixed = TRUE)
+  expect_match(check$result$message, "existing, supported Python interpreter", fixed = TRUE)
+  expect_null(check$result$path)
+
+  cause <- "ModuleNotFoundError: No module named 'packaging'"
+  check <- check_environment_fixture(fail_import = "packaging.requirements", fail_message = cause)
+  expect_false(check$result$status)
+  expect_match(check$result$message, cause, fixed = TRUE)
+  expect_match(check$result$message, "install_flair(envname", fixed = TRUE)
+  expect_identical(check$result$path, "/test/python")
+})
+
+test_that("an initialized interpreter is diagnosed without changing the requested environment", {
+  previous <- Sys.getenv("RETICULATE_PYTHON", unset = NA_character_)
+  on.exit({
+    if (is.na(previous)) Sys.unsetenv("RETICULATE_PYTHON") else
+      Sys.setenv(RETICULATE_PYTHON = previous)
+  }, add = TRUE)
+  Sys.setenv(RETICULATE_PYTHON = "/requested/new/python")
+  local_mocked_bindings(
+    py_config = function(...) list(python = "/already/initialized/python", version = "3.13.0"),
+    py_available = function(...) TRUE,
+    use_python = function(...) stop("Diagnostics must not switch Python"),
+    use_virtualenv = function(...) stop("Diagnostics must not switch Python"),
+    .package = "reticulate"
+  )
+  result <- check_flairenv()
+  expect_false(result$status)
+  expect_identical(result$path, "/already/initialized/python")
+  expect_match(result$message, "Unsupported Python version", fixed = TRUE)
+  expect_match(result$message, "Restart R before changing an initialized Python environment", fixed = TRUE)
+  expect_identical(Sys.getenv("RETICULATE_PYTHON"), "/requested/new/python")
+})
+
+test_that("package loading declares requirements without inspecting or switching Python", {
+  variables <- c("RETICULATE_PYTHON", "KMP_DUPLICATE_LIB_OK", "PYTORCH_ENABLE_MPS_FALLBACK",
+                 "GRPC_PYTHON_BUILD_SYSTEM_OPENSSL", "GRPC_PYTHON_BUILD_SYSTEM_ZLIB",
+                 "OMP_NUM_THREADS", "MKL_NUM_THREADS", "PYTHONNOUSERSITE")
+  previous <- Sys.getenv(variables, unset = NA_character_)
+  previous_options <- options("reticulate.prompt")
+  previous_initialized <- .pkgenv$initialized
+  on.exit({
+    for (name in variables) {
+      if (is.na(previous[[name]])) Sys.unsetenv(name) else
+        do.call(Sys.setenv, setNames(list(previous[[name]]), name))
+    }
+    options(previous_options)
+    .pkgenv$initialized <- previous_initialized
+  }, add = TRUE)
+  Sys.setenv(RETICULATE_PYTHON = "/user/selected/python")
+  declared <- NULL
+  local_mocked_bindings(
+    py_require = function(packages, python_version, ...) {
+      declared <<- list(packages = packages, python_version = python_version)
+      invisible(NULL)
+    },
+    py_config = function(...) stop("Loading must not initialize Python"),
+    import = function(...) stop("Loading must not import Python"),
+    use_python = function(...) stop("Loading must not switch Python"),
+    use_virtualenv = function(...) stop("Loading must not switch Python"),
+    .package = "reticulate"
+  )
+  local_mocked_bindings(is_docker = function() FALSE, .package = "flaiR")
+  expect_no_error(.onLoad(NULL, "flaiR"))
+  expect_identical(declared$packages, .flair_python_requirements())
+  expect_identical(declared$python_version, .flair_python_version)
+  expect_identical(Sys.getenv("RETICULATE_PYTHON"), "/user/selected/python")
+})
+
+test_that("only the active Python marker is checked for a version-specific dependency", {
+  markers <- c("scikit-learn>=1.8; python_version>='3.11'",
+               "scikit-learn>=1.7.2,<1.8; python_version=='3.10'",
+               "scikit-learn>=1.6.1,<1.7; python_version<'3.10'")
+  requirements <- c("flair[word-embeddings]==0.15.1", markers,
+                    "never-installed>=1; python_version<'3.0'")
+  local_mocked_bindings(.flair_python_requirements = function(...) requirements, .package = "flaiR")
+  profiles <- list(c("3.11.9", "1.8.0"), c("3.10.13", "1.7.2"), c("3.9.6", "1.6.1"))
+  for (index in seq_along(profiles)) {
+    marker_results <- setNames(rep(FALSE, 4L), requirements[-1L])
+    marker_results[[markers[[index]]]] <- TRUE
+    versions <- c(flair = "0.15.1", `scikit-learn` = profiles[[index]][[2L]])
+    check <- check_environment_fixture(
+      versions, python = profiles[[index]][[1L]], marker_results = marker_results,
+      reject_specifications = requirements[-c(1L, index + 1L)]
+    )
+    expect_true(check$result$status)
+    expect_identical(check$result$versions[["scikit-learn"]], profiles[[index]][[2L]])
+    expect_equal(sum(check$queried == "scikit-learn"), 1L)
+    expect_false("never-installed" %in% check$queried)
+    expect_length(check$result$unmet_requirements, 0L)
+  }
 })

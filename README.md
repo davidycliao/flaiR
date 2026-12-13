@@ -89,8 +89,9 @@ Installation from the default GitHub branch may use different setup
 steps.
 
 Loading the R package does not initialize Python or install Python
-packages. When no Python environment has been selected, reticulate
-prepares an isolated managed environment on the first NLP call:
+packages. When no existing Python environment is selected or discovered,
+reticulate can prepare an isolated managed environment on the first NLP
+call:
 
 ``` r
 sentence <- flair_data.Sentence("Flair is ready.")
@@ -99,6 +100,12 @@ sentence <- flair_data.Sentence("Flair is ready.")
 The first use requires internet access to install Python dependencies.
 Loading a pretrained tagger or embedding model can download additional
 model files; later calls reuse the caches.
+
+A project `.venv` can be discovered automatically. To request the
+managed environment explicitly, use a fresh R session and set
+`Sys.setenv(RETICULATE_USE_MANAGED_VENV = "yes")` before loading flaiR.
+An explicit `RETICULATE_PYTHON` selection takes precedence; update or
+unset it first when changing the intended environment.
 
 To prepare a persistent environment explicitly, use a fresh R session:
 
@@ -124,12 +131,23 @@ preserve compatibility with Intel Mac PyTorch wheels. Tokenizers and
 other transitive dependencies are resolved with Flair and Transformers
 rather than installed separately.
 
+The root `requirements.txt` forwards to that same specification. Keep
+dependency updates in the shared file so pip, R, and Docker select the
+same profile. Python 3.11–3.12 retain `scikit-learn>=1.8`; Python 3.10
+uses the 1.7 series and Python 3.9 uses the 1.6 series. The older
+branches and Intel Mac PyTorch are compatibility options with the
+security limitations described above.
+
 For a Python environment managed outside R, install the same
 requirements from a checkout:
 
 ``` bash
 python -m pip install -r requirements.txt
 ```
+
+Platform-specific virtualenv, Conda, CPU-wheel and diagnostic commands
+are in the [installation troubleshooting
+guide](https://davidycliao.github.io/flaiR/articles/quickstart.html#troubleshooting-guide).
 
 To pass a private package index or other pip options to the explicit
 installer:
@@ -153,6 +171,23 @@ stopifnot(length(sentence$tokens) == 4L)
 
 If no environment has been selected, this check prepares the managed
 environment on first use and requires internet access.
+
+From a source checkout with flaiR installed, run the model-free R/Python
+check:
+
+``` bash
+Rscript --vanilla tools/check-installation.R --python=/path/to/python
+```
+
+Use `--managed` instead of `--python` to request a managed environment
+for that check. Omitting both uses reticulate’s discovery rules, which
+may select a project `.venv`; always read the reported path.
+
+It checks the selected environment, tokenization, sentence splitting and
+embedding-to-matrix conversion. Use `--device=mps` or `--device=cuda:0`
+only when checking an available accelerator; the default is CPU. It
+prints the actual Python path and returns a nonzero exit status when a
+check fails.
 
 ## Installation with Docker
 
@@ -212,6 +247,20 @@ The Mac R checks used R 4.4.1 and reticulate 1.45; Docker used R 4.4.3
 and reticulate 1.47. Docker builds reused cached layers, and container
 runtime checks ran offline on CPU. Conda, GPU execution, and the minimum
 declared R/reticulate versions were not covered by these checks.
+
+Additional checks on the updated shared profile covered all four native
+Mac ARM Python versions again, a fresh Conda-forge Python 3.11
+environment, and an explicitly requested managed environment. The
+R/Python bridge passed environment validation, tokenization, splitting
+and embedding conversion. CPU and MPS tensors with and without gradients
+were also converted successfully; no model was downloaded or trained for
+these checks.
+
+The shared profile and root entry point were each resolved for Python
+3.9–3.12 on Windows x64, Linux x64/ARM64, and macOS ARM64/Intel (20
+targets per entry), with identical results. These checks validate
+resolution and core wheel availability, rather than claiming native
+execution on all 20 targets.
 
 <br>
 
