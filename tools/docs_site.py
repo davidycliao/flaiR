@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build article inputs and audit pkgdown HTML without executing examples."""
 from __future__ import annotations
-import argparse, copy, difflib, json, os, re, shutil
+import argparse, copy, difflib, json, os, re, shutil, subprocess
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, urlunsplit
@@ -207,6 +207,54 @@ def resolve_path(root, page, url):
         actual = actual / "index.html"
     return ("case" if wrong_case else "ok", intended, actual, parsed)
 
+def audit_git_index(root):
+    """Read the index only when root is the worktree root; never mutate it."""
+    root = root.resolve()
+    git = shutil.which("git")
+    if not git:
+        return {"checked": False, "reason": "git-unavailable", "issues": []}
+    # Inspect the index belonging to this directory, not a caller's alternate
+    # GIT_INDEX_FILE or a repository selected through inherited Git variables.
+    environment = {key: value for key, value in os.environ.items()
+                   if key not in {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"}}
+    command = [git, "-C", str(root)]
+    try:
+        top = subprocess.run(command + ["rev-parse", "--show-toplevel"],
+                             env=environment, capture_output=True, timeout=15)
+        if top.returncode or Path(os.fsdecode(top.stdout).strip()).resolve() != root:
+            return {"checked": False, "reason": "not-worktree-root", "issues": []}
+        index = subprocess.run(command + ["ls-files", "--cached", "-z"],
+                               env=environment, capture_output=True, timeout=15, check=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        return {"checked": False, "reason": "index-read-failed", "issues": [
+            {"file": ".git/index", "problem": "git-index-read", "detail": str(error)}]}
+    paths = sorted({os.fsdecode(path) for path in index.stdout.split(b"\0") if path})
+    issues, folded, directory_entries = [], {}, {}
+    for relative in paths:
+        folded.setdefault(relative.casefold(), []).append(relative)
+        actual, status = root, "ok"
+        for component in Path(relative).parts:
+            if actual not in directory_entries:
+                directory_entries[actual] = os.listdir(actual) if actual.is_dir() else []
+            names = directory_entries[actual]
+            if component in names:
+                actual = actual / component
+                continue
+            matches = [name for name in names if name.casefold() == component.casefold()]
+            if len(matches) != 1:
+                status = "missing"
+                break
+            status = "case"
+            actual = actual / matches[0]
+        if status != "ok":
+            issues.append({"file": relative, "problem": "git-index-" + status,
+                           "actual": str(actual.relative_to(root)) if status == "case" else None})
+    for group in folded.values():
+        if len(group) > 1:
+            issues.append({"file": ".git/index", "problem": "git-index-casefold-duplicate",
+                           "paths": group})
+    return {"checked": True, "paths": len(paths), "issues": issues}
+
 def audit(root):
     root = root.resolve()
     issues, counts, ids = [], Counter(), {}
@@ -260,7 +308,12 @@ def audit(root):
                 if status != "ok":
                     issues.append({"file": "required-redirects.json", "url": url,
                                    "problem": "redirect-" + status})
-    return {"html_pages": len(pages), "counts": dict(counts), "issues": issues}
+    git_index = audit_git_index(root)
+    issues.extend(git_index.pop("issues"))
+    if git_index["checked"]:
+        counts["git_index_paths"] = git_index["paths"]
+    return {"html_pages": len(pages), "counts": dict(counts),
+            "git_index": git_index, "issues": issues}
 
 def normalize(root):
     root = root.resolve()

@@ -1,6 +1,9 @@
 """Safety checks for static article conversion and exact-case site audits."""
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -83,6 +86,77 @@ class StaticDocsTests(unittest.TestCase):
             self.assertIn("existing-id", page.read_text())
             self.assertNotIn("/NA", page.read_text())
             self.assertEqual(site.audit(root)["issues"], [])
+
+
+@unittest.skipUnless(shutil.which("git"), "Git is required for index regression checks")
+class GitIndexAuditTests(unittest.TestCase):
+    @staticmethod
+    def git(root, *arguments, **kwargs):
+        environment = {key: value for key, value in os.environ.items()
+                       if key not in {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"}}
+        return subprocess.run(["git", "-C", str(root), *arguments], env=environment,
+                              capture_output=True, check=True, timeout=15, **kwargs)
+
+    def initialize(self, root):
+        self.git(root, "init", "--quiet")
+        self.git(root, "config", "core.ignorecase", "false")
+        return self.git(root, "hash-object", "-w", "--stdin", input=b"<h1>Actual page</h1>\n").stdout.strip().decode()
+
+    def add_index_path(self, root, blob, relative):
+        self.git(root, "update-index", "--add", "--cacheinfo", "100644", blob, relative)
+
+    def test_ghost_case_entries_are_detected_and_index_only_cleanup_passes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            blob = self.initialize(root)
+            pairs = [
+                ("reference/flaiR.html", "reference/flair.html"),
+                ("reference/flair_data.Sentence.html", "reference/flair_data.sentence.html"),
+                ("reference/flair_models.Sequencetagger.html", "reference/flair_models.sequencetagger.html"),
+            ]
+            (root / "reference").mkdir()
+            original = b"<h1>Actual page</h1>\n"
+            for ghost, canonical in pairs:
+                (root / canonical).write_bytes(original)
+                self.add_index_path(root, blob, canonical)
+                self.add_index_path(root, blob, ghost)
+            report = site.audit(root)
+            self.assertTrue(report["git_index"]["checked"])
+            self.assertEqual(report["counts"]["git_index_paths"], 6)
+            mismatches = {row["file"]: row["actual"] for row in report["issues"]
+                          if row["problem"] == "git-index-case"}
+            self.assertEqual(mismatches, dict(pairs))
+            collisions = [row for row in report["issues"]
+                          if row["problem"] == "git-index-casefold-duplicate"]
+            self.assertEqual(len(collisions), 3)
+            # Repair only the temporary index, mirroring the publishing fix.
+            for ghost, _ in pairs:
+                self.git(root, "update-index", "--force-remove", ghost)
+            clean = site.audit(root)
+            self.assertEqual(clean["issues"], [])
+            self.assertEqual(clean["counts"]["git_index_paths"], 3)
+            for _, canonical in pairs:
+                self.assertEqual((root / canonical).read_bytes(), original)
+
+    def test_missing_index_path_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            blob = self.initialize(root)
+            self.add_index_path(root, blob, "missing.html")
+            self.assertIn("git-index-missing", {row["problem"] for row in site.audit(root)["issues"]})
+
+    def test_nested_site_does_not_audit_parent_repository_index(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            blob = self.initialize(root)
+            self.add_index_path(root, blob, "outside-missing.txt")
+            docs = root / "docs"
+            docs.mkdir()
+            (docs / "index.html").write_text("<h1>Site</h1>")
+            report = site.audit(docs)
+            self.assertFalse(report["git_index"]["checked"])
+            self.assertEqual(report["git_index"]["reason"], "not-worktree-root")
+            self.assertEqual(report["issues"], [])
 
 
 if __name__ == "__main__":

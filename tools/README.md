@@ -39,6 +39,14 @@ spelling, including case, checks HTML fragments and assets, and rejects legacy
 redirects that remain searchable. The build fails before exporting the site if
 any issue remains.
 
+When the audited directory is itself a Git worktree root, the audit also reads
+the Git index. Every indexed path must match the exact spelling of physical
+directory entries, and no two indexed paths may collide after case folding.
+This detects stale uppercase index entries that can survive case-only file
+renames on macOS. The audit reports these problems without changing the index
+or filesystem. Auditing a nested docs/ directory does not audit its parent
+source repository's index.
+
 An existing site can be audited independently without running the build:
 
     python3 tools/docs_site.py audit docs --report=/tmp/flair-site-audit.json
