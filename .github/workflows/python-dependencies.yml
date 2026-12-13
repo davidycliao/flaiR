@@ -32,9 +32,23 @@ jobs:
       TRANSFORMERS_OFFLINE: "1"
     steps:
       - uses: actions/checkout@v4
+      # setup-r also installs document utilities through Homebrew on macOS.
+      # Intel smoke tests only need R and CRAN binary packages.
+      - name: Install R release on macOS Intel
+        if: matrix.os == 'macos-15-intel'
+        shell: bash
+        run: |
+          metadata="$(curl --fail --location --retry 3 --silent --show-error https://api.r-hub.io/rversions/resolve/release/mac/x86_64)"
+          url="$(jq --exit-status --raw-output '.url' <<< "$metadata")"
+          curl --fail --location --retry 3 --silent --show-error "$url" --output "$RUNNER_TEMP/R-release.pkg"
+          sudo installer -allowUntrusted -dumplog -pkg "$RUNNER_TEMP/R-release.pkg" -target /
+          sudo ln -sf /Library/Frameworks/R.framework/Resources/bin/R /usr/local/bin/R
+          sudo ln -sf /Library/Frameworks/R.framework/Resources/bin/Rscript /usr/local/bin/Rscript
+          R --version
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
+          install-r: ${{ matrix.os != 'macos-15-intel' }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -126,9 +140,23 @@ jobs:
           sentence[0].set_embedding("smoke", torch.tensor([1.0, 2.0]))
           assert sentence[0].embedding.detach().cpu().numpy().tolist() == [1.0, 2.0]
           print({"flair": flair.__version__, "torch": torch.__version__, "transformers": transformers.__version__, "gensim": gensim.__version__, "sentencepiece": sentencepiece.__version__})
+      # setup-r also installs document utilities through Homebrew on macOS.
+      # Intel smoke tests only need R and CRAN binary packages.
+      - name: Install R release on macOS Intel
+        if: matrix.os == 'macos-15-intel'
+        shell: bash
+        run: |
+          metadata="$(curl --fail --location --retry 3 --silent --show-error https://api.r-hub.io/rversions/resolve/release/mac/x86_64)"
+          url="$(jq --exit-status --raw-output '.url' <<< "$metadata")"
+          curl --fail --location --retry 3 --silent --show-error "$url" --output "$RUNNER_TEMP/R-release.pkg"
+          sudo installer -allowUntrusted -dumplog -pkg "$RUNNER_TEMP/R-release.pkg" -target /
+          sudo ln -sf /Library/Frameworks/R.framework/Resources/bin/R /usr/local/bin/R
+          sudo ln -sf /Library/Frameworks/R.framework/Resources/bin/Rscript /usr/local/bin/Rscript
+          R --version
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
+          install-r: ${{ matrix.os != 'macos-15-intel' }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
