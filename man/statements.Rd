@@ -5,21 +5,20 @@
 \alias{statements}
 \title{Sampled Grandstanding Text}
 \format{
-A data frame with 3 variables:
+A data frame with 5 rows and 2 variables:
 \describe{
-\item{Type}{Grandstanding types}
-\item{Statement}{Grandstanding texts}
+\item{Type}{Grandstanding type, character}
+\item{Statement}{Text of the statement, character}
 }
 }
 \usage{
 data("statements")
 }
 \description{
-Sampled Grandstanding Text
+A small set of five example statements, each labelled with a
+type of grandstanding.
 }
 \examples{
-\dontrun{
 data(statements)
 head(statements)
-}
 }

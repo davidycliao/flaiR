@@ -3,22 +3,31 @@
 \docType{data}
 \name{cc_muller}
 \alias{cc_muller}
-\title{Training Data from : The Temporal Focus of Campaign Communication (2020 JOP)}
+\title{Training Data from : The Temporal Focus of Campaign Communication (2022 JOP)}
 \format{
-A data frame with 7 variables:
+A data frame (tibble) with 5,858 rows and 7 variables:
 \describe{
-\item{text}{Content of the text.}
-\item{sentence_id}{Unique identifier for each sentence.}
-\item{countryname}{Country's name.}
-\item{party}{Associated political party of the text.}
-\item{date}{Date of the record.}
-\item{class}{Type or classification.}
-\item{class_pro_retro}{Classification as either 'Prospective' or 'Retrospective'.}
+\item{text}{Text of the sentence or quasi-sentence, character.}
+\item{sentence_id}{Sentence identifier; unique where present, \code{NA}
+for 2,158 entries, character. Its form varies: about a third of the
+identifiers combine the party code, the date and a sentence number (for
+example \code{"51320_201505.519"}), and most of the others have the form
+\code{"text102.247"}. Use the \code{party} and \code{date} columns rather
+than parsing \code{sentence_id}.}
+\item{countryname}{Country name; \code{NA} for 2,158 entries, character.}
+\item{party}{Numeric party code (Manifesto Project party identifier);
+\code{NA} for 2,158 entries.}
+\item{date}{Year and month associated with the manifesto, in \code{YYYYMM}
+form; \code{NA} for 2,158 entries, character.}
+\item{class}{Temporal focus: \code{"Past"}, \code{"Present"} or
+\code{"Future"}, character.}
+\item{class_pro_retro}{\code{"Prospective"} (future) or
+\code{"Retrospective"} (past or present), character.}
 }
 }
 \source{
 Data provided by the author
-and \url{https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/7NP2XH}
+and \doi{10.7910/DVN/7NP2XH}
 }
 \usage{
 data("cc_muller")
@@ -27,14 +36,16 @@ data("cc_muller")
 The replication data is sourced from "The Temporal Focus of Campaign
 Communication," authored by Stefan Müller, and was published in the Journal of Politics in 2022.
 This study primarily delves into the temporal emphasis of party manifestos. The dataset
-encompasses 5,858 annotated data entries from countries such as the United Kingdom,
+encompasses 5,858 annotated data entries from the United Kingdom,
 Ireland, Canada, Australia, New Zealand, and the United States. Its central objective
 is to compute the percentage of sentences or quasi-sentences referring to the past, present,
-or future. This differentiation is made based on two categories: "Prospective" and "Retrospective".
+or future. The \code{class_pro_retro} column groups these into "Prospective" (future) and
+"Retrospective" (past or present).
+
+For 2,158 of the 5,858 entries, \code{sentence_id}, \code{countryname}, \code{party}
+and \code{date} are missing (\code{NA}).
 }
 \examples{
-\dontrun{
 data(cc_muller)
 head(cc_muller)
-}
 }
