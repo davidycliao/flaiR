@@ -13,9 +13,11 @@ map_entities(df, entity = "entity", tag = "tag")
 \item \code{tag}: A character vector indicating the entity type of each word/entity.
 }}
 
-\item{entity}{A character vector of entities annotated by the model.}
+\item{entity}{The name of the column of \code{df} that holds the entities
+annotated by the model. Default is "entity".}
 
-\item{tag}{A character vector of tags corresponding to the annotated entities.}
+\item{tag}{The name of the column of \code{df} that holds the tags of the
+annotated entities. Default is "tag".}
 }
 \value{
 A list with mapping settings for each entity type, where each entity type
@@ -34,15 +36,37 @@ highlighting. The mapping list defines how different entity types should be
 highlighted in text displays, defining the background color, font color, label, and label color
 for each entity type.
 }
-\examples{
+\details{
+The result always contains the four CoNLL-03 categories (\code{ORG},
+\code{LOC}, \code{MISC}, \code{PER}) produced by models such as "ner", in that order.
+Any other tag found in \code{df} is added after them with its own colors: the
+OntoNotes tags of models such as "ner-ontonotes" (\code{PERSON}, \code{NORP}, \code{FAC},
+\code{GPE}, \code{PRODUCT}, \code{EVENT}, \code{WORK_OF_ART}, \code{LAW}, \code{LANGUAGE}, \code{DATE},
+\code{TIME}, \code{PERCENT}, \code{MONEY}, \code{QUANTITY}, \code{ORDINAL}, \code{CARDINAL}) each have a
+default color, and other tags (for example from custom models) are shown
+in gray. Rows with a missing entity or tag are ignored.
 
-\dontrun{
-  sample_df <- data.frame(
-    entity = c("Microsoft", "USA", "dollar", "Bill Gates"),
-    tag = c("ORG", "LOC", "MISC", "PER"),
-    stringsAsFactors = FALSE
-  )
-  mapping <- map_entities(sample_df)
+The mapping pools entity names from all rows of \code{df}, across documents,
+and keeps no document or position information. \code{\link[=highlight_text]{highlight_text()}} then
+highlights every occurrence of these names in any text. If one name has
+several tags in \code{df}, it is listed under each, and highlight_text() uses
+the first category. To highlight one document's entities, pass only that
+document's rows.
 }
+\examples{
+sample_df <- data.frame(
+  entity = c("Microsoft", "USA", "dollar", "Bill Gates"),
+  tag = c("ORG", "LOC", "MISC", "PER"),
+  stringsAsFactors = FALSE
+)
+mapping <- map_entities(sample_df)
+
+# OntoNotes tags
+onto_df <- data.frame(
+  entity = c("Barack Obama", "Paris", "Monday"),
+  tag = c("PERSON", "GPE", "DATE"),
+  stringsAsFactors = FALSE
+)
+names(map_entities(onto_df))
 
 }

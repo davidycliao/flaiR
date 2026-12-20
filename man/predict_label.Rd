@@ -7,7 +7,10 @@
 predict_label(text, classifier, sentence = NULL)
 }
 \arguments{
-\item{text}{A character string containing the text to be labeled}
+\item{text}{A single character string containing the text to be labeled.
+A character vector with more than one element is an error; to label
+several texts, call \code{predict_label()} once per text (for example with
+\code{lapply()}).}
 
 \item{classifier}{A Flair TextClassifier object for making predictions}
 
@@ -27,13 +30,18 @@ Predict Text Label Using Flair Classifier
 \examples{
 \dontrun{
 # Example 1: Using text input
-classifier <- flair_models()$TextClassifier$load('stance-classifier')
+classifier <- flair_models()$TextClassifier$load('sentiment')
 result1 <- predict_label(
   text = "I strongly support this policy",
   classifier = classifier
 )
 
+# Several texts: one call per text
+results <- lapply(c("I love it.", "I hate it."), predict_label,
+                  classifier = classifier)
+
 # Example 2: Using pre-created and tagged sentence
+Sentence <- flair_data()$Sentence
 sent <- Sentence("I love Berlin and New York.")
 tagger <- flair_models()$SequenceTagger$load('pos')
 tagger$predict(sent)

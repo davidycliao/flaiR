@@ -18,9 +18,15 @@ get_pos(
 
 \item{doc_ids}{A character vector containing document ids.}
 
-\item{tagger}{A tagger object (default is NULL).}
+\item{tagger}{A tagger object (default is NULL), for example from
+\code{\link[=load_tagger_pos]{load_tagger_pos()}}. Load it once and pass it in when you call \code{get_pos()}
+repeatedly.}
 
-\item{language}{The language of the texts (default is NULL).}
+\item{language}{The name of the Flair POS model to load when \code{tagger} is
+NULL, for example "pos", "pos-fast", "upos", "upos-fast" or "de-pos". It is
+passed to \code{\link[=load_tagger_pos]{load_tagger_pos()}}, so it must be a Flair model name, not a
+language code such as "en". If NULL (the default), "pos-fast" is used.
+Ignored, with a warning, when \code{tagger} is supplied.}
 
 \item{show.text_id}{A logical value. If TRUE, includes the actual text from
 which the entity was extracted in the resulting data table. Useful for
@@ -36,16 +42,19 @@ Default is FALSE.}
 A data.table containing the following columns:
 \describe{
 \item{\code{doc_id}}{The document identifier corresponding to each text.}
-\item{\code{token_id}}{The token number in the original text,
-indicating the position of the token.}
+\item{\code{token_id}}{The position of the token in the tokenized text,
+counted from 0: the first token of each text has \code{token_id} 0.}
 \item{\code{text_id}}{The actual text input, or NA when \code{show.text_id = FALSE}.}
 \item{\code{token}}{The individual word or token from the text that was
 POS tagged.}
 \item{\code{tag}}{The part-of-speech tag assigned to the token by
 the Flair library.}
 \item{\code{score}}{A confidence score (numeric) for the
-assigned POS tag.}
+assigned POS tag, at full precision.}
 }
+Texts that are NA, empty or yield no tags give one row in which
+\code{token_id}, \code{token}, \code{tag} and \code{score} are NA; these columns keep the same
+types as in other rows. Texts whose \code{doc_id} is NA are still tagged.
 }
 \description{
 This function returns a data table of POS tags and other related

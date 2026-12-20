@@ -41,6 +41,7 @@ The function will throw errors in the following cases:
 \examples{
 \dontrun{
 # Create a Flair sentence
+Sentence <- flair_data()$Sentence
 sentence <- Sentence("example text")
 WordEmbeddings <- flair_embeddings()$WordEmbeddings
 

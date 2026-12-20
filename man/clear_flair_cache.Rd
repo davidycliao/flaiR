@@ -14,8 +14,22 @@ Returns NULL invisibly. Messages are printed indicating whether
 the cache was found and cleared.
 }
 \description{
-This function clears the cache associated with the Flair Python library.
-The cache directory is typically located at "~/.flair".
+This function deletes the cache directory of the Flair Python library,
+including all downloaded models, embeddings and datasets.
+}
+\details{
+The cache directory is the one Flair itself uses: the
+\code{FLAIR_CACHE_ROOT} environment variable when it is set, and otherwise
+\code{.flair} in the user's home directory (\verb{~/.flair}; on Windows, \code{.flair}
+in the folder given by \code{USERPROFILE}). Use \code{\link[=show_flair_cache]{show_flair_cache()}} to list
+its contents first.
+
+The default \code{.flair} folder is deleted as a whole. A folder named by
+\code{FLAIR_CACHE_ROOT} can also hold files that are not Flair's, so there only
+the \code{models}, \code{embeddings} and \code{datasets} folders that Flair creates are
+deleted, and the folder itself and its other files are kept. The function
+stops without deleting anything when the cache directory is a root folder,
+or is or contains a home folder or the current working directory.
 }
 \examples{
 \dontrun{

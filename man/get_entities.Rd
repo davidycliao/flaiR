@@ -11,7 +11,7 @@ get_entities(
   show.text_id = FALSE,
   gc.active = FALSE,
   batch_size = 5,
-  device = "cpu",
+  device = NULL,
   verbose = FALSE
 )
 }
@@ -33,14 +33,20 @@ by the user. Can be created using load_tagger_ner() with different models:
 which the entity was extracted. Default is FALSE.}
 
 \item{gc.active}{A logical value. If TRUE, runs the garbage collector after
-processing texts. Default is FALSE.}
+each batch. Default is FALSE.}
 
-\item{batch_size}{An integer specifying the size of each batch. Set to 1 for
-single-text processing. Default is 5.}
+\item{batch_size}{An integer specifying how many texts are passed to the
+tagger in one \code{predict()} call (Flair's \code{mini_batch_size}). Larger batches
+are usually faster, especially on a GPU, but use more memory. Because Flair
+pads each text to the longest text in its batch, a CPU run over texts of
+very different lengths can be faster with smaller batches; \code{batch_size = 1}
+predicts one text at a time. Default is 5.}
 
-\item{device}{A character string specifying the computation device ("cpu",
-"cuda:0", "cuda:1", etc.). Default is "cpu". Note: MPS (Mac M1/M2) is currently
-not fully supported and will default to CPU.}
+\item{device}{\code{NULL} (the default) to run on the device the tagger is on,
+or a character string naming the computation device for this call: "cpu",
+"cuda" or "cuda:0", "cuda:1", etc. for NVIDIA GPUs, or "mps" for Apple
+silicon Macs. A device that is not available falls back to the CPU with a
+warning.}
 
 \item{verbose}{A logical value. If TRUE, prints processing progress. Default is FALSE.}
 }
@@ -61,6 +67,31 @@ Will be NA if no entity was found.}
 This function processes texts in batches and extracts named entities
 using the Flair NLP library. It supports both standard NER and OntoNotes models,
 with options for batch processing and GPU acceleration.
+}
+\details{
+Texts are passed to the tagger \code{batch_size} at a time in a single
+\code{predict()} call. Texts of similar length are batched together, and the
+result keeps the order of \code{texts}. Each text is predicted on its own,
+without the other texts of its batch as context, so the entities found do
+not depend on \code{batch_size} (scores can differ in the last decimals).
+Entities are read from the tagger's own annotation layer
+(\code{tagger$label_type}), so models whose layer is not called \code{"ner"} work too.
+
+Texts that are \code{NA}, empty or contain only white space give one row with
+\code{NA} in \code{entity}, \code{tag} and \code{score}. Texts whose \code{doc_id} is \code{NA} are still
+processed. If a text cannot be processed, a warning gives its position in
+\code{texts} and its \code{doc_id}, and the text gets a row of \code{NA} values.
+
+With the default \code{device = NULL}, prediction runs on the device the tagger
+is on, and Flair's global device (\code{flair.device}, on which Flair builds its
+input tensors) is set to match it for the call. Flair loads models onto
+\code{flair.device}: the first CUDA GPU when one is available, or the device
+chosen with \code{\link[=flair_device]{flair_device()}} before the model was loaded. When \code{device} is
+given, the tagger and \code{flair.device} are both set to \code{device} for the
+call. When the function returns, both are restored, so the tagger you
+passed in stays on the device it was on. To avoid moving a model on every
+call, move it once with \code{tagger$to(flair_device("cuda:0"))} (for example)
+and leave \code{device = NULL}.
 }
 \examples{
 \dontrun{

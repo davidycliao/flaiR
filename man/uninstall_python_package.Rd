@@ -4,24 +4,42 @@
 \alias{uninstall_python_package}
 \title{Uninstall a Python Package}
 \usage{
-uninstall_python_package(package_name, python_path = Sys.which("python3"))
+uninstall_python_package(package_name, python_path = NULL, confirm = FALSE)
 }
 \arguments{
 \item{package_name}{The name of the Python package to uninstall.}
 
-\item{python_path}{The path to the Python executable. If not provided, it uses the system's default Python path.}
+\item{python_path}{The path to the Python executable. If \code{NULL} (the
+default), the interpreter this R session uses (see Details).}
+
+\item{confirm}{Logical. If \code{TRUE}, uninstall without asking. Default is
+\code{FALSE}.}
 }
 \value{
-Invisibly returns TRUE if the package is successfully uninstalled, otherwise it stops with an error message.
+Invisibly returns TRUE if the package is successfully uninstalled
+and FALSE if the user declines; otherwise it stops with an error message.
 }
 \description{
 \code{uninstall_python_package} function uninstalls a specified Python
-package using the system's Python installation. It checks if Python is
-installed and accessible, then proceeds to uninstall the package. Finally,
-\code{uninstall_python_package} verifies that the package has been successfully uninstalled.
+package with pip from the Python interpreter that this R session (and
+therefore flaiR) uses, or from the interpreter given by \code{python_path}.
+Finally, \code{uninstall_python_package} verifies that the package has been
+successfully uninstalled.
+}
+\details{
+The interpreter is chosen as in \code{\link[=install_python_package]{install_python_package()}}: when
+\code{python_path} is \code{NULL}, the one reticulate has already started in this
+session; if Python has not been started, the function stops and asks for
+\code{python_path}.
+
+Before anything is removed, an interactive session asks for confirmation.
+A non-interactive session stops with an error unless \code{confirm = TRUE}.
 }
 \examples{
 \dontrun{
 uninstall_python_package("numpy")
+
+# In scripts, confirm explicitly
+uninstall_python_package("numpy", confirm = TRUE)
 }
 }

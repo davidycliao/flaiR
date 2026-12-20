@@ -4,31 +4,29 @@
 \alias{check_device}
 \title{Check the Device for Accelerating PyTorch}
 \usage{
-check_device(device)
+check_device(device, verbose = TRUE)
 }
 \arguments{
 \item{device}{A character string specifying the device type.}
+
+\item{verbose}{Logical. If \code{TRUE}, a message names the device that is used.}
 }
 \value{
-A PyTorch device object.
+A character string with the device to use, such as \code{"cpu"},
+\code{"cuda:0"} or \code{"mps"}.
 }
 \description{
-This function verifies if the specified device is available for PyTorch.
-If CUDA is not available, a message is shown. Additionally, if the system
-is running on a Mac M1, MPS will be used instead of CUDA. Checks if the specified device is compatible with the current system's
-hardware and operating system configuration, particularly for Mac systems
-with Apple M1/M2 silicon using Metal Performance Shaders (MPS).
+This function verifies if the specified device is available for
+PyTorch and returns the name of the device to use. A device that is not
+available falls back to the CPU with a warning.
 }
 \details{
-If MPS is available and the system meets the requirements, a device of type
-MPS will be returned. Otherwise, a CPU device will be used. The requirements
-for using MPS are as follows:\\cr
-\itemize{
-\item Mac computers with Apple silicon or AMD GPUs\\cr
-\item macOS 12.3 or later\\cr
-\item Python 3.7 or later\\cr
-\item Xcode command-line tools installed (\code{xcode-select --install})\\cr
-More information at: \url{https://developer.apple.com/metal/pytorch/}.
-}
+Accepted values are \code{"cpu"}, \code{"cuda"}, \code{"cuda:<index>"} (for example
+\code{"cuda:0"} or \code{"cuda:1"}) and \code{"mps"} (or \code{"mps:0"}). CUDA devices are
+checked with \code{torch.cuda.is_available()} and \code{torch.cuda.device_count()}.
+MPS (Apple silicon) is checked with \code{torch.backends.mps.is_available()},
+which is \code{TRUE} only on Apple silicon Macs with macOS 12.3 or later and a
+PyTorch build with MPS support. More information at:
+\url{https://developer.apple.com/metal/pytorch/}.
 }
 \keyword{internal}

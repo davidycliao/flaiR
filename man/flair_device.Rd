@@ -8,15 +8,25 @@ flair_device(device = "cpu")
 }
 \arguments{
 \item{device}{A character string specifying the device.
-Valid options include: "cpu", "cuda", "mps:0", "mps:1", "mps:2", etc.}
+Valid options include: "cpu", "cuda", "cuda:0", "cuda:1", ..., and "mps"
+(or "mps:0").}
 }
 \value{
 The set device for Flair.
 }
 \description{
 This function sets the device for the Flair Python library.
-It allows you to set the device to use CPU, GPU (such as coda:0, coda:1,
-and coda:3), or specific MPS devices on Mac (such as mps:0, mps:1, mps:2).
+It allows you to set the device to use CPU, an NVIDIA GPU (such as cuda:0
+or cuda:1), or the Apple silicon GPU (mps, also written mps:0; PyTorch
+exposes a single MPS device).
+}
+\details{
+Flair loads models onto this device, so call \code{flair_device()}
+before loading a model, or move a loaded model with
+\code{model$to(flair_device(...))}. By default, \code{\link[=get_entities]{get_entities()}} runs on the
+device its tagger is on and sets the Flair device to match for the
+duration of the call; its \code{device} argument moves the tagger to another
+device for one call. The previous device is restored afterwards.
 }
 \examples{
 \dontrun{

@@ -31,6 +31,7 @@
 #' @examples
 #' \dontrun{
 #' # Create a Flair sentence
+#' Sentence <- flair_data()$Sentence
 #' sentence <- Sentence("example text")
 #' WordEmbeddings <- flair_embeddings()$WordEmbeddings
 #'
@@ -60,19 +61,29 @@ process_embeddings <- function(sentence, verbose = FALSE) {
     stop("Sentence needs to be embedded")
   }
 
+  # Convert the Python token list to R once, not on every loop iteration
+  tokens <- sentence$tokens
+
   # Extract and store embeddings for each token
   if (verbose) message("Extracting token embeddings...")
   sen_list <- list()
-  for (i in seq_along(sentence$tokens)) {
-    embedding_array <- sentence$tokens[[i]]$embedding$detach()$cpu()$numpy()
-    if (is.null(embedding_array)) {
+  for (i in seq_along(tokens)) {
+    embedding_array <- tokens[[i]]$embedding$detach()$cpu()$numpy()
+    # Flair returns an empty tensor (not None) for a token without embedding
+    if (is.null(embedding_array) || length(embedding_array) == 0) {
       stop(sprintf("No embedding found for token at position %d", i))
     }
     sen_list[[i]] <- as.vector(embedding_array)
   }
 
+  dims <- lengths(sen_list)
+  if (any(dims != dims[[1]])) {
+    stop(sprintf("Token embeddings have different lengths (%s); all tokens must be embedded with the same embeddings",
+                 paste(unique(dims), collapse = ", ")))
+  }
+
   # Extract token texts for labeling
-  token_texts <- sapply(sentence$tokens, function(token) {
+  token_texts <- sapply(tokens, function(token) {
     if (is.null(token$text)) {
       stop("Token text is missing")
     }

@@ -33,6 +33,31 @@ check_tagger <- function(tagger) {
 #' using the Flair NLP library. It supports both standard NER and OntoNotes models,
 #' with options for batch processing and GPU acceleration.
 #'
+#' @details
+#' Texts are passed to the tagger `batch_size` at a time in a single
+#' `predict()` call. Texts of similar length are batched together, and the
+#' result keeps the order of `texts`. Each text is predicted on its own,
+#' without the other texts of its batch as context, so the entities found do
+#' not depend on `batch_size` (scores can differ in the last decimals).
+#' Entities are read from the tagger's own annotation layer
+#' (`tagger$label_type`), so models whose layer is not called `"ner"` work too.
+#'
+#' Texts that are `NA`, empty or contain only white space give one row with
+#' `NA` in `entity`, `tag` and `score`. Texts whose `doc_id` is `NA` are still
+#' processed. If a text cannot be processed, a warning gives its position in
+#' `texts` and its `doc_id`, and the text gets a row of `NA` values.
+#'
+#' With the default `device = NULL`, prediction runs on the device the tagger
+#' is on, and Flair's global device (`flair.device`, on which Flair builds its
+#' input tensors) is set to match it for the call. Flair loads models onto
+#' `flair.device`: the first CUDA GPU when one is available, or the device
+#' chosen with [flair_device()] before the model was loaded. When `device` is
+#' given, the tagger and `flair.device` are both set to `device` for the
+#' call. When the function returns, both are restored, so the tagger you
+#' passed in stays on the device it was on. To avoid moving a model on every
+#' call, move it once with `tagger$to(flair_device("cuda:0"))` (for example)
+#' and leave `device = NULL`.
+#'
 #' @param texts A character vector containing the texts to process.
 #' @param doc_ids A character or numeric vector containing the document IDs
 #' corresponding to each text.
@@ -46,12 +71,18 @@ check_tagger <- function(tagger) {
 #' @param show.text_id A logical value. If TRUE, includes the actual text from
 #' which the entity was extracted. Default is FALSE.
 #' @param gc.active A logical value. If TRUE, runs the garbage collector after
-#' processing texts. Default is FALSE.
-#' @param batch_size An integer specifying the size of each batch. Set to 1 for
-#' single-text processing. Default is 5.
-#' @param device A character string specifying the computation device ("cpu",
-#' "cuda:0", "cuda:1", etc.). Default is "cpu". Note: MPS (Mac M1/M2) is currently
-#' not fully supported and will default to CPU.
+#' each batch. Default is FALSE.
+#' @param batch_size An integer specifying how many texts are passed to the
+#' tagger in one `predict()` call (Flair's `mini_batch_size`). Larger batches
+#' are usually faster, especially on a GPU, but use more memory. Because Flair
+#' pads each text to the longest text in its batch, a CPU run over texts of
+#' very different lengths can be faster with smaller batches; `batch_size = 1`
+#' predicts one text at a time. Default is 5.
+#' @param device `NULL` (the default) to run on the device the tagger is on,
+#' or a character string naming the computation device for this call: "cpu",
+#' "cuda" or "cuda:0", "cuda:1", etc. for NVIDIA GPUs, or "mps" for Apple
+#' silicon Macs. A device that is not available falls back to the CPU with a
+#' warning.
 #' @param verbose A logical value. If TRUE, prints processing progress. Default is FALSE.
 #'
 #' @return A data table with columns:
@@ -93,7 +124,7 @@ check_tagger <- function(tagger) {
 #' @importFrom reticulate import
 #' @export
 get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
-                         gc.active = FALSE, batch_size = 5, device = "cpu",
+                         gc.active = FALSE, batch_size = 5, device = NULL,
                          verbose = FALSE) {
   # 声明所有会用到的变量
   text_id <- entity <- tag <- score <- NULL
@@ -110,32 +141,45 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
     message("Tagger validation successful")
     message("Number of texts to process: ", length(texts))
     message("Batch size: ", batch_size)
-    message("Device: ", device)
+    message("Device: ", if (is.null(device)) "the tagger's device" else device)
   }
 
   # Check environment and parameters
   check_prerequisites()
-  check_device(device)
   check_batch_size(batch_size)
   check_show.text_id(show.text_id)
+  if (!is.null(device)) device <- check_device(device, verbose = verbose)
 
   # Check and prepare texts and doc_ids
   texts_and_ids <- check_texts_and_ids(texts, doc_ids)
   texts <- texts_and_ids$texts
   doc_ids <- texts_and_ids$doc_ids
 
-  # Set device for processing
-  if (device != "cpu") {
-    tryCatch({
-      tagger$to(device)
-    }, error = function(e) {
-      warning(sprintf("Error setting device %s: %s\nDefaulting to CPU.",
-                      device, e$message))
-      device <- "cpu"
-    })
-  }
+  # Run on the checked device (NULL: the tagger's own device); restore the
+  # caller's tagger and flair.device however this function exits.
+  restore_device <- .use_flair_device(tagger, device)
+  on.exit(restore_device(), add = TRUE)
+
+  label_type <- .tagger_label_type(tagger, default = "ner")
+  mini_batch_size <- as.integer(batch_size)
 
   Sentence <- reticulate::import("flair")$data$Sentence
+
+  # Report failures by position in `texts` and by document ID.
+  warn_text <- function(index, doc_id, problem) {
+    warning(sprintf("Error processing text %d (doc_id: %s): %s", index,
+                    if (is.na(doc_id)) "NA" else as.character(doc_id), problem),
+            call. = FALSE)
+  }
+
+  # Keep each text on its own: Flair would otherwise use the neighbouring
+  # texts of a batch as context for models that read context.
+  isolate_sentence <- function(sentence) {
+    if (inherits(sentence, "python.builtin.object")) {
+      reticulate::py_set_attr(sentence, "_has_context", TRUE)
+    }
+    invisible(sentence)
+  }
 
   # Preserve document identity and the requested schema for every outcome.
   empty_result <- function(doc_id, text) {
@@ -167,8 +211,35 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
     return(bar)
   }
 
-  # Process batch of texts and extract entities
-  process_batch <- function(batch_texts, batch_doc_ids, batch_num, total_batches) {
+  # Entities found in one predicted sentence
+  extract_entities <- function(sentence, doc_id, text) {
+    entities <- sentence$get_spans(label_type)
+
+    if (length(entities) == 0) {
+      return(empty_result(doc_id, text))
+    }
+
+    labels <- lapply(entities, function(e) e$get_label(label_type))
+
+    # Create data table with entity information
+    dt <- data.table::data.table(
+      doc_id = rep(doc_id, length(entities)),
+      entity = vapply(entities, function(e) e$text, character(1)),
+      tag = vapply(labels, function(l) l$value, character(1)),
+      score = vapply(labels, function(l) l$score, numeric(1))
+    )
+
+    if (isTRUE(show.text_id)) {
+      dt[, "text_id" := text]
+    }
+
+    dt
+  }
+
+  # Process batch of texts and extract entities. `batch_index` holds the
+  # positions of the batch's texts in `texts`. Returns one result per text.
+  process_batch <- function(batch_texts, batch_doc_ids, batch_index, batch_num,
+                            total_batches) {
     if (verbose) {
       progress_text <- sprintf("\rBatch %d/%d %s Processing %d texts...",
                                batch_num, total_batches,
@@ -177,72 +248,103 @@ get_entities <- function(texts, doc_ids = NULL, tagger, show.text_id = FALSE,
       cat(progress_text)
     }
 
-    results_list <- lapply(seq_along(batch_texts), function(i) {
+    results_list <- vector("list", length(batch_texts))
+    sentences <- list()
+    positions <- integer()
+
+    for (i in seq_along(batch_texts)) {
       text <- batch_texts[[i]]
       doc_id <- batch_doc_ids[[i]]
 
-      if (is.na(text) || is.na(doc_id)) {
-        if (verbose) message("Skipping NA text or doc_id")
-        return(empty_result(doc_id, text))
+      if (is.na(text)) {
+        if (verbose) message(sprintf("Skipping NA text %d", batch_index[[i]]))
+        results_list[[i]] <- empty_result(doc_id, text)
+        next
       }
 
-      tryCatch({
-        sentence <- Sentence(text)
-        tagger$predict(sentence)
-        entities <- sentence$get_spans("ner")
-
-        if (length(entities) == 0) {
-          return(empty_result(doc_id, text))
-        }
-
-        # Create data table with entity information
-        dt <- data.table::data.table(
-          doc_id = rep(doc_id, length(entities)),
-          entity = vapply(entities, function(e) e$text, character(1)),
-          tag = vapply(entities, function(e) e$tag, character(1)),
-          score = vapply(entities, function(e) e$score, numeric(1))
-        )
-
-        if (isTRUE(show.text_id)) {
-          dt[, "text_id" := text]
-        }
-
-        return(dt)
-      }, error = function(e) {
-        warning(sprintf("Error processing text %d: %s", i, e$message))
-        return(empty_result(doc_id, text))
+      sentence <- tryCatch(Sentence(text), error = function(e) {
+        warn_text(batch_index[[i]], doc_id, conditionMessage(e))
+        NULL
       })
-    })
+      if (is.null(sentence)) {
+        results_list[[i]] <- empty_result(doc_id, text)
+        next
+      }
+      sentences[[length(sentences) + 1L]] <- isolate_sentence(sentence)
+      positions <- c(positions, i)
+    }
+
+    # Predict the whole batch at once. If that fails, predict the texts one by
+    # one so that a single bad text cannot take its batch down with it.
+    failed <- rep(FALSE, length(sentences))
+    if (length(sentences) > 0) {
+      batch_ok <- tryCatch({
+        tagger$predict(sentences, mini_batch_size = mini_batch_size)
+        TRUE
+      }, error = function(e) FALSE)
+
+      if (!batch_ok) {
+        for (k in seq_along(sentences)) {
+          i <- positions[[k]]
+          failed[[k]] <- tryCatch({
+            tagger$predict(sentences[[k]])
+            FALSE
+          }, error = function(e) {
+            warn_text(batch_index[[i]], batch_doc_ids[[i]], conditionMessage(e))
+            TRUE
+          })
+        }
+      }
+    }
+
+    for (k in seq_along(sentences)) {
+      i <- positions[[k]]
+      text <- batch_texts[[i]]
+      doc_id <- batch_doc_ids[[i]]
+      results_list[[i]] <- if (failed[[k]]) {
+        empty_result(doc_id, text)
+      } else {
+        tryCatch(extract_entities(sentences[[k]], doc_id, text),
+                 error = function(e) {
+                   warn_text(batch_index[[i]], doc_id, conditionMessage(e))
+                   empty_result(doc_id, text)
+                 })
+      }
+    }
 
     if (verbose) {
       cat("\r", strrep(" ", 80), "\r")  # Clear current line
       cat(sprintf("Batch %d/%d completed\n", batch_num, total_batches))
     }
 
-    return(rbindlist(results_list, fill = TRUE))
+    return(results_list)
   }
 
-  # Process all batches
+  # Process all batches. Flair pads every text in a batch to the longest one,
+  # so batch texts of similar length together; results keep the input order.
+  run_order <- order(nchar(as.character(texts), type = "bytes"), na.last = TRUE)
   num_batches <- ceiling(length(texts) / batch_size)
-  all_results <- lapply(1:num_batches, function(b) {
+  all_results <- vector("list", length(texts))
+  for (b in seq_len(num_batches)) {
     start_idx <- (b - 1) * batch_size + 1
     end_idx <- min(b * batch_size, length(texts))
+    batch_index <- run_order[start_idx:end_idx]
 
-    batch_result <- process_batch(
-      texts[start_idx:end_idx],
-      doc_ids[start_idx:end_idx],
+    all_results[batch_index] <- process_batch(
+      texts[batch_index],
+      doc_ids[batch_index],
+      batch_index,
       b,
       num_batches
     )
 
     # Run garbage collection if requested
     if (gc.active) {
-      if (verbose) message("Running garbage collection...")
-      check_and_gc(gc.active)
+      check_and_gc(gc.active, msg = if (verbose) {
+        sprintf("Garbage collection after batch %d/%d", b, num_batches)
+      })
     }
-
-    return(batch_result)
-  })
+  }
 
   # Combine all results
   final_results <- rbindlist(all_results, fill = TRUE)
