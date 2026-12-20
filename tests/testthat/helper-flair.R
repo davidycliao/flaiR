@@ -30,6 +30,22 @@
   tolower(Sys.getenv(name)) %in% c("true", "1", "yes")
 }
 
+# R prepends its own library paths at startup. On Linux, a system libpython
+# can then shadow the library belonging to RETICULATE_PYTHON (notably 3.12 on
+# Ubuntu 24.04). Match reticulate's discovery subprocesses by preferring the
+# selected interpreter's lib directory, including a virtualenv's symlink target.
+# Pass this only to the child; R's environment and LD_PRELOAD stay untouched.
+.flair_test_python_env <- function(python) {
+  if (!identical(Sys.info()[["sysname"]], "Linux")) return(character())
+  interpreters <- c(python, normalizePath(python, mustWork = FALSE))
+  libraries <- unique(file.path(dirname(dirname(interpreters)), "lib"))
+  libraries <- libraries[dir.exists(libraries)]
+  if (!length(libraries)) return(character())
+  existing <- Sys.getenv("LD_LIBRARY_PATH")
+  path <- paste(c(libraries, if (nzchar(existing)) existing), collapse = ":")
+  paste0("LD_LIBRARY_PATH=", shQuote(path))
+}
+
 # Why Flair cannot be used in this process, or NULL when it can.
 .flair_test_unavailable <- function() {
   if (reticulate::py_available(initialize = FALSE)) {
@@ -53,18 +69,31 @@
   if (!file.exists(python)) {
     return(paste0("RETICULATE_PYTHON (", python, ") does not exist."))
   }
-  key <- normalizePath(python, winslash = "/", mustWork = FALSE)
-  ok <- .flair_test_state$subprocess[[key]]
-  if (is.null(ok)) {
-    status <- tryCatch(
-      suppressWarnings(system2(python, c("-c", shQuote("import flair")),
-                               stdout = FALSE, stderr = FALSE, timeout = 600)),
-      error = function(e) 1L
-    )
-    ok <- identical(as.integer(status), 0L)
-    .flair_test_state$subprocess[[key]] <- ok
+  # Resolve the directory but retain the selected executable: different venvs
+  # can symlink to the same starter while having different installed packages.
+  key <- file.path(normalizePath(dirname(python), winslash = "/", mustWork = FALSE),
+                   basename(python))
+  probe <- .flair_test_state$subprocess[[key]]
+  if (is.null(probe)) {
+    probe <- tryCatch({
+      output <- suppressWarnings(system2(
+        python, c("-c", shQuote("import flair")),
+        stdout = TRUE, stderr = TRUE, timeout = 600,
+        env = .flair_test_python_env(python)
+      ))
+      status <- attr(output, "status")
+      if (is.null(status)) status <- 0L
+      list(status = as.integer(status), diagnostics = as.character(output))
+    }, error = function(e) {
+      list(status = NA_integer_, diagnostics = conditionMessage(e))
+    })
+    .flair_test_state$subprocess[[key]] <- probe
   }
-  if (ok) NULL else paste0("'import flair' fails in RETICULATE_PYTHON (", python, ").")
+  if (identical(probe$status, 0L)) return(NULL)
+  detail <- if (is.na(probe$status)) "could not start" else
+    paste("exit status", probe$status)
+  paste(c(paste0("'import flair' fails in RETICULATE_PYTHON (", python,
+                 "; ", detail, ")."), probe$diagnostics), collapse = "\n")
 }
 
 skip_if_no_flair <- function() {
