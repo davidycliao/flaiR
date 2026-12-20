@@ -79,7 +79,7 @@
 #'
 #' @export
 flair_embeddings <- function() {
-  flair_embeddings <- import('flair.embeddings')
+  flair_embeddings <- .flair_import('flair.embeddings')
   return(flair_embeddings)
 }
 
@@ -107,7 +107,7 @@ flair_embeddings <- function() {
 #'   abstracts until 2015 (1150 hidden states, 3 layers)
 #' }
 #'
-#' **Specific Langauge Embeddings:**
+#' **Specific Language Embeddings:**
 #'
 #' \itemize{
 #'   \item **'de-X'**: German. Trained with mixed corpus (Web, Wikipedia, Subtitles)
@@ -127,12 +127,9 @@ flair_embeddings <- function() {
 #'   \item **'nl-v0-X'**: Dutch.Added by @stefan-it: LM embeddings (earlier version)
 #'   \item **'ja-X'**: Japanese. Added by @frtacoa: Trained with 439M words
 #'   of Japanese Web crawls (2048 hidden states, 2 layers)
-#'   \item **'ja-X'**: Japanese. Added by @frtacoa: Trained with 439M words
-#'   of Japanese Web crawls (2048 hidden states, 2 layers)
 #'
 #'   \item **'fi-X'**: Finnish. Added by @stefan-it: Trained with Wikipedia/OPUS.
 #'   \item **'fr-X'**: French. Added by @mhham: Trained with French Wikipedia
-#'   of Japanese Web crawls (2048 hidden states, 2 layers)
 #'
 #' }
 #'
@@ -161,7 +158,8 @@ flair_embeddings <- function() {
 #'
 #' @param embeddings_type A character string specifying the type of embeddings to initialize. Options include: "news-forward", "news-backward".
 #'
-#' @return A Flair embeddings class from the flair.embeddings module.
+#' @return An instance of Flair's `FlairEmbeddings` class (from the
+#' flair.embeddings module), loaded with the requested embeddings.
 #'
 #' @export
 #'
@@ -171,7 +169,7 @@ flair_embeddings <- function() {
 #' flair_embedding_backward <- flair_embeddings.FlairEmbeddings("news-backward")
 #' }
 flair_embeddings.FlairEmbeddings <- function(embeddings_type = "news-forward") {
-  flair_embeddings <- import('flair.embeddings')
+  flair_embeddings <- .flair_import('flair.embeddings')
   embeddings <- flair_embeddings$FlairEmbeddings(embeddings_type)
   return(embeddings)
 }
@@ -231,7 +229,8 @@ flair_embeddings.FlairEmbeddings <- function(embeddings_type = "news-forward") {
 #'
 #' @param embeddings The type of pre-trained embeddings to use. Defaults to "`glove`".
 #'
-#' @return A Flair WordEmbeddings class.
+#' @return An instance of Flair's `WordEmbeddings` class, loaded with the
+#' requested pre-trained embeddings.
 #'
 #' @examples
 #' \dontrun{
@@ -249,7 +248,7 @@ flair_embeddings.FlairEmbeddings <- function(embeddings_type = "news-forward") {
 #'
 #' @export
 flair_embeddings.WordEmbeddings <- function(embeddings = "glove") {
-  flair_embeddings <- import("flair.embeddings")
+  flair_embeddings <- .flair_import("flair.embeddings")
   WordEmbeddings <- flair_embeddings$WordEmbeddings
   embedding <- WordEmbeddings(embeddings)
   return(embedding)
@@ -267,27 +266,37 @@ flair_embeddings.WordEmbeddings <- function(embeddings = "glove") {
 #' model, e.g., "bert-base-uncased", "gpt2-medium", etc. It can also be a path
 #' to a pre-trained model.
 #'
-#' @param layers (Optional) Layers of the transformer model to use. A string that
-#' specifies which layers of the transformer model to use. For BERT, you can
-#' specify multiple like "1,2,3" or single layers 1. The layers argument controls
-#' which transformer layers are used for the embedding. If you set this value to
-#' '-1,-2,-3,-4', the top 4 layers are used to make an embedding. If you set it
-#' to '-1', only the last layer is used. If you set it to "all", then all layers
-#' are used.
+#' @param layers (Optional) Layers of the transformer model to use, as a
+#' string. Layers are counted from the top with negative numbers: '-1' uses
+#' only the last layer and '-1,-2,-3,-4' uses the top four layers. "all" uses
+#' every hidden state the model returns, including the input embedding layer
+#' (13 layers for `bert-base-uncased`: the embedding layer plus 12 transformer
+#' layers). Defaults to "all"; Flair's own default is '-1'. When several layers
+#' are selected, this wrapper concatenates them, because Flair's
+#' `layer_mean` defaults to `FALSE` for document embeddings: the embedding
+#' length is the number of layers times the model's hidden size. With the
+#' defaults and `bert-base-uncased` each document vector therefore has
+#' 13 * 768 = 9984 dimensions instead of 768. Pass `layer_mean = TRUE`
+#' (through `...`) to average the selected layers instead, or use
+#' `layers = "-1"`; both give 768 dimensions for `bert-base-uncased`.
 #'
-#' @param subtoken_pooling (Optional) Method of pooling to handle subtokens.
-#' This determines how subtokens (word pieces) are pooled into one embedding
-#' for the original token. Options are 'first' (use first subtoken),
-#' 'last' (use last subtoken), 'first_last' (concatenate first and last subtokens),
-#'  and 'mean' (average all subtokens).
+#' @param subtoken_pooling (Optional) Method of pooling to handle subtokens
+#' (word pieces): 'first', 'last', 'first_last' or 'mean'. Defaults to 'mean'.
+#' Flair uses subtoken pooling only for token-level embeddings, so this setting
+#' does not change document vectors; use `cls_pooling` (through `...`) to choose
+#' how document vectors are pooled.
 #'
-#' @param fine_tune Logical. Indicates if fine-tuning should be done. Defaults
-#' to FALSE.
+#' @param fine_tune Logical. Indicates if fine-tuning should be done when the
+#' embeddings are used in a model that is trained. Defaults to FALSE; Flair's
+#' own default is TRUE.
 #' @param allow_long_sentences Logical. Allows longer sentences to be processed.
-#' Defaults to TRUE. In certain transformer models (like BERT), there is a
-#' maximum sequence length. By default, Flair cuts off sentences that are too \
-#' long. If this option is set to True, Flair will split long sentences into
-#' smaller parts and later average the embeddings.
+#' Defaults to TRUE; Flair's own default for document embeddings is FALSE.
+#' In certain transformer models (like BERT), there is a maximum sequence
+#' length. If this option is FALSE, Flair cuts off sentences that are too long.
+#' If it is TRUE, Flair splits long sentences into smaller parts and later
+#' combines the embeddings. With Flair's default `cls_pooling = "cls"`, Flair
+#' logs a warning that long sentences are only beneficial for the 'mean' and
+#' 'max' pooling types.
 #'
 #' @param memory_efficient Deprecated. Retained for compatibility and ignored;
 #'   current Flair transformer embeddings do not accept this argument.
@@ -295,27 +304,55 @@ flair_embeddings.WordEmbeddings <- function(embeddings = "glove") {
 #' @param use_context Logical. Whether to consider the surrounding context
 #' in some processing step. Default is FALSE.
 #'
-#' @return A Flair TransformerWordEmbeddings in Python class.
+#' @param ... Further arguments passed on to Flair's
+#' `TransformerDocumentEmbeddings` constructor, for example
+#' `layer_mean = TRUE` or `cls_pooling = "mean"`.
+#'
+#' @return An instance of Flair's `TransformerDocumentEmbeddings` class.
 #'
 #' @details This function provides an interface for R users to easily
 #' access and utilize the power of Flair's TransformerDocumentEmbeddings.
 #' It bridges the gap between Python's Flair library and R, enabling
 #' R users to leverage state-of-the-art NLP models.
 #'
+#' The defaults of this wrapper differ from Flair's own defaults
+#' (`layers = "-1"`, `layer_mean = FALSE`, `fine_tune = TRUE`,
+#' `allow_long_sentences = FALSE`). To get the same embeddings as
+#' `TransformerDocumentEmbeddings('bert-base-uncased')` in Python, call
+#' `flair_embeddings.TransformerDocumentEmbeddings("bert-base-uncased",
+#' layers = "-1", fine_tune = TRUE, allow_long_sentences = FALSE)`, or use
+#' `flair_embeddings()$TransformerDocumentEmbeddings("bert-base-uncased")`
+#' directly.
+#'
 #' @seealso
 #' Flair's official GitHub repository: <https://github.com/flairNLP/flair>
 #'
-
 #' @examples
 #' \dontrun{
+#' # R defaults: all 13 layers concatenated (9984 dimensions for BERT base)
 #' embedding <- flair_embeddings.TransformerDocumentEmbeddings("bert-base-uncased")
+#'
+#' # Average all layers instead (768 dimensions)
+#' embedding <- flair_embeddings.TransformerDocumentEmbeddings(
+#'   "bert-base-uncased", layer_mean = TRUE
+#' )
+#'
+#' # Flair's own defaults
+#' embedding <- flair_embeddings.TransformerDocumentEmbeddings(
+#'   "bert-base-uncased", layers = "-1", fine_tune = TRUE,
+#'   allow_long_sentences = FALSE
+#' )
 #' }
 #'
 #' @references
-#' In Python's Flair library:
+#' In Python's Flair library, the R defaults correspond to:
 #' \preformatted{
 #' from flair.embeddings import TransformerDocumentEmbeddings
-#' embedding = TransformerDocumentEmbeddings('bert-base-uncased')
+#' embedding = TransformerDocumentEmbeddings('bert-base-uncased', layers='all',
+#'                                           subtoken_pooling='mean',
+#'                                           fine_tune=False,
+#'                                           allow_long_sentences=True,
+#'                                           use_context=False)
 #' }
 #'
 #' @importFrom reticulate import
@@ -326,19 +363,21 @@ flair_embeddings.TransformerDocumentEmbeddings <- function(model = "bert-base-un
                                                            fine_tune = FALSE,
                                                            allow_long_sentences = TRUE,
                                                            memory_efficient = NULL,
-                                                           use_context = FALSE) {
+                                                           use_context = FALSE,
+                                                           ...) {
   if (!is.null(memory_efficient)) {
     warning("memory_efficient is deprecated and ignored by current Flair.",
             call. = FALSE)
   }
-  flair_embeddings <- import("flair.embeddings")
+  flair_embeddings <- .flair_import("flair.embeddings")
   TransformerDocumentEmbeddings <- flair_embeddings$TransformerDocumentEmbeddings
   embedding <- TransformerDocumentEmbeddings(model = model,
                                              layers = layers,
                                              subtoken_pooling = subtoken_pooling,
                                              fine_tune = fine_tune,
                                              allow_long_sentences = allow_long_sentences,
-                                             use_context = use_context)
+                                             use_context = use_context,
+                                             ...)
   return(embedding)
 }
 
@@ -346,33 +385,40 @@ flair_embeddings.TransformerDocumentEmbeddings <- function(model = "bert-base-un
 #' @title Initializing a Class for TransformerWordEmbeddings
 #'
 #' @description This function interfaces with Python via reticulate to create
-#' a `TransformerWordEmbeddings` object object from the flair.embeddings module.
+#' a `TransformerWordEmbeddings` object from the flair.embeddings module.
 #'
 #' @param model A character string specifying the pre-trained model to use.
 #' Defaults to 'bert-base-uncased'. This could be the name of the transformer
 #' model, e.g., "bert-base-uncased", "gpt2-medium", etc. It can also be a path
 #' to a pre-trained model.
 #'
-#' @param layers (Optional) Layers of the transformer model to use. A string that
-#' specifies which layers of the transformer model to use. For BERT, you can
-#' specify multiple like "1,2,3" or single layers 1. The layers argument controls
-#' which transformer layers are used for the embedding. If you set this value to
-#' '-1,-2,-3,-4', the top 4 layers are used to make an embedding. If you set it
-#' to '-1', only the last layer is used. If you set it to "all", then all layers
-#' are used.
+#' @param layers (Optional) Layers of the transformer model to use, as a
+#' string. Layers are counted from the top with negative numbers: '-1' uses
+#' only the last layer and '-1,-2,-3,-4' uses the top four layers. "all" uses
+#' every hidden state the model returns, including the input embedding layer
+#' (13 layers for `bert-base-uncased`: the embedding layer plus 12 transformer
+#' layers). Defaults to "all"; Flair's own default is '-1'. When several layers
+#' are selected, Flair averages them, because its `layer_mean` defaults to
+#' `TRUE` for word embeddings, so each token vector keeps the model's hidden
+#' size (768 for `bert-base-uncased`). Pass `layer_mean = FALSE` (through
+#' `...`) to concatenate the layers instead; the length is then the number of
+#' layers times the hidden size (13 * 768 = 9984 with "all").
 #'
 #' @param subtoken_pooling (Optional) Method of pooling to handle subtokens.
 #' This determines how subtokens (word pieces) are pooled into one embedding
 #' for the original token. Options are 'first' (use first subtoken),
-#' 'last' (use last subtoken), 'first_last' (concatenate first and last subtokens),
-#'  and 'mean' (average all subtokens).
+#' 'last' (use last subtoken), 'first_last' (concatenate first and last
+#' subtokens, which doubles the embedding length), and 'mean' (average all
+#' subtokens). Defaults to 'mean'; Flair's own default is 'first'.
 #'
-#' @param fine_tune Logical. Indicates if fine-tuning should be done. Defaults to FALSE.
+#' @param fine_tune Logical. Indicates if fine-tuning should be done when the
+#' embeddings are used in a model that is trained. Defaults to FALSE; Flair's
+#' own default is TRUE.
 #' @param allow_long_sentences Logical. Allows longer sentences to be processed.
-#' Defaults to TRUE. In certain transformer models (like BERT), there is a
-#' maximum sequence length. By default, Flair cuts off sentences that are too
-#' long. If this option is set to True, Flair will split long sentences into smaller
-#' parts and later average the embeddings.
+#' Defaults to TRUE, as in Flair. In certain transformer models (like BERT),
+#' there is a maximum sequence length. If this option is FALSE, Flair cuts off
+#' sentences that are too long. If it is TRUE, Flair splits long sentences into
+#' smaller parts and later combines the embeddings.
 #'
 #' @param use_context Logical. Whether to consider the surrounding context
 #' in some processing step. Default is FALSE.
@@ -380,25 +426,48 @@ flair_embeddings.TransformerDocumentEmbeddings <- function(model = "bert-base-un
 #' @param memory_efficient Deprecated. Retained for compatibility and ignored;
 #'   current Flair transformer embeddings do not accept this argument.
 #'
-#' @return A Flair TransformerWordEmbeddings in Python class.
+#' @param ... Further arguments passed on to Flair's
+#' `TransformerWordEmbeddings` constructor, for example `layer_mean = FALSE`.
+#'
+#' @return An instance of Flair's `TransformerWordEmbeddings` class.
 #'
 #' @details This function provides an interface for R users to easily
 #' access and utilize the power of Flair's TransformerWordEmbeddings.
 #' It bridges the gap between Python's Flair library and R, enabling
 #' R users to leverage state-of-the-art NLP models.
 #'
+#' The defaults of this wrapper differ from Flair's own defaults
+#' (`layers = "-1"`, `subtoken_pooling = "first"`, `fine_tune = TRUE`). To get
+#' the same embeddings as `TransformerWordEmbeddings('bert-base-uncased')` in
+#' Python, call `flair_embeddings.TransformerWordEmbeddings("bert-base-uncased",
+#' layers = "-1", subtoken_pooling = "first", fine_tune = TRUE)`, or use
+#' `flair_embeddings()$TransformerWordEmbeddings("bert-base-uncased")`
+#' directly.
+#'
 #' @seealso
 #' Flair's official GitHub repository: <https://github.com/flairNLP/flair>
 #'
 #' @examples
 #' \dontrun{
+#' # R defaults: average of all 13 layers, mean subtoken pooling
 #' embedding <- flair_embeddings.TransformerWordEmbeddings("bert-base-uncased")
+#'
+#' # Flair's own defaults
+#' embedding <- flair_embeddings.TransformerWordEmbeddings(
+#'   "bert-base-uncased", layers = "-1", subtoken_pooling = "first",
+#'   fine_tune = TRUE
+#' )
 #' }
 #'
 #' @references
-#' Python equivalent: \preformatted{
+#' In Python's Flair library, the R defaults correspond to:
+#' \preformatted{
 #' from flair.embeddings import TransformerWordEmbeddings
-#' embedding = TransformerWordEmbeddings('bert-base-uncased')
+#' embedding = TransformerWordEmbeddings('bert-base-uncased', layers='all',
+#'                                       subtoken_pooling='mean',
+#'                                       fine_tune=False,
+#'                                       allow_long_sentences=True,
+#'                                       use_context=False)
 #' }
 #'
 #' @importFrom reticulate import
@@ -410,41 +479,56 @@ flair_embeddings.TransformerWordEmbeddings <- function(model = "bert-base-uncase
                                                        fine_tune = FALSE,
                                                        allow_long_sentences = TRUE,
                                                        memory_efficient = NULL,
-                                                       use_context = FALSE) {
+                                                       use_context = FALSE,
+                                                       ...) {
   if (!is.null(memory_efficient)) {
     warning("memory_efficient is deprecated and ignored by current Flair.",
             call. = FALSE)
   }
-  flair_embeddings <- import("flair.embeddings")
+  flair_embeddings <- .flair_import("flair.embeddings")
   TransformerWordEmbeddings <- flair_embeddings$TransformerWordEmbeddings
   embedding <- TransformerWordEmbeddings(model = model,
                                          layers = layers,
                                          subtoken_pooling = subtoken_pooling,
                                          fine_tune = fine_tune,
                                          allow_long_sentences = allow_long_sentences,
-                                         use_context = use_context)
+                                         use_context = use_context,
+                                         ...)
   return(embedding)
 }
 
 #' @title Initializing a Class for StackedEmbeddings
 #'
 #' @description
-#' Creates a stacked embedding instance using multiple Flair embeddings.
+#' Creates a stacked embedding instance using multiple Flair token embeddings.
 #'
-#' @param embeddings_list A list containing Flair embedding instances.
+#' @param embeddings_list A non-empty list of Flair token-level embedding
+#' instances, such as those created by [flair_embeddings.WordEmbeddings()],
+#' [flair_embeddings.FlairEmbeddings()] or
+#' [flair_embeddings.TransformerWordEmbeddings()].
 #'
 #' @return
 #' An instance of the StackedEmbeddings from the flair.embeddings module.
 #'
 #' @details
-#' The function ensures that each embedding provided in the list is a recognized Flair embedding.
-#' If any of the embeddings in the list is not recognized, the function will throw an error.
+#' Flair's `StackedEmbeddings` combines token-level embeddings (subclasses of
+#' Flair's `TokenEmbeddings`) into one token embedding. The function checks
+#' that every element of the list is such an embedding and throws an error
+#' otherwise. Document-level embeddings, such as
+#' [flair_embeddings.TransformerDocumentEmbeddings()] or
+#' `DocumentPoolEmbeddings`, cannot be stacked; to get one vector per document,
+#' stack the token embeddings first and pass the stack to a document embedding
+#' such as `flair_embeddings()$DocumentPoolEmbeddings`.
 #'
 #' @examples
 #' \dontrun{
 #' glove_embedding <- flair_embeddings.WordEmbeddings("glove")
-#' fasttext_embedding <- flair_embeddings.WordEmbeddings("fasttext")
+#' fasttext_embedding <- flair_embeddings.WordEmbeddings("en")
 #' stacked_embedding <- flair_embeddings.StackedEmbeddings(list(glove_embedding, fasttext_embedding))
+#'
+#' # One vector per document from the stacked token embeddings
+#' DocumentPoolEmbeddings <- flair_embeddings()$DocumentPoolEmbeddings
+#' document_embedding <- DocumentPoolEmbeddings(stacked_embedding)
 #' }
 #'
 #' @importFrom reticulate py_get_attr
@@ -456,21 +540,42 @@ flair_embeddings.StackedEmbeddings <- function(embeddings_list) {
   if (!is.list(embeddings_list)) {
     stop("embeddings_list should be a list of Flair embeddings.")
   }
+  if (length(embeddings_list) == 0L) {
+    stop("embeddings_list should be a list of Flair embeddings, but it is empty.")
+  }
 
-  # Ensure all elements in the list are valid Flair embeddings
+  flair_embeddings <- .flair_import("flair.embeddings")
+  isinstance <- reticulate::import_builtins()$isinstance
+
+  # Ensure all elements in the list are Flair token embeddings
   for (embedding in embeddings_list) {
+    if (!inherits(embedding, "python.builtin.object")) {
+      stop(paste0("embeddings_list should contain Flair embedding objects, ",
+                  "but it contains an R object of class '",
+                  class(embedding)[1L], "'. Create the embeddings first, e.g. ",
+                  "with flair_embeddings.WordEmbeddings()."))
+    }
+
     # Get the class name of the Python object
     class_name <- py_get_attr(embedding, "__class__")$`__name__`
 
-    # Validate if it's a known Flair embedding class.
-    embedding_from_flair <- names(flair_embeddings())
-    if (!class_name %in% embedding_from_flair) {
-      stop(paste("The embedding of type", class_name, "is not a recognized Flair embedding."))
+    # StackedEmbeddings combines token-level embeddings only.
+    if (isinstance(embedding, flair_embeddings$TokenEmbeddings)) {
+      next
     }
+    if (isinstance(embedding, flair_embeddings$DocumentEmbeddings)) {
+      stop(paste0("The embedding of type ", class_name, " is a document-level ",
+                  "embedding. StackedEmbeddings can only combine token-level ",
+                  "embeddings (e.g. WordEmbeddings, FlairEmbeddings or ",
+                  "TransformerWordEmbeddings). To get one vector per document, ",
+                  "stack the token embeddings first and pass the stack to a ",
+                  "document embedding such as DocumentPoolEmbeddings."))
+    }
+    stop(paste("The embedding of type", class_name,
+               "is not a recognized Flair token embedding."))
   }
 
   # Create the stacked embedding
-  flair_embeddings <- import("flair.embeddings")
   StackedEmbeddings <- flair_embeddings$StackedEmbeddings
   embedding <- StackedEmbeddings(embeddings = embeddings_list)
 

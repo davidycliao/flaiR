@@ -12,7 +12,14 @@ cache directory. If the directory does not exist or is empty, NULL is returned.
 }
 \description{
 This function lists the contents of the flair cache directory
-and returns them as a data frame.
+and returns them as a data frame. It does not change or delete anything;
+use \code{\link[=clear_flair_cache]{clear_flair_cache()}} to delete the cache.
+}
+\details{
+The cache directory is the one Flair itself uses: the
+\code{FLAIR_CACHE_ROOT} environment variable when it is set, and otherwise
+\code{.flair} in the user's home directory (\verb{~/.flair}; on Windows, \code{.flair}
+in the folder given by \code{USERPROFILE}).
 }
 \examples{
 \dontrun{

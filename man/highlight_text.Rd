@@ -33,8 +33,37 @@ Additionally, it allows setting a specific font type for highlighted text.
 Text, entity names and labels are treated as plain text and escaped
 for HTML. Entity names are matched literally; longer names at the same
 position take precedence. Overlapping matches are highlighted only once.
+When the same name appears in several categories, the first category in
+\code{entities_mapping} is used.
+
+A match counts only as a whole word: it is skipped when a letter, digit
+or underscore directly precedes or follows it (so "May" is not
+highlighted inside "Mayor"). This rule is not applied next to characters
+of scripts that do not separate words with spaces (Chinese, Japanese,
+Korean Hangul, Thai, Lao, Khmer and Myanmar), so entities in such text
+are highlighted.
+
+Every occurrence of a listed name is highlighted, in every element of
+\code{text}. The mapping does not record which document or position the model
+tagged, so a name tagged once is highlighted wherever it appears, and a
+mapping built from many documents with \code{\link[=map_entities]{map_entities()}} highlights
+entities from all of them. To highlight only what the model found in one
+document, build the mapping from that document's rows (for example
+\code{map_entities(results[results$doc_id == "doc1", ])}).
 }
 \examples{
+# Runs without Python: a hand-made entity table
+entities <- data.frame(
+  entity = c("Bill Gates", "Microsoft", "Seattle"),
+  tag = c("PER", "ORG", "LOC"),
+  stringsAsFactors = FALSE
+)
+text <- "Bill Gates founded Microsoft, which is based near Seattle."
+highlighted_text <- highlight_text(text, map_entities(entities))
+print(highlighted_text)
+
+\dontrun{
+# With a Flair model (downloads the 'ner' model on first use)
 library(flaiR)
 data("uk_immigration")
 uk_immigration <- head(uk_immigration, 1)
@@ -46,5 +75,6 @@ results <- get_entities(uk_immigration$text,
 
 highlighted_text <- highlight_text(uk_immigration$text, map_entities(results))
 print(highlighted_text)
+}
 
 }

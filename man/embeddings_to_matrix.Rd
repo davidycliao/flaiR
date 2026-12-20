@@ -20,8 +20,7 @@ This function takes a three-dimensional array of embeddings and converts them to
 based on the specified strategy.
 }
 \examples{
-\dontrun{
 embeddings <- array(runif(10 * 5 * 3), c(10, 5, 3))
 result <- embeddings_to_matrix(embeddings, strategy = "average")
-}
+dim(result)
 }

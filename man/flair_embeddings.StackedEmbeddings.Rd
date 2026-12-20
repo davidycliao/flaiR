@@ -7,23 +7,36 @@
 flair_embeddings.StackedEmbeddings(embeddings_list)
 }
 \arguments{
-\item{embeddings_list}{A list containing Flair embedding instances.}
+\item{embeddings_list}{A non-empty list of Flair token-level embedding
+instances, such as those created by \code{\link[=flair_embeddings.WordEmbeddings]{flair_embeddings.WordEmbeddings()}},
+\code{\link[=flair_embeddings.FlairEmbeddings]{flair_embeddings.FlairEmbeddings()}} or
+\code{\link[=flair_embeddings.TransformerWordEmbeddings]{flair_embeddings.TransformerWordEmbeddings()}}.}
 }
 \value{
 An instance of the StackedEmbeddings from the flair.embeddings module.
 }
 \description{
-Creates a stacked embedding instance using multiple Flair embeddings.
+Creates a stacked embedding instance using multiple Flair token embeddings.
 }
 \details{
-The function ensures that each embedding provided in the list is a recognized Flair embedding.
-If any of the embeddings in the list is not recognized, the function will throw an error.
+Flair's \code{StackedEmbeddings} combines token-level embeddings (subclasses of
+Flair's \code{TokenEmbeddings}) into one token embedding. The function checks
+that every element of the list is such an embedding and throws an error
+otherwise. Document-level embeddings, such as
+\code{\link[=flair_embeddings.TransformerDocumentEmbeddings]{flair_embeddings.TransformerDocumentEmbeddings()}} or
+\code{DocumentPoolEmbeddings}, cannot be stacked; to get one vector per document,
+stack the token embeddings first and pass the stack to a document embedding
+such as \code{flair_embeddings()$DocumentPoolEmbeddings}.
 }
 \examples{
 \dontrun{
 glove_embedding <- flair_embeddings.WordEmbeddings("glove")
-fasttext_embedding <- flair_embeddings.WordEmbeddings("fasttext")
+fasttext_embedding <- flair_embeddings.WordEmbeddings("en")
 stacked_embedding <- flair_embeddings.StackedEmbeddings(list(glove_embedding, fasttext_embedding))
+
+# One vector per document from the stacked token embeddings
+DocumentPoolEmbeddings <- flair_embeddings()$DocumentPoolEmbeddings
+document_embedding <- DocumentPoolEmbeddings(stacked_embedding)
 }
 
 }

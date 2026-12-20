@@ -2,20 +2,34 @@
 % Please edit documentation in R/flair_nn.R
 \name{flair_nn.Classifier}
 \alias{flair_nn.Classifier}
-\title{Initializing a Class for Flair Classifier}
+\title{Access Flair's Classifier Class}
 \usage{
 flair_nn.Classifier()
 }
 \value{
-A Flair Classifier class instance.
+The Python class \code{flair.nn.Classifier} (not an instance).
+\code{Classifier} is an abstract base class and cannot be instantiated directly;
+use its \verb{$load()} method to load a trained Flair model, which returns an
+instance of the matching model class (for example a \code{SequenceTagger} or a
+\code{TextClassifier}).
 }
 \description{
 This function interfaces with Python via the reticulate package
-to create a Classifier object from the Flair library.
+to return the \code{Classifier} class from the Flair library.
 }
+\section{Security}{
+
+Flair model files are Python pickle files. Flair loads them with
+\code{torch.load(..., weights_only = FALSE)}, which can run arbitrary Python
+code stored in the file. Only load models from sources you trust, such as
+Flair's own pretrained models or models you trained yourself, and do not
+load model files or Hugging Face repositories from unknown authors.
+}
+
 \examples{
 \dontrun{
-classifier <- flair_nn.Classifier()
+Classifier <- flair_nn.Classifier()
+tagger <- Classifier$load("pos-fast")
 }
 
 }

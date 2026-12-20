@@ -7,8 +7,8 @@
 flair_models.Sequencetagger()
 }
 \value{
-A Python module (\code{SequenceTagger}) from Flair, which can be utilized to load
-and use sequence tagging models.
+The Python class \code{flair.models.SequenceTagger} (not an instance). Use its
+\verb{$load()} method to load a trained sequence tagging model.
 }
 \description{
 This function utilizes the reticulate package to import the \code{SequenceTagger}s
@@ -18,11 +18,23 @@ tagging models in an R environment.
 \details{
 The function does not take any parameters and directly returns the
 \code{SequenceTagger} when called, which can be used further for sequence tagging
-tasks using pre-trained models from Flair.
+tasks using pre-trained models from Flair. Note that the R function name is
+spelled \code{flair_models.Sequencetagger} (lower-case "t"), while the Python
+class is \code{SequenceTagger}.
 }
+\section{Security}{
+
+Flair model files are Python pickle files. Flair loads them with
+\code{torch.load(..., weights_only = FALSE)}, which can run arbitrary Python
+code stored in the file. Only load models from sources you trust, such as
+Flair's own pretrained models or models you trained yourself, and do not
+load model files or Hugging Face repositories from unknown authors.
+}
+
 \examples{
 \dontrun{
-sequence_tagger <- flair_models.sequencetagger()
+SequenceTagger <- flair_models.Sequencetagger()
+tagger <- SequenceTagger$load("ner")
 }
 
 }

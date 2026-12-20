@@ -1,3 +1,159 @@
+# flaiR (development version)
+
+## Breaking and behavior changes
+
+- `predict_label()` and `flair_data.Sentence()` require a single string as
+  `text`. A character vector of length other than 1 is now an error instead of
+  being treated silently as one pre-tokenized sentence. Use `lapply()` for
+  several texts; pass a list of strings to `flair_data.Sentence()` for
+  pre-tokenized input.
+- `install_python_package()` and `uninstall_python_package()`: `python_path`
+  now defaults to the Python of the running R session
+  (`reticulate::py_exe()`) instead of `python3` on the `PATH`. They stop if
+  Python has not started yet, and in reticulate's managed `py_require()`
+  environment they point to `reticulate::py_require()`. pip is no longer
+  upgraded automatically (new `upgrade_pip = FALSE`). `uninstall_python_package()`
+  gains `confirm = FALSE`: interactive sessions ask first, non-interactive
+  sessions need `confirm = TRUE`.
+- `get_entities()`: `device` now defaults to `NULL`, which runs on the device
+  the tagger is on (as calls without `device` effectively did before, e.g. the
+  GPU on CUDA machines) and sets `flair.device` to match for the call. An
+  explicit `device`, including `"cpu"`, is honored: the tagger and
+  `flair.device` are set for the call and restored afterwards.
+- `get_entities()` predicts in real batches of `batch_size`, grouping texts of
+  similar length. Output order, doc IDs and entities are unchanged; scores can
+  differ around the sixth decimal. On a CPU, large batches of very uneven texts
+  can be slower; `batch_size = 1` predicts one text at a time.
+- `get_pos()`: `score` is full precision (no longer rounded to 4 decimals);
+  rows for missing or empty texts use typed `NA`s and `text_id` is a character
+  column. Supplying both `tagger` and `language` warns, and a span (NER) tagger
+  is an error.
+- `load_tagger_ner()` and `load_tagger_pos()` print their tag tables with
+  `message()`, so `suppressMessages()` silences them.
+  `get_tagger_tags()$person` no longer includes OntoNotes `PERCENT` tags.
+- When Flair cannot be imported or Python cannot start, the `flair_*()`
+  wrappers, `import_flair()`, `load_tagger_ner()` and `load_tagger_pos()` stop
+  with an error of class `flaiR_import_error` that points to `check_flairenv()`
+  and `install_flair()`.
+- `show_flair_cache()` only lists the cache; use `clear_flair_cache()` to
+  delete it.
+- `library(flaiR)` no longer overwrites `KMP_DUPLICATE_LIB_OK`,
+  `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `PYTORCH_ENABLE_MPS_FALLBACK`,
+  `GRPC_PYTHON_BUILD_SYSTEM_OPENSSL`/`_ZLIB`, `PYTHONNOUSERSITE` or
+  `options(reticulate.prompt)` when they are already set, and restores the
+  values it set when unloaded. See `?flaiR`.
+- `install_flair()` stops before installing when `envname` already exists with
+  a Python that differs from `python_version` or is outside the profile's
+  supported range.
+- `flair_embeddings.TransformerWordEmbeddings()` and
+  `flair_embeddings.TransformerDocumentEmbeddings()` gain a trailing `...`
+  passed to Flair (for example `layer_mean`, `cls_pooling`). Defaults are
+  unchanged.
+- Datasets: `cc_muller` is no longer a grouped tibble; `uk_immigration` and
+  `de_immigration` are plain tibbles without readr's `spec`/`problems`
+  attributes; `hatespeech_zh_tw` no longer has a byte-order mark at the start
+  of every value, so `label == "1"` works (926 `"0"`, 74 `"1"`).
+- `stringr` is no longer a dependency, and the unused Suggests `float`, `lgr`,
+  `RcppArmadillo`, `renv` and `devtools` were dropped.
+
+## Bug fixes
+
+- `get_entities()`: `device = "mps"` works on Apple silicon (every text used to
+  fail); `"cuda:<n>"` and `"mps"` are validated and unavailable devices fall
+  back to the CPU with a warning. Entities are read from the tagger's own label
+  type, so models whose layer is not called `"ner"` return results. Texts with
+  an `NA` doc ID are processed, warnings name the text position and doc ID, and
+  device and garbage-collection messages appear only with `verbose = TRUE`.
+- `get_pos()` reads tokens, tags and scores from Flair objects instead of
+  parsing printed labels, tags texts with an `NA` doc ID, and no longer prints
+  the tag dictionary when loading a model through `language`.
+- `map_entities()` keeps OntoNotes tags (PERSON, GPE, DATE, ...) with default
+  colors, shows other tags in gray, and no longer errors when no CoNLL tag is
+  present. Output for CoNLL tags is unchanged.
+- `highlight_text()` highlights entities next to Chinese, Japanese, Korean,
+  Thai, Lao, Khmer and Myanmar characters.
+- `load_tagger_ner()` lists CoNLL `PER` tags under Person, `QUANTITY` under
+  Numbers, and other labels under a new Other row.
+- `flair_embeddings.StackedEmbeddings()` accepts any Flair token embedding,
+  including custom subclasses, and rejects document embeddings, empty lists
+  and non-Python objects with clear messages.
+- `process_embeddings()` and `embeddings_to_matrix()` give clear errors for
+  empty or mismatched token embeddings, unknown strategies and non-3-D input.
+- `clear_flair_cache()` and `show_flair_cache()` honor `FLAIR_CACHE_ROOT` and
+  use `USERPROFILE\.flair` on Windows, like Flair. In a `FLAIR_CACHE_ROOT`
+  folder, `clear_flair_cache()` deletes only Flair's `models`, `embeddings`
+  and `datasets` folders and keeps everything else; it refuses a root folder
+  and any folder that is or contains a home folder or the working directory.
+- `check_batch_size()` rejects `NA`, `Inf` and vectors.
+
+## Installation and environment
+
+- The startup message names the Python that reticulate will use and why
+  (`RETICULATE_PYTHON`, `VIRTUAL_ENV`, a project `.venv`, an `r-flair`
+  environment, `~/.virtualenvs/r-reticulate` or the managed environment), with
+  the `RETICULATE_USE_MANAGED_VENV = "yes"` fix where relevant.
+- If a Python other than reticulate's managed environment is already running
+  when flaiR is loaded, flaiR skips `reticulate::py_require()` and explains how
+  to restart R or install the requirements. A running managed environment
+  still gets flaiR's requirements added, as before.
+- An invalid `FLAIR_PYTHON_PROFILE` or `options(flaiR.python_profile)` value no
+  longer makes `library(flaiR)` fail: flaiR falls back to `"auto"` with a
+  startup message. `install_flair()` and `check_flairenv()` still report the
+  error, naming the setting and its value.
+- `check_flairenv()` starts Python the same way the NLP functions do, so an
+  `r-flair` environment is picked consistently. It returns a new `selection`
+  element, its messages name the selected Python, the reason and a matching
+  fix, and it suggests `FLAIR_PYTHON_PROFILE=legacy` when the installed
+  packages match the legacy profile.
+- `check_flairenv()` no longer fails with "No module named packaging" in a bare
+  environment; it lists every unmet requirement.
+- `install_flair()`'s final message names the profile and, for a non-default
+  profile, how to keep it with `FLAIR_PYTHON_PROFILE`. The help page explains
+  that Linux x86_64 installs CUDA PyTorch wheels by default and shows the
+  CPU-only `pip_options` route.
+
+## Documentation and data
+
+- The Flair authors are no longer listed in `Authors@R`. The README now states
+  that flaiR is an independent R version of Flair, not endorsed by the Flair
+  authors or Zalando Research.
+- New Title and Description in `DESCRIPTION`, citing Akbik et al. (2019);
+  `URL` lists the website and the GitHub repository.
+- Dataset documentation corrected: dimensions, column types and sources
+  (`de_immigration` is German Bundestag speeches for 2010 from ParlSpeech V2),
+  the `cc_muller` year (2022) and its missing metadata, and IEEE Access 2022
+  for `hatespeech_zh_tw`. Sources are linked by DOI, and the data examples run.
+- Examples that need Python or download models are inside `\dontrun{}`; the
+  `highlight_text()`, `map_entities()` and `embeddings_to_matrix()` examples
+  run without Python. Broken examples were fixed (`predict_label()`,
+  `flair_splitter()`, `flair_embeddings.StackedEmbeddings()`,
+  `get_tagger_tags()`, `flair_models.Sequencetagger()`).
+- Help pages now say which wrappers return a class and which an instance,
+  explain the Transformer layer defaults, add a security note on loading only
+  trusted models, describe the `device` options, and document the session
+  settings in `?flaiR`.
+- README: removed the Codecov badge and the dead Code of Conduct link, and
+  clarified how the Python environment is selected. `SECURITY.md` documents
+  supported versions and private vulnerability reporting. Tutorial fixes for
+  the RNN classifier label type, the prediction snippet and the BERT plot.
+
+## Internal and CI
+
+- Removed unused internal helpers (`install_dependencies()`,
+  `initialize_modules()`, `get_system_info()`, `print_status()`,
+  `verify_embeddings()`, `log_msg()`).
+- The test suite was rewritten. Python tests skip unless an interpreter with
+  Flair is available (`FLAIR_TESTS_REQUIRE_PYTHON=true` turns the skips into
+  failures), model tests run only with cached models, and R logic is tested
+  with mocks. Tests run sequentially.
+- CI: the R-only job runs the full suite and checks that Python is never
+  started, including on R oldrel-1; the Python job runs the full suite against
+  Flair; the Docker check runs examples and tests; manual Python 3.9/3.10
+  workflows use the legacy profile; Dependabot targets `develop` with grouped
+  updates.
+- `flaiR.Rproj` no longer stores machine-specific paths, and `README.html` is
+  excluded from the package build.
+
 # flaiR 0.1.8 (development)
 
 ## Installation and compatibility
@@ -65,7 +221,7 @@
   architecture matching, and Docker builds from the current checkout.
 - The website records installation checks with their native, emulated, or
   dependency-resolution scope. See the
-  [tested environments](https://davidycliao.github.io/flaiR/#tested-environments)
+  [tested environments](https://davidycliao.github.io/flaiR/articles/quickstart.html#tested-environments-and-help)
   for the tested checkout and limitations; these are not published-release CI
   results.
 - Reference navigation and retained legacy URLs are updated. Tutorial output

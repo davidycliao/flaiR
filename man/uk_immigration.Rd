@@ -5,27 +5,28 @@
 \alias{uk_immigration}
 \title{UK House of Commons Immigration Debate Data}
 \format{
-A data frame with 12 variables:
+A data frame (tibble) with 125 rows and 12 variables:
 \describe{
-\item{date}{Date of the speech, Date type}
-\item{agenda}{Agenda or subject of the speech, character}
-\item{speechnumber}{Unique identifier for each speech, numeric}
+\item{date}{Date of the speech, Date}
+\item{agenda}{Agenda item or subject of the speech, character}
+\item{speechnumber}{Running number of the speech within a sitting day;
+unique only together with \code{date}, numeric}
 \item{speaker}{Name of the person giving the speech, character}
 \item{party}{Political party of the speaker, character}
-\item{party.facts.id}{ID for the party, usually a numeric or character}
-\item{chair}{Person chairing the session, character}
-\item{terms}{Terms or tags associated with the speech, character or list}
-\item{text}{Actual text of the speech, character}
-\item{parliament}{Which parliament session, character or numeric}
-\item{iso3country}{ISO3 country code where the
-parliament is located, character}
-\item{year}{Year when the speech was made, numeric}
+\item{party.facts.id}{Party Facts identifier of the speaker's party, numeric}
+\item{chair}{Whether the speaker was chairing the session (\code{FALSE} for
+every speech in this dataset), logical}
+\item{terms}{Number of terms (words) in the speech, numeric}
+\item{text}{Text of the speech, character}
+\item{parliament}{Parliament identifier (\code{"UK-HouseOfCommons"}), character}
+\item{iso3country}{ISO 3166-1 alpha-3 code of the country (\code{"GBR"}), character}
+\item{year}{Year when the speech was made (2010), numeric}
 }
 }
 \source{
-Data collected from \code{ParSpeechV2} the House of Commons for the
-year 2010. The dataset is publicly available at
-\url{https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/L4OAKN}.
+A subset of the House of Commons speeches for 2010 in the
+ParlSpeech V2 dataset, which is publicly available at
+\doi{10.7910/DVN/L4OAKN}.
 }
 \usage{
 data("uk_immigration")
@@ -35,8 +36,6 @@ A dataset containing speeches and debates from the UK House of Commons on the
 topic of immigration in 2010.
 }
 \examples{
-\dontrun{
 data(uk_immigration)
 head(uk_immigration)
-}
 }

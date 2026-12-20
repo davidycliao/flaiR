@@ -10,12 +10,8 @@ import_flair()
 An object that represents the Flair module from Python.
 }
 \description{
-flair: a wrapper to access the Flair library from Python.
-
-Returns:
-\itemize{
-\item list: A list of method as python module.
-}
+flair: a wrapper to access the Flair library from Python. It returns the
+top-level \code{flair} Python module, whose attributes include:
 
 \describe{
 \item{Environment and Configuration:}{

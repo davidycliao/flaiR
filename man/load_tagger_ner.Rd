@@ -11,7 +11,8 @@ load_tagger_ner(model_name = "ner", show_tags = TRUE)
 Can be "ner" (default), "flair/ner-english-large", or "flair/ner-english-ontonotes"}
 
 \item{show_tags}{Logical, whether to display the tag dictionary.
-Default is TRUE.}
+Default is TRUE. The dictionary is printed with \code{\link[=message]{message()}}, so it can be
+silenced with \code{\link[=suppressMessages]{suppressMessages()}}.}
 }
 \value{
 A Flair SequenceTagger model object
@@ -19,4 +20,31 @@ A Flair SequenceTagger model object
 \description{
 Loads a Named Entity Recognition model from Flair and displays
 its tag dictionary. Supports both standard NER and OntoNotes models.
+}
+\section{Security}{
+
+Flair model files are Python pickle files. Flair loads them with
+\code{torch.load(..., weights_only = FALSE)}, which can run arbitrary Python
+code stored in the file. Only load models from sources you trust, such as
+Flair's own pretrained models or models you trained yourself, and do not
+load model files or Hugging Face repositories from unknown authors.
+}
+
+\examples{
+\dontrun{
+# Load the default English NER model and print its tag dictionary
+tagger_ner <- load_tagger_ner("ner")
+
+# Load an OntoNotes model without printing the tag dictionary
+tagger_onto <- load_tagger_ner("flair/ner-english-ontonotes-fast",
+                               show_tags = FALSE)
+
+# The tag dictionary is printed as messages, so it can be silenced
+tagger_ner <- suppressMessages(load_tagger_ner("ner"))
+}
+
+}
+\seealso{
+\code{\link[=get_tagger_tags]{get_tagger_tags()}} to get the tags of a loaded model by category,
+\code{\link[=get_entities]{get_entities()}} to tag texts with the loaded model.
 }

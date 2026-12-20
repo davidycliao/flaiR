@@ -1,6 +1,9 @@
 #' Predict Text Label Using Flair Classifier
 #'
-#' @param text A character string containing the text to be labeled
+#' @param text A single character string containing the text to be labeled.
+#' A character vector with more than one element is an error; to label
+#' several texts, call `predict_label()` once per text (for example with
+#' `lapply()`).
 #' @param classifier A Flair TextClassifier object for making predictions
 #' @param sentence Optional Flair Sentence object. If NULL, one will be created from text
 #'
@@ -14,13 +17,18 @@
 #' @examples
 #' \dontrun{
 #' # Example 1: Using text input
-#' classifier <- flair_models()$TextClassifier$load('stance-classifier')
+#' classifier <- flair_models()$TextClassifier$load('sentiment')
 #' result1 <- predict_label(
 #'   text = "I strongly support this policy",
 #'   classifier = classifier
 #' )
 #'
+#' # Several texts: one call per text
+#' results <- lapply(c("I love it.", "I hate it."), predict_label,
+#'                   classifier = classifier)
+#'
 #' # Example 2: Using pre-created and tagged sentence
+#' Sentence <- flair_data()$Sentence
 #' sent <- Sentence("I love Berlin and New York.")
 #' tagger <- flair_models()$SequenceTagger$load('pos')
 #' tagger$predict(sent)
@@ -56,6 +64,15 @@ predict_label <- function(text, classifier, sentence = NULL) {
 
   # Create or validate sentence
   if (is.null(sentence)) {
+    # A longer vector would become a Python list, which Flair treats as the
+    # tokens of one pre-tokenized sentence.
+    if (!is.character(text) || length(text) != 1L || is.na(text)) {
+      stop("text must be a single, non-missing character string, but it has ",
+           "class '", class(text)[1], "' and length ", length(text), ". ",
+           "To label several texts, call predict_label() once per text, ",
+           "e.g. lapply(texts, predict_label, classifier = classifier).",
+           call. = FALSE)
+    }
     tryCatch({
       sentence <- Sentence(text)
     }, error = function(e) {

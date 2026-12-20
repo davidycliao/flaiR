@@ -253,7 +253,7 @@ print(formatted_str)
 
 <div style="text-align: justify;">
 
-Below, we use data from the article [*The Temporal Focus of Campaign Communication*](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&ved=2ahUKEwjz_bS3p5KCAxWEWEEAHcuVAi4QFnoECA8QAQ&url=https%3A%2F%2Fwww.journals.uchicago.edu%2Fdoi%2Ffull%2F10.1086%2F715165&usg=AOvVaw3f_J3sXTrym2ZR64pF3ZtN&opi=89978449) by [Stefan Muller](https://muellerstefan.net), published in the *Journal of Politics* in 2020, as an example.
+Below, we use data from the article [*The Temporal Focus of Campaign Communication*](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&ved=2ahUKEwjz_bS3p5KCAxWEWEEAHcuVAi4QFnoECA8QAQ&url=https%3A%2F%2Fwww.journals.uchicago.edu%2Fdoi%2Ffull%2F10.1086%2F715165&usg=AOvVaw3f_J3sXTrym2ZR64pF3ZtN&opi=89978449) by [Stefan Muller](https://muellerstefan.net), published in the *Journal of Politics* in 2022, as an example.
 
 First, we vectorize the `cc_muller$text` using the Sentence function to transform it into a list object. Then, we reformat `cc_muller$class_pro_retro` as a factor. It's essential to note that R handles numerical values differently than Python. In R, numerical values are represented with a floating point, so it's advisable to convert them into factors or strings. Lastly, we employ the map function from the purrr package to assign labels to each sentence corpus using the `$add_label` method.
 
@@ -1799,7 +1799,7 @@ bert_plot2D <- ggplot(word_embeddings_matrix, aes(x = PC1, y = PC2, color = PC3,
   labs(title = "", x = "PC1", y = "PC2", color = "PC3") 
   # guides(color = "none") 
 
-stacked_plot2D
+bert_plot2D
 ```
 
 ### Embedding Models Comparison
@@ -2061,7 +2061,7 @@ document_embeddings <- DocumentRNNEmbeddings(word_embeddings,
 ```{r}
 # create a Text Classifier with the embeddings and label dictionary
 classifier <- TextClassifier(document_embeddings, 
-                            label_dictionary=label_dict, label_type='class')
+                            label_dictionary=label_dict, label_type=lbl_type)
 
 # initialize the text classifier trainer with our corpus
 trainer <- ModelTrainer(classifier, corpus)
@@ -2092,9 +2092,10 @@ trainer$train('models/sentiment',
 ## To Apply the Trained Model for Prediction
 
 ```{r eval=FALSE, include=TRUE}
-sentence <- "This movie was really exciting!"
+Sentence <- flair_data()$Sentence
+sentence <- Sentence("This movie was really exciting!")
 classifier$predict(sentence)
-print(sentence.labels)
+print(sentence$labels)
 ```
 
 ------------------------------------------------------------------------
@@ -2103,7 +2104,7 @@ print(sentence.labels)
 
 <div style="text-align: justify;">
 
-We use data from *The Temporal Focus of Campaign Communication (2020 JOP)* as an example. Let's assume we receive the data for training from different times. First, suppose you have a dataset of 1000 entries called `cc_muller_old`. On another day, with the help of nice friends, you receive another set of data, adding 2000 entries in a dataset called `cc_muller_new`. Both subsets are from `data(cc_muller)`. We will show how to fine-tune a transformer model with `cc_muller_old`, and then continue with another round of fine-tuning using `cc_muller_new`.
+We use data from *The Temporal Focus of Campaign Communication (2022 JOP)* as an example. Let's assume we receive the data for training from different times. First, suppose you have a dataset of 1000 entries called `cc_muller_old`. On another day, with the help of nice friends, you receive another set of data, adding 2000 entries in a dataset called `cc_muller_new`. Both subsets are from `data(cc_muller)`. We will show how to fine-tune a transformer model with `cc_muller_old`, and then continue with another round of fine-tuning using `cc_muller_new`.
 
 </div>
 

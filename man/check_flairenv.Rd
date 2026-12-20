@@ -15,17 +15,36 @@ to validate and does not switch the selected Python environment.}
 \value{
 A list with \code{status}, \code{message}, \code{path}, \code{python_version},
 \code{flair_version}, \code{is_docker}, effective \code{profile}, \code{python_requirement},
-and, when available, \code{versions} and
-\code{unmet_requirements}. A failed check returns \code{status = FALSE} with details.
+\code{selection} (why reticulate selected this interpreter), and, when
+available, \code{versions} and \code{unmet_requirements}. A failed check returns
+\code{status = FALSE} with details.
 }
 \description{
 Inspect the Python environment selected by reticulate and verify the shared
 dependency requirements. This explicit check initializes Python if necessary;
 the default managed environment may download dependencies on first use.
+Python is started the same way flaiR's NLP functions start it (for the
+\code{flair} module), so the check inspects the interpreter those functions use.
 User-selected virtualenv and Conda environments are inspected as selected.
 Only requirements whose Python markers match the selected environment are
 validated. Failed checks retain the original cause and include repair steps;
 they do not update an explicitly selected environment.
+}
+\details{
+reticulate chooses the interpreter when Python first starts in the session.
+Its managed environment, built from the requirements flaiR declares when it
+is loaded, is used only when nothing else takes priority. In order, these
+take priority over it: \code{RETICULATE_PYTHON}; \code{RETICULATE_PYTHON_ENV}; an
+environment selected with \code{reticulate::use_python()}, \code{use_virtualenv()} or
+\code{use_condaenv()}; an active virtual environment (\code{VIRTUAL_ENV}); a Poetry or
+Pipenv project, or a \code{venv}, \code{.venv}, \code{virtualenv} or \code{.virtualenv}
+directory, in the working directory; an environment named \code{r-flair} (the
+default of \code{\link[=install_flair]{install_flair()}}); and the \code{r-reticulate} virtualenv. Setting
+\code{RETICULATE_USE_MANAGED_VENV = "yes"} before the first Python call selects
+the managed environment ahead of everything except \code{RETICULATE_PYTHON},
+\code{RETICULATE_PYTHON_ENV} and the \verb{use_*()} functions. The returned message
+names the selected interpreter, the reason it was selected and, on failure,
+the matching fix.
 }
 \examples{
 \dontrun{

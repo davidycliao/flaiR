@@ -7,16 +7,28 @@
 flair_models.TextClassifier()
 }
 \value{
-A Python class representing flair.models.TextClassifier.
+The Python class \code{flair.models.TextClassifier} (not an instance).
+Use its \verb{$load()} method to load a trained classifier.
 }
 \description{
 This function utilizes the reticulate package to directly import
 TextClassifier from flair.models in the Flair NLP Python library. Ensure that
 the Python environment is properly set up and the Flair package is installed.
 }
+\section{Security}{
+
+Flair model files are Python pickle files. Flair loads them with
+\code{torch.load(..., weights_only = FALSE)}, which can run arbitrary Python
+code stored in the file. Only load models from sources you trust, such as
+Flair's own pretrained models or models you trained yourself, and do not
+load model files or Hugging Face repositories from unknown authors.
+}
+
 \examples{
+\dontrun{
 # Load the TextClassifier
 TextClassifier <- flair_models.TextClassifier()
+
 # Load a pre-trained sentiment model
 classifier <- TextClassifier$load('sentiment')
 
@@ -26,8 +38,10 @@ sentence <- Sentence("Flair is pretty neat!")
 
 # Predict the sentiment
 classifier$predict(sentence)
+
 # Display the sentiment
 print(sentence$get_labels())
+}
 
 }
 \references{

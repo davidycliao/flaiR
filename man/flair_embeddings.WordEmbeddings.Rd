@@ -10,7 +10,8 @@ flair_embeddings.WordEmbeddings(embeddings = "glove")
 \item{embeddings}{The type of pre-trained embeddings to use. Defaults to "\code{glove}".}
 }
 \value{
-A Flair WordEmbeddings class.
+An instance of Flair's \code{WordEmbeddings} class, loaded with the
+requested pre-trained embeddings.
 }
 \description{
 This function interfaces with Python via reticulate to create a \code{WordEmbeddings}

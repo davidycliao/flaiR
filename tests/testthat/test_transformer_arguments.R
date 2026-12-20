@@ -58,3 +58,31 @@ test_that("the legacy memory argument does not reach the transformer model", {
   expect_identical(word$model, "bert-base-uncased")
   expect_identical(document$model, "bert-base-uncased")
 })
+
+test_that("Transformer constructors pass further arguments on to Flair", {
+  calls <- list()
+  constructor <- function(...) {
+    calls[[length(calls) + 1L]] <<- list(...)
+    invisible(NULL)
+  }
+  local_mocked_bindings(
+    import = function(...) list(
+      TransformerWordEmbeddings = constructor,
+      TransformerDocumentEmbeddings = constructor
+    ),
+    .package = "flaiR"
+  )
+
+  flair_embeddings.TransformerWordEmbeddings()
+  flair_embeddings.TransformerWordEmbeddings("distilbert-base-uncased", layer_mean = FALSE)
+  flair_embeddings.TransformerDocumentEmbeddings(cls_pooling = "mean", is_token_embedding = FALSE)
+
+  six <- c("model", "layers", "subtoken_pooling", "fine_tune",
+           "allow_long_sentences", "use_context")
+  expect_identical(names(calls[[1L]]), six)
+  expect_identical(names(calls[[2L]]), c(six, "layer_mean"))
+  expect_identical(calls[[2L]]$model, "distilbert-base-uncased")
+  expect_false(calls[[2L]]$layer_mean)
+  expect_identical(names(calls[[3L]]), c(six, "cls_pooling", "is_token_embedding"))
+  expect_identical(calls[[3L]]$cls_pooling, "mean")
+})

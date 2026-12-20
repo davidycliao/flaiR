@@ -31,21 +31,28 @@
 #'   Classifier <- flair_nn_module$Classifier
 #' }
 flair_nn <- function() {
-  flair_nn_module <- import('flair.nn')
+  flair_nn_module <- .flair_import('flair.nn')
   return(flair_nn_module)
 }
 
 
-#' @title Initializing a Class for Flair Classifier
+#' @title Access Flair's Classifier Class
 #'
 #' @description This function interfaces with Python via the reticulate package
-#' to create a Classifier object from the Flair library.
+#' to return the `Classifier` class from the Flair library.
 #'
-#' @return A Flair Classifier class instance.
+#' @return The Python class `flair.nn.Classifier` (not an instance).
+#' `Classifier` is an abstract base class and cannot be instantiated directly;
+#' use its `$load()` method to load a trained Flair model, which returns an
+#' instance of the matching model class (for example a `SequenceTagger` or a
+#' `TextClassifier`).
+#'
+#' @inheritSection load_tagger_ner Security
 #'
 #' @examples
 #' \dontrun{
-#' classifier <- flair_nn.Classifier()
+#' Classifier <- flair_nn.Classifier()
+#' tagger <- Classifier$load("pos-fast")
 #' }
 #'
 #' @references
@@ -58,7 +65,7 @@ flair_nn <- function() {
 #'
 #' @export
 flair_nn.Classifier <- function() {
-  flair_nn <- import('flair.nn')
+  flair_nn <- .flair_import('flair.nn')
   classifier <- flair_nn$Classifier
   return(classifier)
 }

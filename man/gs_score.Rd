@@ -5,18 +5,18 @@
 \alias{gs_score}
 \title{Training Data from : When Do Politicians Grandstand? Measuring Message Politics in Committee Hearings (2021 JOP)}
 \format{
-A data frame with 3 variables:
+A data frame with 3,500 rows and 3 variables:
 \describe{
 \item{speech}{Hearing speeches}
 \item{sentimentit_score}{grandstanding score.}
 \item{rescaled_gs}{Label indicating whether the text is grandstanding speech:
-'1' for grandstanding speech and '0' for non-grandstanding speech. This is a rescaled version
+1 for grandstanding speech and 0 for non-grandstanding speech, numeric. This is a rescaled version
 of the sentimentit_score (grandstanding scores) from the original released data.}
 }
 }
 \source{
 Data provided by the authors Ju Yeon Park and JOP's Dataverse at
-\url{https://dataverse.harvard.edu/file.xhtml?persistentId=doi:10.7910/DVN/GSMBFX/JIHIGH&version=1.0}.
+\doi{10.7910/DVN/GSMBFX/JIHIGH}.
 }
 \usage{
 data("gs_score")
@@ -29,8 +29,6 @@ which is the replication dataset for the paper. The manuscript was accepted for 
 in June 2019. Please cite her paper when using the data.
 }
 \examples{
-\dontrun{
 data(gs_score)
 head(gs_score)
-}
 }

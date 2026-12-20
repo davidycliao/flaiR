@@ -33,3 +33,23 @@ test_that("other annotation layers do not conceal missing prediction labels", {
   expect_error(predict_label(NULL, fixture$classifier, sentence = fixture$sentence),
                "No prediction labels generated", fixed = TRUE)
 })
+
+test_that("predict_label requires one non-missing text before creating a Sentence", {
+  local_mocked_bindings(
+    import = function(...) list(data = list(Sentence = structure(
+      function(...) stop("No Sentence should be created"),
+      class = "python.builtin.type"
+    ))), .package = "reticulate"
+  )
+  classifier <- structure(list(), class = "flair.models.text_classification_model.TextClassifier")
+  for (text in list(c("a", "b"), NA_character_, 42, list("a"))) {
+    expect_error(predict_label(text, classifier),
+                 "single, non-missing character string", fixed = TRUE)
+  }
+  expect_error(predict_label("a", NULL), "Invalid or missing classifier", fixed = TRUE)
+  expect_error(predict_label("a", list()), "Invalid or missing classifier", fixed = TRUE)
+  expect_error(predict_label(NULL, classifier, sentence = NULL),
+               "Either text or sentence must be provided", fixed = TRUE)
+  expect_error(predict_label(NULL, classifier, sentence = list(tokens = list("a"))),
+               "Must be a Flair Sentence instance", fixed = TRUE)
+})

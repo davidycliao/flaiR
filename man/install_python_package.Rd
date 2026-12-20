@@ -7,7 +7,8 @@
 install_python_package(
   package_name,
   package_version = NULL,
-  python_path = Sys.which("python3")
+  python_path = NULL,
+  upgrade_pip = FALSE
 )
 }
 \arguments{
@@ -17,20 +18,41 @@ install_python_package(
 the latest version is installed.}
 
 \item{python_path}{The path to the Python interpreter to be used for
-installation. If not provided, it defaults to the result of \code{Sys.which("python3")}.}
+installation. If \code{NULL} (the default), the interpreter this R session uses
+(see Details).}
+
+\item{upgrade_pip}{Logical. If \code{TRUE}, run \verb{pip install --upgrade pip}
+before installing the package. Default is \code{FALSE}.}
 }
 \value{
 A list containing the package name, installed version, and the path
 to the Python interpreter used for installation.
 }
 \description{
-This function checks for the Python interpreter's location (either
-specified by the user or automatically located), compares it with the current
-R session's Python setting, installs a specified Python package using the identified
-Python interpreter, and returns the package version and installation environment.
+This function installs a Python package with pip into the
+Python interpreter that this R session (and therefore flaiR) uses, or into
+the interpreter given by \code{python_path}, and returns the installed version.
+}
+\details{
+When \code{python_path} is \code{NULL}, the interpreter is the one
+reticulate has already started in this session (\code{reticulate::py_exe()}).
+If Python has not been started yet, the function stops and asks for
+\code{python_path}; it does not start Python itself. If the session uses
+reticulate's managed environment (\code{reticulate::py_require()}), the function
+stops, because that environment should be changed with
+\code{reticulate::py_require()} instead. If \code{python_path} names a different
+interpreter from the one flaiR uses, a warning says so: flaiR will not see
+packages installed there.
+
+pip itself is upgraded only when \code{upgrade_pip = TRUE}.
 }
 \examples{
 \dontrun{
-install_python_package(package_name ="flair", package_version ="0.12")
+# Install into the Python interpreter this R session already uses
+install_python_package(package_name = "flair", package_version = "0.15.1")
+
+# Install into a specific interpreter
+install_python_package("flair", "0.15.1",
+                       python_path = "~/.virtualenvs/r-flair/bin/python")
 }
 }

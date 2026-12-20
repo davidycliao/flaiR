@@ -10,14 +10,17 @@ get_tagger_tags(tagger)
 \item{tagger}{A loaded Flair SequenceTagger model}
 }
 \value{
-A list of tags grouped by category:
+A list of tags grouped by category. Tags are assigned by their
+exact entity label (the part after the \verb{B-}, \verb{I-}, \verb{E-} or \verb{S-} prefix):
 \describe{
 \item{all}{Complete list of all available tags}
 \item{special}{Special tags like \if{html}{\out{<unk>}}, O, \if{html}{\out{<START>}}, \if{html}{\out{<STOP>}}}
-\item{person}{Person-related tags (e.g., B-PER, I-PER)}
-\item{organization}{Organization tags (e.g., B-ORG, E-ORG)}
-\item{location}{Location tags (e.g., B-LOC, S-LOC)}
-\item{misc}{Miscellaneous entity tags}
+\item{person}{Person tags: \code{PER} (CoNLL models, e.g. B-PER, I-PER) or
+\code{PERSON} (OntoNotes models, e.g. B-PERSON)}
+\item{organization}{Organization tags (\code{ORG}, e.g. B-ORG, E-ORG)}
+\item{location}{Location tags (\code{LOC}, e.g. B-LOC, S-LOC). OntoNotes \code{GPE}
+tags (countries, cities, states) are not included; find them in \code{all}.}
+\item{misc}{Miscellaneous entity tags (\code{MISC})}
 }
 }
 \description{
@@ -28,11 +31,12 @@ organization, location, and miscellaneous.
 \details{
 The tags follow the BIOES (Begin, Inside, Outside, End, Single) scheme:
 \itemize{
-\item{B-: Beginning of multi-token entity (e.g., B-PER in "John Smith")}
-\item{I-: Inside of multi-token entity (e.g., I-PER in "John Smith")}
-\item{O: Outside of any entity}
-\item{E-: End of multi-token entity}
-\item{S-: Single token entity (e.g., S-LOC in "Paris")}
+\item B-: Beginning of multi-token entity (e.g., B-PER in "John Smith")
+\item I-: Inside of multi-token entity (e.g., I-PER for "Ann" in
+"Mary Ann Smith")
+\item O: Outside of any entity
+\item E-: End of multi-token entity (e.g., E-PER in "John Smith")
+\item S-: Single token entity (e.g., S-LOC in "Paris")
 }
 }
 \examples{
@@ -48,15 +52,24 @@ print(tags$person)      # All person-related tags
 print(tags$location)    # All location-related tags
 
 # Example usage with text annotation
-# B-PER I-PER    O    S-ORG
+# B-PER E-PER    O    O  S-ORG
 # "John Smith works at Google"
 
 # B-LOC  E-LOC   O   B-ORG    E-ORG
 # "New   York    is  United   Nations headquarters"
 
-# Use tags to filter entities
-person_entities <- results[tag \%in\% tags$person]
-org_entities <- results[tag \%in\% tags$organization]
+# Use tags to filter entities found by get_entities()
+results <- get_entities(
+  texts = "John Smith works at Google in New York.",
+  doc_ids = "doc1",
+  tagger = tagger
+)
+# get_entities() reports entity labels without the BIOES prefix
+# (e.g. "PER"), so remove the prefix before filtering
+person_labels <- unique(sub("^[BIES]-", "", tags$person))
+org_labels <- unique(sub("^[BIES]-", "", tags$organization))
+person_entities <- results[results$tag \%in\% person_labels, ]
+org_entities <- results[results$tag \%in\% org_labels, ]
 }
 
 }

@@ -1,12 +1,8 @@
 #' @title Wrapper for the Flair Python Library
 #'
 #' @description
-#' flair: a wrapper to access the Flair library from Python.
-#'
-#' Returns:
-#' \itemize{
-#'   \item list: A list of method as python module.
-#'}
+#' flair: a wrapper to access the Flair library from Python. It returns the
+#' top-level `flair` Python module, whose attributes include:
 #'
 #' \describe{
 #'   \item{Environment and Configuration:}{
@@ -71,10 +67,10 @@
 import_flair <- function(){
   ## flair: a wrapper to access the Flair library from Python.
   ## Args:
-  ##    empty: The path to the JSONL file.
+  ##    None.
   ##
   ## Returns:
-  ##    list: A list of method as python module.
+  ##    The top-level `flair` Python module.
   ##
   ## - Environment and Configuration:
   ##   `os`            : Pertains to operating system related functions, such as path
@@ -105,6 +101,6 @@ import_flair <- function(){
   ##   `visual`        : Functions and utilities related to visualization, maybe for embeddings or model results.
   ##   `torch`         : The main PyTorch library, which flair is based on, used for tensor operations, defining models, and more.
   ##   `cache_root`    : Possibly related to caching data or models for faster loading.
-  flaiR <- import("flair")
+  flaiR <- .flair_import("flair")
   return(flaiR)
 }

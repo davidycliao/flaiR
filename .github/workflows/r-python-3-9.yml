@@ -68,6 +68,9 @@ name: flaiR-Python3.9
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.os }}
@@ -80,6 +83,8 @@ jobs:
       # 完全跳過 vignettes
       _R_CHECK_FORCE_SUGGESTS_: false
       RENV_CONFIG_AUTOLOADER_ENABLED: "FALSE"
+      # Python 3.9 needs the legacy profile; the modern one needs Python >= 3.11.
+      FLAIR_PYTHON_PROFILE: legacy
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-pandoc@v2
@@ -100,7 +105,7 @@ jobs:
       - name: Install Python packages
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-legacy.txt
           python -c "import flair; print('Flair version:', flair.__version__)"
 
       # R 環境設定

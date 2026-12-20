@@ -16,8 +16,8 @@
 #'
 #' @examples
 #' \dontrun{
-#' SegtokSentenceSplitter <- flair_splitter$SegtokSentenceSplitter()
-#' text <- "I am Taiwanese and come from Taiwan"
+#' splitter <- flair_splitter()$SegtokSentenceSplitter()
+#' text <- "I am Taiwanese. I come from Taiwan."
 #' sentences <- splitter$split(text)
 #' }
 #'
@@ -32,7 +32,7 @@
 #' library documentation.
 #' [Flair GitHub](https://github.com/flairNLP/flair/blob/master/flair/splitter.py)
 flair_splitter <- function() {
-  flair_splitter <- import("flair.splitter")
+  flair_splitter <- .flair_import("flair.splitter")
   return(flair_splitter)
 }
 
@@ -60,7 +60,7 @@ flair_splitter <- function() {
 #'
 #' @export
 flair_splitter.SegtokSentenceSplitter <- function() {
-  flair.splitter <- import("flair.splitter")
+  flair.splitter <- .flair_import("flair.splitter")
   SegtokSentenceSplitter <-  flair.splitter$SegtokSentenceSplitter()
   return(SegtokSentenceSplitter)
 }

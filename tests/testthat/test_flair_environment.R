@@ -5,17 +5,30 @@ check_environment_fixture <- function(versions = c(
   conllu = "4.5.3", `scikit-learn` = "1.8.0"
 ), python = "3.11.9", reject = character(), fail_import = NULL,
    config_error = NULL, fail_message = NULL, marker_results = NULL,
-   reject_specifications = character(), profile = "legacy") {
+   reject_specifications = character(), profile = "legacy",
+   python_running = FALSE) {
   imports <- character()
   queried <- character()
+  # The order of lazy registrations, py_config() and real imports
+  events <- character()
   initialized <- .pkgenv$initialized
   on.exit(.pkgenv$initialized <- initialized, add = TRUE)
   local_mocked_bindings(
+    py_available = function(initialize = FALSE) python_running,
     py_config = function(...) {
+      events <<- c(events, "py_config")
       if (!is.null(config_error)) stop(config_error)
       list(python = "/test/python", version = python)
     },
-    import = function(module, ...) {
+    import = function(module, ..., delay_load = FALSE) {
+      # check_flairenv() registers import("flair", delay_load = TRUE) so that
+      # reticulate discovers Python as the NLP functions do; that module is
+      # never loaded and is not an import.
+      if (!isFALSE(delay_load)) {
+        events <<- c(events, paste0("lazy:", module))
+        return(list())
+      }
+      events <<- c(events, paste0("import:", module))
       imports <<- c(imports, module)
       if (identical(module, fail_import)) {
         if (!is.null(fail_message)) stop(fail_message)
@@ -45,7 +58,7 @@ check_environment_fixture <- function(versions = c(
     }, .package = "reticulate"
   )
   result <- check_flairenv(profile = profile)
-  list(result = result, imports = imports, queried = queried)
+  list(result = result, imports = imports, queried = queried, events = events)
 }
 
 test_that("environment checks preserve their result schema when Flair is missing", {
@@ -185,27 +198,17 @@ test_that("an initialized interpreter is diagnosed without changing the requeste
 })
 
 test_that("package loading declares requirements without inspecting or switching Python", {
-  variables <- c("RETICULATE_PYTHON", "KMP_DUPLICATE_LIB_OK", "PYTORCH_ENABLE_MPS_FALLBACK",
-                 "GRPC_PYTHON_BUILD_SYSTEM_OPENSSL", "GRPC_PYTHON_BUILD_SYSTEM_ZLIB",
-                 "OMP_NUM_THREADS", "MKL_NUM_THREADS", "PYTHONNOUSERSITE")
-  previous <- Sys.getenv(variables, unset = NA_character_)
-  previous_options <- options("reticulate.prompt")
-  previous_initialized <- .pkgenv$initialized
-  on.exit({
-    for (name in variables) {
-      if (is.na(previous[[name]])) Sys.unsetenv(name) else
-        do.call(Sys.setenv, setNames(list(previous[[name]]), name))
-    }
-    options(previous_options)
-    .pkgenv$initialized <- previous_initialized
-  }, add = TRUE)
-  Sys.setenv(RETICULATE_PYTHON = "/user/selected/python")
+  local_flair_load_state()
+  local_flair_envvars(RETICULATE_PYTHON = "/user/selected/python")
   declared <- NULL
   local_mocked_bindings(
     py_require = function(packages, python_version, ...) {
       declared <<- list(packages = packages, python_version = python_version)
       invisible(NULL)
     },
+    # .onLoad() skips py_require() once a non-managed Python runs; an earlier
+    # test in this process may have started one.
+    py_available = function(initialize = FALSE) FALSE,
     py_config = function(...) stop("Loading must not initialize Python"),
     import = function(...) stop("Loading must not import Python"),
     use_python = function(...) stop("Loading must not switch Python"),
@@ -260,4 +263,73 @@ test_that("environment results expose and validate the effective dependency prof
   expect_identical(legacy$result$profile, "legacy")
   expect_identical(legacy$result$python_requirement, ">=3.9,<3.13")
   expect_match(legacy$result$message, "torch>=2.2.2,<2.6", fixed = TRUE)
+})
+
+test_that("Python is discovered as the NLP functions discover it, before py_config()", {
+  check <- check_environment_fixture(python_running = FALSE)
+  expect_identical(check$events[1:2], c("lazy:flair", "py_config"))
+  expect_true(check$result$status)
+  # The lazy registration is not an import of Flair.
+  expect_identical(sum(check$imports == "flair"), 1L)
+
+  check <- check_environment_fixture(python_running = TRUE)
+  expect_false("lazy:flair" %in% check$events)
+  expect_identical(check$events[[1L]], "py_config")
+})
+
+test_that("a missing packaging module still lists every missing requirement", {
+  versions <- eval(formals(check_environment_fixture)$versions)
+  versions <- versions[!names(versions) %in% c("gensim", "conllu")]
+  check <- check_environment_fixture(
+    versions, fail_import = "packaging.requirements",
+    fail_message = "ModuleNotFoundError: No module named 'packaging'"
+  )
+  expect_false(check$result$status)
+  unmet <- check$result$unmet_requirements
+  expect_match(unmet[[1L]], "packaging (cannot be imported: ModuleNotFoundError", fixed = TRUE)
+  expect_true("gensim>=4.4,<5 (not installed)" %in% unmet)
+  expect_true("conllu>=4.0,<7.0.0 (not installed)" %in% unmet)
+  # Installed packages are still reported with their versions.
+  expect_identical(check$result$versions$flair, "0.15.1")
+  expect_false("flair" %in% check$imports)
+})
+
+test_that("simple python_version markers are evaluated without packaging", {
+  spec <- function(marker) paste0("scikit-learn>=1.8; ", marker)
+  expect_true(.flair_marker_applies(spec('python_version >= "3.11"'), "3.11.9"))
+  expect_false(.flair_marker_applies(spec('python_version >= "3.11"'), "3.10.13"))
+  expect_true(.flair_marker_applies(spec('python_version == "3.10"'), "3.10.13"))
+  expect_false(.flair_marker_applies(spec('python_version == "3.10"'), "3.9.6"))
+  expect_true(.flair_marker_applies(spec("python_version < '3.10'"), "3.9.6"))
+  expect_false(.flair_marker_applies(spec("python_version < '3.10'"), "3.11.9"))
+  expect_true(.flair_marker_applies(spec('python_version != "3.12"'), "3.11.9"))
+  expect_true(.flair_marker_applies("numpy>=1.26.4,<3", "3.11.9"))
+  # Markers that cannot be evaluated here are kept.
+  expect_true(.flair_marker_applies(spec('sys_platform == "linux"'), "3.11.9"))
+  expect_true(.flair_marker_applies(spec('python_version >= "3.11"'), "unknown"))
+})
+
+test_that("a legacy environment checked under the modern profile gets a profile hint", {
+  local_mocked_bindings(.flair_is_macos_intel = function() FALSE,
+                        .flair_macos_older_than_modern = function() FALSE,
+                        .package = "flaiR")
+  modern <- .flair_python_requirements(profile = "modern")
+  modern_only <- modern[grepl("^(torch|transformers)", modern)]
+  check <- check_environment_fixture(profile = "modern",
+                                     reject_specifications = modern_only)
+  expect_false(check$result$status)
+  expect_match(check$result$message, "The installed packages match the legacy profile",
+               fixed = TRUE)
+  expect_match(check$result$message, "FLAIR_PYTHON_PROFILE=legacy", fixed = TRUE)
+
+  # No hint when the packages do not satisfy the legacy profile either.
+  check <- check_environment_fixture(profile = "modern", reject = "torch")
+  expect_false(grepl("match the legacy profile", check$result$message, fixed = TRUE))
+})
+
+test_that("successful checks name the selected Python and the reason", {
+  check <- check_environment_fixture()
+  expect_match(check$result$message, "^Environment check successful\\. Selected Python: /test/python\\.")
+  expect_type(check$result$selection, "character")
+  expect_match(check$result$message, check$result$selection, fixed = TRUE)
 })

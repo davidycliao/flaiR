@@ -10,7 +10,8 @@ flair_embeddings.FlairEmbeddings(embeddings_type = "news-forward")
 \item{embeddings_type}{A character string specifying the type of embeddings to initialize. Options include: "news-forward", "news-backward".}
 }
 \value{
-A Flair embeddings class from the flair.embeddings module.
+An instance of Flair's \code{FlairEmbeddings} class (from the
+flair.embeddings module), loaded with the requested embeddings.
 }
 \description{
 This function initializes Flair embeddings from flair.embeddings
@@ -34,7 +35,7 @@ JW300 corpus, as proposed by Agić and Vulić (2019). The corpus is licensed und
 abstracts until 2015 (1150 hidden states, 3 layers)
 }
 
-\strong{Specific Langauge Embeddings:}
+\strong{Specific Language Embeddings:}
 
 \itemize{
 \item \strong{'de-X'}: German. Trained with mixed corpus (Web, Wikipedia, Subtitles)
@@ -54,12 +55,9 @@ Wikipedia/OPUS.
 \item \strong{'nl-v0-X'}: Dutch.Added by @stefan-it: LM embeddings (earlier version)
 \item \strong{'ja-X'}: Japanese. Added by @frtacoa: Trained with 439M words
 of Japanese Web crawls (2048 hidden states, 2 layers)
-\item \strong{'ja-X'}: Japanese. Added by @frtacoa: Trained with 439M words
-of Japanese Web crawls (2048 hidden states, 2 layers)
 
 \item \strong{'fi-X'}: Finnish. Added by @stefan-it: Trained with Wikipedia/OPUS.
 \item \strong{'fr-X'}: French. Added by @mhham: Trained with French Wikipedia
-of Japanese Web crawls (2048 hidden states, 2 layers)
 
 }
 

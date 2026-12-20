@@ -4,11 +4,14 @@
 \alias{check_and_gc}
 \title{Perform Garbage Collection Based on Condition}
 \usage{
-check_and_gc(gc.active)
+check_and_gc(gc.active, msg = "Garbage collection after processing all texts")
 }
 \arguments{
 \item{gc.active}{A logical value indicating whether or not to
 activate garbage collection.}
+
+\item{msg}{The message to show after garbage collection, or \code{NULL} for
+no message.}
 }
 \value{
 A message indicating that garbage collection was performed

@@ -5,42 +5,43 @@
 \alias{de_immigration}
 \title{German Bundestag Immigration Debate Data}
 \format{
-A data frame with 16 variables:
+A data frame (tibble) with 190 rows and 15 variables:
 \describe{
-\item{date}{Date of the speech, Date type}
-\item{agenda}{Agenda or subject of the speech, character}
-\item{speechnumber}{Unique identifier for each speech, numeric}
+\item{date}{Date of the speech, Date}
+\item{agenda}{Agenda item or subject of the speech, character}
+\item{speechnumber}{Running number of the speech within a sitting day;
+unique only together with \code{date}, numeric}
 \item{speaker}{Name of the person giving the speech, character}
-\item{party}{Political party of the speaker, character}
-\item{party.facts.id}{ID for the party, usually numeric or character}
-\item{chair}{Person chairing the session, character}
-\item{terms}{Terms or tags associated with the speech, character or list}
-\item{text}{Actual text of the speech, character}
-\item{parliament}{Which Bundestag session, character or numeric}
-\item{iso3country}{ISO3 country code for Germany, character}
-\item{year}{Year when the speech was made, numeric}
-\item{agenda_ID}{Unique identifier for the agenda, usually numeric
-or character}
-\item{migration_dummy}{Dummy variable related to migration topic,
-usually numeric (0 or 1)}
-\item{comment_agenda}{Additional comments on the agenda, character}
+\item{party}{Political party of the speaker; \code{NA} for 5 speeches, character}
+\item{party.facts.id}{Party Facts identifier of the speaker's party;
+\code{NA} for 5 speeches, numeric}
+\item{chair}{Whether the speaker was chairing the session (\code{FALSE} for
+every speech in this dataset), logical}
+\item{terms}{Number of terms (words) in the speech, numeric}
+\item{text}{Text of the speech, character}
+\item{parliament}{Parliament identifier (\code{"DE-Bundestag"}), character}
+\item{iso3country}{ISO 3166-1 alpha-3 code of the country (\code{"DEU"}), character}
+\item{year}{Year when the speech was made (2010), numeric}
+\item{agenda_ID}{Identifier of the agenda item, numeric}
+\item{migration_dummy}{Indicator for the migration topic (1 for every
+speech in this dataset), numeric}
+\item{comment_agenda}{Comment on the agenda item (\code{NA} for every speech
+in this dataset), logical}
 }
 }
 \source{
-Data collected from \code{ParSpeechV2} the House of Commons for the
-year 2010. The dataset is publicly available at
-\url{https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/L4OAKN}.
+A subset of the German Bundestag speeches for 2010 in the
+ParlSpeech V2 dataset, which is publicly available at
+\doi{10.7910/DVN/L4OAKN}.
 }
 \usage{
 data("de_immigration")
 }
 \description{
 A dataset containing speeches and debates from the German Bundestag on the
-topic of immigration.
+topic of immigration in 2010.
 }
 \examples{
-\dontrun{
 data(de_immigration)
 head(de_immigration)
-}
 }

@@ -1,3 +1,19 @@
+#' @section Session settings:
+#' Loading flaiR declares its Python requirements with
+#' [reticulate::py_require()], unless Python is already running; in that case
+#' a startup message explains how to proceed. Loading also sets these
+#' environment variables, but only when they are unset, and restores them when
+#' the package is unloaded:
+#' * `KMP_DUPLICATE_LIB_OK=TRUE` on all platforms, so PyTorch can start when
+#'   another OpenMP runtime is already loaded. Set it to `FALSE` before loading
+#'   flaiR to opt out.
+#' * `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` on macOS. Set your own values
+#'   before loading flaiR to let PyTorch use more CPU threads.
+#' * `PYTORCH_ENABLE_MPS_FALLBACK=1`, `GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=1` and
+#'   `GRPC_PYTHON_BUILD_SYSTEM_ZLIB=1` on Apple Silicon.
+#' * `PYTHONNOUSERSITE=1` inside Docker.
+#'
+#' The option `reticulate.prompt` is set to `FALSE` only when it is unset.
 #' @keywords internal
 "_PACKAGE"
 
@@ -7,84 +23,7 @@ NULL
 # Package Environment Setup ----------------------------------------------------
 .pkgenv <- new.env(parent = emptyenv())
 
-### Add Version Constants ------------------------------------------------------
-
-# Python dependency profiles live in inst/python/requirements*.txt.
-.pkgenv$package_constants <- list(
-  python_min_version = "3.9",
-  python_max_version = "3.12"
-)
-
-### Add Installation State Tracking --------------------------------------------
-
-.pkgenv$installation_state <- new.env(parent = emptyenv())
-
-### ANSI Color Codes -----------------------------------------------------------
-.pkgenv$colors <- list(
-  green = "\033[32m",
-  red = "\033[31m",
-  blue = "\033[34m",
-  yellow = "\033[33m",
-  reset = "\033[39m",
-  bold = "\033[1m",
-  reset_bold = "\033[22m"
-)
-
-### Initialize Module Storage
-.pkgenv$modules <- list(
-  flair = NULL,
-  flair_embeddings = NULL,
-  torch = NULL
-)
-
 # Utilities --------------------------------------------------------------------
-
-### Embeddings Verification ----------------------------------------------------
-#' @title Embedding Verification
-#'
-#' @noRd
-verify_embeddings <- function(quiet = TRUE) {
-  tryCatch({
-    if(!quiet) log_msg("Verifying word embeddings support...", show_status = TRUE)
-    gensim <- reticulate::import("gensim.models")
-    if(!quiet) log_msg("Word embeddings support verified", show_status = TRUE)
-    TRUE
-  }, error = function(e) {
-    if(!quiet) log_msg(
-      sprintf("%sWarning: Word embeddings support not available%s",
-              .pkgenv$colors$yellow,
-              .pkgenv$colors$reset),
-      is_error = TRUE
-    )
-    FALSE
-  })
-}
-
-### Get System Information -----------------------------------------------------
-
-#' @title Get System Information
-#'
-#' @noRd
-get_system_info <- function() {
-  os_name <- Sys.info()["sysname"]
-  os_version <- switch(
-    os_name,
-    "Darwin" = tryCatch(
-      system("sw_vers -productVersion", intern = TRUE)[1],
-      error = function(e) "Unknown"
-    ),
-    "Windows" = tryCatch(
-      system("ver", intern = TRUE)[1],
-      error = function(e) "Unknown"
-    ),
-    tryCatch(
-      system("cat /etc/os-release | grep PRETTY_NAME", intern = TRUE)[1],
-      error = function(e) "Unknown"
-    )
-  )
-
-  list(name = os_name, version = os_version)
-}
 
 ### Check Docker  --------------------------------------------------------------
 #' @title Check Docker
@@ -119,8 +58,15 @@ check_python_version <- function(version) {
     return(FALSE)
   }
 
-  min_v <- .pkgenv$package_constants$python_min_version
-  max_v <- .pkgenv$package_constants$python_max_version
+  # The widest range of any profile in .flair_python_profiles
+  # (R/python_dependencies.R), which is the single Python policy table.
+  profile_versions <- function(field) {
+    package_version(vapply(.flair_python_profiles, function(profile) {
+      profile[[field]]
+    }, character(1)))
+  }
+  min_v <- as.character(min(profile_versions("python_min")))
+  max_v <- as.character(max(profile_versions("python_max")))
 
   parse_version <- function(v) {
     ver_parts <- strsplit(v, "\\.")[[1]]
@@ -144,128 +90,49 @@ check_python_version <- function(version) {
   })
 }
 
-### Message Handling  ----------------------------------------------------------
+### Session Defaults -----------------------------------------------------------
 
-#' @title Log Message Handling
-#'
-#' @noRd
-log_msg <- function(msg, is_error = FALSE, show_status = TRUE, quiet = FALSE) {
-  should_show <- is_error ||
-    (!quiet && show_status) ||
-    (!quiet && grepl("error|Error|ERROR|failed|Failed|FAILED|Building wheel",
-                     msg, ignore.case = TRUE))
-
-  if (should_show) {
-    packageStartupMessage(
-      if (is_error) .pkgenv$colors$red else "",
-      msg,
-      if (is_error) .pkgenv$colors$reset else ""
-    )
-  }
-}
-
-#' @title Print Status Messages
-#'
-#' @noRd
-print_status <- function(component, version = NULL, status = TRUE,
-                         extra_message = NULL, quiet = FALSE) {
-  if (!quiet || !status) {
-    symbol <- if (status) "\u2713" else "\u2717"
-    color <- if (status) .pkgenv$colors$green else .pkgenv$colors$red
-
-    formatted_component <- sprintf("%-20s", paste0(component, ":"))
-
-    msg <- sprintf("%s%s%s%s %s",
-                   formatted_component,
-                   color,
-                   symbol,
-                   .pkgenv$colors$reset,
-                   if(!is.null(version)) version else "")
-
-    if (component == "Python" && !is.null(version)) {
-      ver_num <- as.numeric(strsplit(version, "\\.")[[1]][1:2])
-      ver_major <- ver_num[1]
-      ver_minor <- ver_num[2]
-
-      if (ver_major == 3 && ver_minor < 9) {
-        msg <- paste0(msg, sprintf(
-          "\n%sWarning: Python 3.8 will be deprecated in future Flair NLP versions.%s",
-          .pkgenv$colors$yellow,
-          .pkgenv$colors$reset
-        ))
-      } else if (ver_major == 3 && ver_minor >= 13) {
-        msg <- paste0(msg, sprintf(
-          "\n%sWarning: Python 3.13+ compatibility not fully tested.%s",
-          .pkgenv$colors$yellow,
-          .pkgenv$colors$reset
-        ))
-      }
-    }
-
-    packageStartupMessage(msg)
-    if (!is.null(extra_message) && (!quiet || !status)) {
-      packageStartupMessage(extra_message)
-    }
-  }
-}
-
-# Compatibility helper for callers of the former automatic installer.
-# Installation is explicit and always targets a separate environment.
-install_dependencies <- function(venv = "r-flair", quiet = TRUE) {
-  if (is.null(venv)) venv <- "r-flair"
-  install_flair(envname = venv)
+# Process-wide settings are applied at load only when the user has not chosen a
+# value. Each change is recorded so that .onUnload can undo exactly what flaiR
+# set, and leaves any value the user changed afterwards alone.
+.flair_set_default_envvar <- function(name, value) {
+  if (nzchar(Sys.getenv(name))) return(invisible(FALSE))
+  previous <- Sys.getenv(name, unset = NA_character_)
+  do.call(Sys.setenv, structure(list(value), names = name))
+  .pkgenv$session_defaults$envvars[[name]] <- list(value = value,
+                                                   previous = previous)
   invisible(TRUE)
 }
 
-### Initialize Required Modules ------------------------------------------------
+.flair_set_default_option <- function(name, value) {
+  if (!is.null(getOption(name))) return(invisible(FALSE))
+  options(structure(list(value), names = name))
+  .pkgenv$session_defaults$options[[name]] <- value
+  invisible(TRUE)
+}
 
-#' @title Initialize Required Modules
-#'
-#' @noRd
-#'
-initialize_modules <- function() {
-  tryCatch({
-    torch <- reticulate::import("torch", delay_load = TRUE)
-    transformers <- reticulate::import("transformers", delay_load = TRUE)
-    flair <- reticulate::import("flair", delay_load = TRUE)
+.flair_restore_session_defaults <- function() {
+  for (name in names(.pkgenv$session_defaults$envvars)) {
+    setting <- .pkgenv$session_defaults$envvars[[name]]
+    if (!identical(Sys.getenv(name, unset = NA_character_), setting$value)) next
+    if (is.na(setting$previous)) {
+      Sys.unsetenv(name)
+    } else {
+      do.call(Sys.setenv, structure(list(setting$previous), names = name))
+    }
+  }
+  for (name in names(.pkgenv$session_defaults$options)) {
+    if (identical(getOption(name), .pkgenv$session_defaults$options[[name]])) {
+      options(structure(list(NULL), names = name))
+    }
+  }
+  .pkgenv$session_defaults <- list(envvars = list(), options = list())
+  invisible(NULL)
+}
 
-    torch_version <- reticulate::py_get_attr(torch, "__version__")
-    transformers_version <- reticulate::py_get_attr(transformers, "__version__")
-    flair_version <- reticulate::py_get_attr(flair, "__version__")
-
-    cuda_info <- list(
-      available = torch$cuda$is_available(),
-      device_name = if (torch$cuda$is_available()) {
-        tryCatch({
-          props <- torch$cuda$get_device_properties(0)
-          props$name
-        }, error = function(e) NULL)
-      } else NULL,
-      version = tryCatch(torch$version$cuda, error = function(e) NULL)
-    )
-
-    mps_available <- if(Sys.info()["sysname"] == "Darwin") {
-      torch$backends$mps$is_available()
-    } else FALSE
-
-    .pkgenv$modules$flair <- flair
-    .pkgenv$modules$torch <- torch
-
-    list(
-      versions = list(
-        torch = torch_version,
-        transformers = transformers_version,
-        flair = flair_version
-      ),
-      device = list(
-        cuda = cuda_info,
-        mps = mps_available
-      ),
-      status = TRUE
-    )
-  }, error = function(e) {
-    list(status = FALSE, error = e$message)
-  })
+.flair_startup_note <- function(...) {
+  .pkgenv$startup_notes <- c(.pkgenv$startup_notes, paste0(...))
+  invisible(NULL)
 }
 
 # Package Initialization ----------------------------------------------------
@@ -273,34 +140,88 @@ initialize_modules <- function() {
 #' @noRd
 .onLoad <- function(libname, pkgname) {
   .pkgenv$initialized <- FALSE
-  profile <- .flair_python_profile()
-  reticulate::py_require(.flair_python_requirements(profile = profile$name),
-                         python_version = profile$python_version)
-
-  Sys.setenv(KMP_DUPLICATE_LIB_OK = "TRUE")
-
-  if (Sys.info()["sysname"] == "Darwin" && Sys.info()["machine"] == "arm64") {
-    Sys.setenv(PYTORCH_ENABLE_MPS_FALLBACK = 1)
-    Sys.setenv(GRPC_PYTHON_BUILD_SYSTEM_OPENSSL = 1)
-    Sys.setenv(GRPC_PYTHON_BUILD_SYSTEM_ZLIB = 1)
+  .pkgenv$startup_notes <- character()
+  .pkgenv$requirements_declared <- FALSE
+  if (is.null(.pkgenv$session_defaults)) {
+    .pkgenv$session_defaults <- list(envvars = list(), options = list())
   }
 
+  # A misspelled profile setting must not stop the package from loading
+  # (R CMD INSTALL test-loads the namespace). install_flair() and
+  # check_flairenv() still report the invalid setting when they are called.
+  profile <- tryCatch(.flair_python_profile(), error = function(e) {
+    fallback <- .flair_python_profile("auto")
+    .flair_startup_note(
+      "flaiR: ", conditionMessage(e), " Using \"auto\" (the ", fallback$name,
+      " profile on this platform) for this session. Correct the setting ",
+      "before calling install_flair() or check_flairenv()."
+    )
+    fallback
+  })
+
+  # py_require() shapes reticulate's managed environment. Before Python starts
+  # it records the requirements; once reticulate's managed (ephemeral)
+  # environment is running, it adds them to that environment. Any other
+  # running Python ignores the declaration, so explain the situation instead.
+  python_running <- reticulate::py_available(initialize = FALSE)
+  managed_running <- python_running && isTRUE(tryCatch(
+    reticulate::py_config()$ephemeral, error = function(e) FALSE
+  ))
+  if (python_running && !managed_running) {
+    .flair_startup_note(
+      "flaiR: Python was initialized before flaiR was loaded, so flaiR did not ",
+      "declare its Python requirements. Restart R and load flaiR before other ",
+      "code starts Python, or install flaiR's requirements into the running ",
+      "environment; check_flairenv() lists what is missing."
+    )
+  } else {
+    # With the managed environment running, py_require() warns (rather than
+    # errors) when it cannot add the requirements, e.g. on a Python version
+    # outside the profile's range.
+    warned <- FALSE
+    withCallingHandlers(
+      reticulate::py_require(.flair_python_requirements(profile = profile$name),
+                             python_version = profile$python_version),
+      warning = function(w) warned <<- TRUE
+    )
+    .pkgenv$requirements_declared <- !warned
+  }
+
+  # Lets PyTorch start when another OpenMP runtime is already loaded in the
+  # process (an abort otherwise, common on macOS and with conda builds on
+  # Windows). Set KMP_DUPLICATE_LIB_OK=FALSE before loading flaiR to opt out.
+  .flair_set_default_envvar("KMP_DUPLICATE_LIB_OK", "TRUE")
+
+  if (Sys.info()["sysname"] == "Darwin" && Sys.info()["machine"] == "arm64") {
+    .flair_set_default_envvar("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    .flair_set_default_envvar("GRPC_PYTHON_BUILD_SYSTEM_OPENSSL", "1")
+    .flair_set_default_envvar("GRPC_PYTHON_BUILD_SYSTEM_ZLIB", "1")
+  }
+
+  # Single-threaded OpenMP/MKL on macOS unless the user chose a thread count.
+  # PyTorch reads these when it is first imported.
   if (Sys.info()["sysname"] == "Darwin") {
-    Sys.setenv(OMP_NUM_THREADS = 1)
-    Sys.setenv(MKL_NUM_THREADS = 1)
+    .flair_set_default_envvar("OMP_NUM_THREADS", "1")
+    .flair_set_default_envvar("MKL_NUM_THREADS", "1")
   }
 
   if (is_docker()) {
-    Sys.setenv(PYTHONNOUSERSITE = "1")
+    .flair_set_default_envvar("PYTHONNOUSERSITE", "1")
   }
 
-  options(reticulate.prompt = FALSE)
+  .flair_set_default_option("reticulate.prompt", FALSE)
+}
+
+#' @noRd
+.onUnload <- function(libpath) {
+  .flair_restore_session_defaults()
 }
 
 #' @noRd
 .onAttach <- function(libname, pkgname) {
-  packageStartupMessage(
-    "flaiR: Python dependencies are prepared on first use. ",
-    "Use check_flairenv() to inspect the selected environment."
-  )
+  selection <- tryCatch(.flair_startup_selection_message(), error = function(e) {
+    paste0("flaiR: Python dependencies are declared through reticulate. ",
+           "Use check_flairenv() to see which Python is used and why.")
+  })
+  for (note in c(.pkgenv$startup_notes, selection)) packageStartupMessage(note)
 }

@@ -25,7 +25,10 @@ install_flair(
 
 \item{python_version}{Python version used when creating the environment.
 The modern profile supports Python 3.11 through 3.12; legacy supports
-Python 3.9 through 3.12. The default is \code{"3.11"}.}
+Python 3.9 through 3.12. The default is \code{"3.11"}. If \code{envname} already
+exists, its Python is reused: installation stops when that Python does not
+match an explicitly supplied \code{python_version}, or is outside the profile's
+range.}
 
 \item{profile}{One of \code{"auto"}, \code{"modern"}, or \code{"legacy"}. \code{NULL} uses
 option \code{flaiR.python_profile}, then environment variable
@@ -42,14 +45,37 @@ environment. Installation does not initialize Python in the current R session.
 }
 \details{
 The default automatic setup uses reticulate's managed environment on first
-Python use and does not require this function. Use this installer to maintain
-a separate environment yourself. After installation, call
+Python use and does not require this function. Another environment can take
+priority over the managed one, for example an active \code{VIRTUAL_ENV}, a
+\code{.venv} in the working directory, an environment named \code{r-flair}, or
+\verb{~/.virtualenvs/r-reticulate}; \code{\link[=check_flairenv]{check_flairenv()}} reports which interpreter
+is used and why. Use this installer to maintain a separate environment
+yourself. After installation, call
 \code{reticulate::use_virtualenv("r-flair", required = TRUE)} before the first
 Python call. Restart R first if Python has already been initialized.
+
+The profile is not stored in the environment. If you install with a profile
+other than this platform's automatic choice (for example
+\code{profile = "legacy"} on Apple Silicon, Linux or Windows), set
+\code{FLAIR_PYTHON_PROFILE=legacy} in \verb{~/.Renviron} (or the project's
+\code{.Renviron}), or \code{options(flaiR.python_profile = "legacy")} before loading
+flaiR, so that later sessions declare and check the same requirements.
+
+On Linux x86_64, the PyTorch wheels on the default package index are CUDA
+builds that also download several GB of NVIDIA libraries, even on machines
+without a GPU. For a CPU-only environment, add the PyTorch CPU index so
+that pip prefers its \code{+cpu} builds:
+\code{install_flair(pip_options = c("--extra-index-url", "https://download.pytorch.org/whl/cpu"))}.
+reticulate's managed environment uses the default index too; see the
+quickstart vignette for a CPU-only virtualenv recipe.
 }
 \examples{
 \dontrun{
 install_flair()
 reticulate::use_virtualenv("r-flair", required = TRUE)
+
+# CPU-only PyTorch on Linux x86_64
+install_flair(pip_options = c("--extra-index-url",
+                              "https://download.pytorch.org/whl/cpu"))
 }
 }
