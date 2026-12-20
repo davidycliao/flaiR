@@ -25,14 +25,24 @@
 }
 
 .flair_python_profile <- function(profile = NULL) {
-  if (is.null(profile)) profile <- getOption("flaiR.python_profile")
+  source <- NULL
+  if (is.null(profile)) {
+    profile <- getOption("flaiR.python_profile")
+    source <- "option flaiR.python_profile"
+  }
   if (is.null(profile)) {
     profile <- Sys.getenv("FLAIR_PYTHON_PROFILE", "auto")
     if (identical(profile, "")) profile <- "auto"
+    source <- "environment variable FLAIR_PYTHON_PROFILE"
   }
   if (!is.character(profile) || length(profile) != 1L || is.na(profile) ||
       !profile %in% c("auto", names(.flair_python_profiles))) {
-    stop("profile must be one of 'auto', 'modern', or 'legacy'.", call. = FALSE)
+    # Name the setting when the value did not come from an explicit argument.
+    origin <- if (!is.null(source)) {
+      paste0(" (", source, " is ", paste(deparse(profile), collapse = " "), ")")
+    } else ""
+    stop("profile must be one of 'auto', 'modern', or 'legacy'", origin, ".",
+         call. = FALSE)
   }
   requested <- profile
   if (profile == "auto") {

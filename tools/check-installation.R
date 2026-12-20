@@ -6,8 +6,13 @@ main <- function() {
     cat("Usage: Rscript --vanilla tools/check-installation.R",
         "[--python=/path/to/python | --managed] [--profile=auto|modern|legacy]",
         "[--device=cpu|mps|cuda:0]\n",
-        "Uses the installed flaiR package. A managed Python environment may be",
-        "prepared on first use when --python is omitted. No model is loaded.\n")
+        "Uses the installed flaiR package. Without --python or --managed,",
+        "reticulate's normal discovery selects Python: RETICULATE_PYTHON, an",
+        "active VIRTUAL_ENV, a venv/.venv in the working directory, an r-flair",
+        "environment or ~/.virtualenvs/r-reticulate come before the managed",
+        "environment. Pass --managed to test what a new user gets; the managed",
+        "environment may then be prepared on first use (network access).",
+        "No model is loaded.\n")
     return(0L)
   }
   if (any(args != "--managed" & !grepl("^--(python|device|profile)=.+$", args))) {
@@ -50,9 +55,21 @@ main <- function() {
       "at", find.package("flaiR"), "\n")
   cat("Selection:", if (managed == 1L) "managed" else if (!is.null(python)) python else
     "automatic discovery", "\n")
+  if (managed == 0L && is.null(python)) {
+    local <- c("venv", "virtualenv", ".venv", ".virtualenv")
+    local <- local[dir.exists(local)]
+    if (nzchar(Sys.getenv("VIRTUAL_ENV")) || length(local)) {
+      cat("Note: automatic discovery uses",
+          if (nzchar(Sys.getenv("VIRTUAL_ENV"))) "the active VIRTUAL_ENV" else
+            paste0("./", local[[1L]]),
+          "before the managed environment; pass --managed to test what a new",
+          "user gets.\n")
+    }
+  }
   selected <- flaiR::check_flairenv()
   cat("Profile:", selected$profile, "(Python", selected$python_requirement, ")\n")
   cat("Python:", selected$path, "(", selected$python_version, ")\n")
+  if (!is.null(selected$selection)) cat("Selected because:", selected$selection, "\n")
   if (!isTRUE(selected$status)) stop(selected$message, call. = FALSE)
   platform <- reticulate::import("platform")
   cat("Python runtime:", platform$python_version(), "(", platform$machine(), ")\n")

@@ -66,17 +66,25 @@ explicit Python executable:
 
     Rscript --vanilla tools/check-installation.R --python=/path/to/python
 
-Use `--managed` instead of `--python` to request reticulate's managed setup.
-That choice clears interpreter overrides only inside the diagnostic process.
-Without either flag, automatic discovery may select an existing project `.venv`.
+Use `--managed` instead of `--python` to request reticulate's managed setup,
+which is what a new user gets. That choice clears interpreter overrides only
+inside the diagnostic process. Without either flag, reticulate's normal
+discovery runs: `RETICULATE_PYTHON`, an active `VIRTUAL_ENV`, a `venv`/`.venv`
+in the working directory (for example this repository's own `.venv` when run
+from the repository root), an `r-flair` environment, or
+`~/.virtualenvs/r-reticulate` all take priority over the managed environment.
+The script prints a note when `VIRTUAL_ENV` or a local virtual environment is
+present, and reports the reason the interpreter was selected.
 
 The default device is CPU. Use `--device=mps` or `--device=cuda:0` for a small
 tensor check on hardware that supports that device. An unavailable requested
-device fails explicitly. No model is loaded, downloaded, or trained. When Python
-is not selected explicitly, reticulate may prepare its managed environment on
-first use; package installation can require network access.
+device fails explicitly. No model is loaded, downloaded, or trained. With
+`--managed`, or when discovery finds no other Python, reticulate may prepare its
+managed environment on first use; package installation can require network
+access.
 
-The script prints R/Python versions, the installed package path, active dependency
-versions, accelerator availability, and the result of tokenization, sentence
-splitting and embedding conversion. It exits with status 1 on failure. It does
-not update an explicitly selected environment.
+The script prints R/Python versions, the installed package path, the selected
+interpreter and why it was selected, active dependency versions, accelerator
+availability, and the result of tokenization, sentence splitting and embedding
+conversion. It exits with status 1 on failure. It does not update an explicitly
+selected environment.
