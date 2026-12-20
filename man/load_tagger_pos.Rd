@@ -11,7 +11,8 @@ load_tagger_pos(model_name = "pos-fast", show_tags = TRUE)
 Default is "pos-fast".}
 
 \item{show_tags}{Logical, whether to display the tag dictionary.
-Default is TRUE.}
+Default is TRUE. The dictionary is printed with \code{\link[=message]{message()}}, so it can be
+silenced with \code{\link[=suppressMessages]{suppressMessages()}}.}
 }
 \value{
 A Flair tagger model object for POS tagging
@@ -19,4 +20,29 @@ A Flair tagger model object for POS tagging
 \description{
 Loads a Part-of-Speech tagging model from Flair and displays
 its tag dictionary in organized categories.
+}
+\section{Security}{
+
+Flair model files are Python pickle files. Flair loads them with
+\code{torch.load(..., weights_only = FALSE)}, which can run arbitrary Python
+code stored in the file. Only load models from sources you trust, such as
+Flair's own pretrained models or models you trained yourself, and do not
+load model files or Hugging Face repositories from unknown authors.
+}
+
+\examples{
+\dontrun{
+# Load the default English POS model and print its tag dictionary
+tagger_pos <- load_tagger_pos("pos-fast")
+
+# Load a universal POS model without printing the tag dictionary
+tagger_upos <- load_tagger_pos("upos-fast", show_tags = FALSE)
+
+# The tag dictionary is printed as messages, so it can be silenced
+tagger_pos <- suppressMessages(load_tagger_pos("pos-fast"))
+}
+
+}
+\seealso{
+\code{\link[=get_pos]{get_pos()}} to tag texts with the loaded model.
 }

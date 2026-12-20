@@ -63,40 +63,63 @@
 #' from flair.data import Sentence
 #' }
 flair_data <- function() {
-  flair_data <- import("flair.data")
+  flair_data <- .flair_import("flair.data")
   return(flair_data)
 }
 
 
 #' @title Create a Flair Sentence
 #'
-#' @description Flair is a powerful NLP framework that leverages state-of-the-art
-#' embeddings for various natural language processing tasks.
+#' @description Creates one Flair `Sentence` object from one text. A single
+#' character string is tokenized by Flair's default tokenizer. A list of
+#' character strings is passed to Flair as pre-tokenized text, so each element
+#' becomes one token.
 #'
-#' @param sentence_text A character string to be converted into a Flair Sentence
-#' object.
+#' @param sentence_text A single character string to be converted into a Flair
+#' Sentence object, or a list of character strings holding the tokens of an
+#' already tokenized sentence. A character vector with more than one element is
+#' an error: use `lapply()` to create one Sentence per text.
 #' @return A Flair Sentence object.
 #'
 #' @examples
 #' \dontrun{
-#' flair_data.Sentence("The quick brown fox jumps over the lazy dog.")}
+#' flair_data.Sentence("The quick brown fox jumps over the lazy dog.")
+#'
+#' # One Sentence per text
+#' texts <- c("I love Berlin.", "Paris is nice.")
+#' sentences <- lapply(texts, flair_data.Sentence)
+#'
+#' # Pre-tokenized input: pass the tokens as a list
+#' flair_data.Sentence(list("I", "love", "Berlin", "."))
+#' }
 #'
 #' @references
 #' Python equivalent: \preformatted{ from flair.data import Sentence
 #' sentence = Sentence("The quick brown fox jumps over the lazy dog.")
 #' }
 #'
-#' @seealso [Flair's GitHub Repository about Senetence object.](https://flairnlp.github.io/docs/tutorial-basics/basic-types)
+#' @seealso [Flair's GitHub Repository about Sentence object.](https://flairnlp.github.io/docs/tutorial-basics/basic-types)
 #'
 #' @note Ensure the input string is in a language compatible with the intended
-#' Flair model. In R, when processing multiple text, you can use purrr or
-#' the basic R functions lapply and sapply.
+#' Flair model. The function is not vectorized: when processing multiple texts,
+#' use purrr or the basic R function lapply to create one Sentence per text.
 #'
 #' @importFrom reticulate import
 #'
 #' @export
 flair_data.Sentence <- function(sentence_text) {
-  flair_data <- import('flair.data')
+  if (is.character(sentence_text) && length(sentence_text) != 1L) {
+    stop(
+      "sentence_text must be a single character string, but a character ",
+      "vector of length ", length(sentence_text), " was supplied. ",
+      "flair_data.Sentence() creates one Sentence: use ",
+      "lapply(texts, flair_data.Sentence) to create one Sentence per text, ",
+      "or pass a list of tokens, e.g. list(\"I\", \"love\", \"Berlin\"), ",
+      "for pre-tokenized text.",
+      call. = FALSE
+    )
+  }
+  flair_data <- .flair_import('flair.data')
   sentence <- flair_data$Sentence(sentence_text)
   return(sentence)
 }

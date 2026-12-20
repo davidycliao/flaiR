@@ -35,7 +35,7 @@
 #'
 #' @export
 flair_models <- function() {
-  flair.models <- import("flair.models")
+  flair.models <- .flair_import("flair.models")
   return(flair.models)
 }
 
@@ -46,8 +46,10 @@ flair_models <- function() {
 #' TextClassifier from flair.models in the Flair NLP Python library. Ensure that
 #' the Python environment is properly set up and the Flair package is installed.
 #'
-#' @return A Python class representing flair.models.TextClassifier.
+#' @return The Python class `flair.models.TextClassifier` (not an instance).
+#' Use its `$load()` method to load a trained classifier.
 #'
+#' @inheritSection load_tagger_ner Security
 #'
 #' @references
 #' Python equivalent: \preformatted{
@@ -55,9 +57,10 @@ flair_models <- function() {
 #' }
 #'
 #' @examples
+#' \dontrun{
 #' # Load the TextClassifier
 #' TextClassifier <- flair_models.TextClassifier()
-#
+#'
 #' # Load a pre-trained sentiment model
 #' classifier <- TextClassifier$load('sentiment')
 #'
@@ -67,14 +70,15 @@ flair_models <- function() {
 #'
 #' # Predict the sentiment
 #' classifier$predict(sentence)
-#
+#'
 #' # Display the sentiment
 #' print(sentence$get_labels())
+#' }
 #'
 #' @importFrom reticulate import
 #' @export
 flair_models.TextClassifier <- function() {
-  flair.models <- import("flair.models")
+  flair.models <- .flair_import("flair.models")
   TextClassifier <- flair.models$TextClassifier
   return(TextClassifier)
 }
@@ -90,15 +94,20 @@ flair_models.TextClassifier <- function() {
 #' @details
 #' The function does not take any parameters and directly returns the
 #' `SequenceTagger` when called, which can be used further for sequence tagging
-#' tasks using pre-trained models from Flair.
+#' tasks using pre-trained models from Flair. Note that the R function name is
+#' spelled `flair_models.Sequencetagger` (lower-case "t"), while the Python
+#' class is `SequenceTagger`.
 #'
 #' @return
-#' A Python module (`SequenceTagger`) from Flair, which can be utilized to load
-#' and use sequence tagging models.
+#' The Python class `flair.models.SequenceTagger` (not an instance). Use its
+#' `$load()` method to load a trained sequence tagging model.
+#'
+#' @inheritSection load_tagger_ner Security
 #'
 #' @examples
 #' \dontrun{
-#' sequence_tagger <- flair_models.sequencetagger()
+#' SequenceTagger <- flair_models.Sequencetagger()
+#' tagger <- SequenceTagger$load("ner")
 #' }
 #'
 #' @importFrom reticulate import
@@ -115,6 +124,6 @@ flair_models.TextClassifier <- function() {
 #'
 #' @export
 flair_models.Sequencetagger <- function() {
-  SequenceTagger <- import("flair.models")$SequenceTagger
+  SequenceTagger <- .flair_import("flair.models")$SequenceTagger
   return(SequenceTagger)
 }

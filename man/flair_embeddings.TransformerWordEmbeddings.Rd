@@ -11,7 +11,8 @@ flair_embeddings.TransformerWordEmbeddings(
   fine_tune = FALSE,
   allow_long_sentences = TRUE,
   memory_efficient = NULL,
-  use_context = FALSE
+  use_context = FALSE,
+  ...
 )
 }
 \arguments{
@@ -20,57 +21,86 @@ Defaults to 'bert-base-uncased'. This could be the name of the transformer
 model, e.g., "bert-base-uncased", "gpt2-medium", etc. It can also be a path
 to a pre-trained model.}
 
-\item{layers}{(Optional) Layers of the transformer model to use. A string that
-specifies which layers of the transformer model to use. For BERT, you can
-specify multiple like "1,2,3" or single layers 1. The layers argument controls
-which transformer layers are used for the embedding. If you set this value to
-'-1,-2,-3,-4', the top 4 layers are used to make an embedding. If you set it
-to '-1', only the last layer is used. If you set it to "all", then all layers
-are used.}
+\item{layers}{(Optional) Layers of the transformer model to use, as a
+string. Layers are counted from the top with negative numbers: '-1' uses
+only the last layer and '-1,-2,-3,-4' uses the top four layers. "all" uses
+every hidden state the model returns, including the input embedding layer
+(13 layers for \code{bert-base-uncased}: the embedding layer plus 12 transformer
+layers). Defaults to "all"; Flair's own default is '-1'. When several layers
+are selected, Flair averages them, because its \code{layer_mean} defaults to
+\code{TRUE} for word embeddings, so each token vector keeps the model's hidden
+size (768 for \code{bert-base-uncased}). Pass \code{layer_mean = FALSE} (through
+\code{...}) to concatenate the layers instead; the length is then the number of
+layers times the hidden size (13 * 768 = 9984 with "all").}
 
 \item{subtoken_pooling}{(Optional) Method of pooling to handle subtokens.
 This determines how subtokens (word pieces) are pooled into one embedding
 for the original token. Options are 'first' (use first subtoken),
-'last' (use last subtoken), 'first_last' (concatenate first and last subtokens),
-and 'mean' (average all subtokens).}
+'last' (use last subtoken), 'first_last' (concatenate first and last
+subtokens, which doubles the embedding length), and 'mean' (average all
+subtokens). Defaults to 'mean'; Flair's own default is 'first'.}
 
-\item{fine_tune}{Logical. Indicates if fine-tuning should be done. Defaults to FALSE.}
+\item{fine_tune}{Logical. Indicates if fine-tuning should be done when the
+embeddings are used in a model that is trained. Defaults to FALSE; Flair's
+own default is TRUE.}
 
 \item{allow_long_sentences}{Logical. Allows longer sentences to be processed.
-Defaults to TRUE. In certain transformer models (like BERT), there is a
-maximum sequence length. By default, Flair cuts off sentences that are too
-long. If this option is set to True, Flair will split long sentences into smaller
-parts and later average the embeddings.}
+Defaults to TRUE, as in Flair. In certain transformer models (like BERT),
+there is a maximum sequence length. If this option is FALSE, Flair cuts off
+sentences that are too long. If it is TRUE, Flair splits long sentences into
+smaller parts and later combines the embeddings.}
 
 \item{memory_efficient}{Deprecated. Retained for compatibility and ignored;
 current Flair transformer embeddings do not accept this argument.}
 
 \item{use_context}{Logical. Whether to consider the surrounding context
 in some processing step. Default is FALSE.}
+
+\item{...}{Further arguments passed on to Flair's
+\code{TransformerWordEmbeddings} constructor, for example \code{layer_mean = FALSE}.}
 }
 \value{
-A Flair TransformerWordEmbeddings in Python class.
+An instance of Flair's \code{TransformerWordEmbeddings} class.
 }
 \description{
 This function interfaces with Python via reticulate to create
-a \code{TransformerWordEmbeddings} object object from the flair.embeddings module.
+a \code{TransformerWordEmbeddings} object from the flair.embeddings module.
 }
 \details{
 This function provides an interface for R users to easily
 access and utilize the power of Flair's TransformerWordEmbeddings.
 It bridges the gap between Python's Flair library and R, enabling
 R users to leverage state-of-the-art NLP models.
+
+The defaults of this wrapper differ from Flair's own defaults
+(\code{layers = "-1"}, \code{subtoken_pooling = "first"}, \code{fine_tune = TRUE}). To get
+the same embeddings as \code{TransformerWordEmbeddings('bert-base-uncased')} in
+Python, call \code{flair_embeddings.TransformerWordEmbeddings("bert-base-uncased", layers = "-1", subtoken_pooling = "first", fine_tune = TRUE)}, or use
+\code{flair_embeddings()$TransformerWordEmbeddings("bert-base-uncased")}
+directly.
 }
 \examples{
 \dontrun{
+# R defaults: average of all 13 layers, mean subtoken pooling
 embedding <- flair_embeddings.TransformerWordEmbeddings("bert-base-uncased")
+
+# Flair's own defaults
+embedding <- flair_embeddings.TransformerWordEmbeddings(
+  "bert-base-uncased", layers = "-1", subtoken_pooling = "first",
+  fine_tune = TRUE
+)
 }
 
 }
 \references{
-Python equivalent: \preformatted{
+In Python's Flair library, the R defaults correspond to:
+\preformatted{
 from flair.embeddings import TransformerWordEmbeddings
-embedding = TransformerWordEmbeddings('bert-base-uncased')
+embedding = TransformerWordEmbeddings('bert-base-uncased', layers='all',
+                                      subtoken_pooling='mean',
+                                      fine_tune=False,
+                                      allow_long_sentences=True,
+                                      use_context=False)
 }
 }
 \seealso{

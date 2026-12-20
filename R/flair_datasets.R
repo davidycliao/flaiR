@@ -7,9 +7,14 @@
 #' @return
 #' A Python Module(flair.datasets) from Flair, which can be utilized for NLP tasks.
 #'
-#' @examples \dontrun{
+#' @examples
+#' \dontrun{
+#' # print all the datasets from flair
+#' names(flair_datasets())
+#'
 #' UD_ENGLISH <- flair_datasets()$UD_ENGLISH
-#' corpus <- UD_ENGLISH()$downsample(0.1)}
+#' corpus <- UD_ENGLISH()$downsample(0.1)
+#' }
 #'
 #' @importFrom reticulate import
 #'
@@ -22,13 +27,8 @@
 #' <https://github.com/flairNLP/flair> for additional information on Flair's
 #'  capabilities and datasets in NLP.
 #'
-#' @importFrom reticulate import
-#' @examples
-#' # print all the datasets from flair
-#' names(flair_datasets())
-#'
 #' @export
 flair_datasets <- function() {
-  flair.datasets <- import("flair.datasets")
+  flair.datasets <- .flair_import("flair.datasets")
   return(flair.datasets)
 }

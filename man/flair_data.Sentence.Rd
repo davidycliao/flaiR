@@ -7,24 +7,36 @@
 flair_data.Sentence(sentence_text)
 }
 \arguments{
-\item{sentence_text}{A character string to be converted into a Flair Sentence
-object.}
+\item{sentence_text}{A single character string to be converted into a Flair
+Sentence object, or a list of character strings holding the tokens of an
+already tokenized sentence. A character vector with more than one element is
+an error: use \code{lapply()} to create one Sentence per text.}
 }
 \value{
 A Flair Sentence object.
 }
 \description{
-Flair is a powerful NLP framework that leverages state-of-the-art
-embeddings for various natural language processing tasks.
+Creates one Flair \code{Sentence} object from one text. A single
+character string is tokenized by Flair's default tokenizer. A list of
+character strings is passed to Flair as pre-tokenized text, so each element
+becomes one token.
 }
 \note{
 Ensure the input string is in a language compatible with the intended
-Flair model. In R, when processing multiple text, you can use purrr or
-the basic R functions lapply and sapply.
+Flair model. The function is not vectorized: when processing multiple texts,
+use purrr or the basic R function lapply to create one Sentence per text.
 }
 \examples{
 \dontrun{
-flair_data.Sentence("The quick brown fox jumps over the lazy dog.")}
+flair_data.Sentence("The quick brown fox jumps over the lazy dog.")
+
+# One Sentence per text
+texts <- c("I love Berlin.", "Paris is nice.")
+sentences <- lapply(texts, flair_data.Sentence)
+
+# Pre-tokenized input: pass the tokens as a list
+flair_data.Sentence(list("I", "love", "Berlin", "."))
+}
 
 }
 \references{
@@ -33,5 +45,5 @@ sentence = Sentence("The quick brown fox jumps over the lazy dog.")
 }
 }
 \seealso{
-\href{https://flairnlp.github.io/docs/tutorial-basics/basic-types}{Flair's GitHub Repository about Senetence object.}
+\href{https://flairnlp.github.io/docs/tutorial-basics/basic-types}{Flair's GitHub Repository about Sentence object.}
 }

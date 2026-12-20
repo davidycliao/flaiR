@@ -21,8 +21,8 @@ sentence splitting strategies implemented in the Flair library:
 }
 \examples{
 \dontrun{
-SegtokSentenceSplitter <- flair_splitter$SegtokSentenceSplitter()
-text <- "I am Taiwanese and come from Taiwan"
+splitter <- flair_splitter()$SegtokSentenceSplitter()
+text <- "I am Taiwanese. I come from Taiwan."
 sentences <- splitter$split(text)
 }
 

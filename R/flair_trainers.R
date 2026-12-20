@@ -50,7 +50,7 @@
 #'
 #' @export
 flair_trainers <- function() {
-  trainers <- import('flair.trainers')
+  trainers <- .flair_import('flair.trainers')
   return(trainers)
 }
 

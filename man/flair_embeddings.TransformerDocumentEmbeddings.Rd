@@ -11,7 +11,8 @@ flair_embeddings.TransformerDocumentEmbeddings(
   fine_tune = FALSE,
   allow_long_sentences = TRUE,
   memory_efficient = NULL,
-  use_context = FALSE
+  use_context = FALSE,
+  ...
 )
 }
 \arguments{
@@ -20,37 +21,51 @@ Defaults to 'bert-base-uncased'. This could be the name of the transformer
 model, e.g., "bert-base-uncased", "gpt2-medium", etc. It can also be a path
 to a pre-trained model.}
 
-\item{layers}{(Optional) Layers of the transformer model to use. A string that
-specifies which layers of the transformer model to use. For BERT, you can
-specify multiple like "1,2,3" or single layers 1. The layers argument controls
-which transformer layers are used for the embedding. If you set this value to
-'-1,-2,-3,-4', the top 4 layers are used to make an embedding. If you set it
-to '-1', only the last layer is used. If you set it to "all", then all layers
-are used.}
+\item{layers}{(Optional) Layers of the transformer model to use, as a
+string. Layers are counted from the top with negative numbers: '-1' uses
+only the last layer and '-1,-2,-3,-4' uses the top four layers. "all" uses
+every hidden state the model returns, including the input embedding layer
+(13 layers for \code{bert-base-uncased}: the embedding layer plus 12 transformer
+layers). Defaults to "all"; Flair's own default is '-1'. When several layers
+are selected, this wrapper concatenates them, because Flair's
+\code{layer_mean} defaults to \code{FALSE} for document embeddings: the embedding
+length is the number of layers times the model's hidden size. With the
+defaults and \code{bert-base-uncased} each document vector therefore has
+13 * 768 = 9984 dimensions instead of 768. Pass \code{layer_mean = TRUE}
+(through \code{...}) to average the selected layers instead, or use
+\code{layers = "-1"}; both give 768 dimensions for \code{bert-base-uncased}.}
 
-\item{subtoken_pooling}{(Optional) Method of pooling to handle subtokens.
-This determines how subtokens (word pieces) are pooled into one embedding
-for the original token. Options are 'first' (use first subtoken),
-'last' (use last subtoken), 'first_last' (concatenate first and last subtokens),
-and 'mean' (average all subtokens).}
+\item{subtoken_pooling}{(Optional) Method of pooling to handle subtokens
+(word pieces): 'first', 'last', 'first_last' or 'mean'. Defaults to 'mean'.
+Flair uses subtoken pooling only for token-level embeddings, so this setting
+does not change document vectors; use \code{cls_pooling} (through \code{...}) to choose
+how document vectors are pooled.}
 
-\item{fine_tune}{Logical. Indicates if fine-tuning should be done. Defaults
-to FALSE.}
+\item{fine_tune}{Logical. Indicates if fine-tuning should be done when the
+embeddings are used in a model that is trained. Defaults to FALSE; Flair's
+own default is TRUE.}
 
 \item{allow_long_sentences}{Logical. Allows longer sentences to be processed.
-Defaults to TRUE. In certain transformer models (like BERT), there is a
-maximum sequence length. By default, Flair cuts off sentences that are too \
-long. If this option is set to True, Flair will split long sentences into
-smaller parts and later average the embeddings.}
+Defaults to TRUE; Flair's own default for document embeddings is FALSE.
+In certain transformer models (like BERT), there is a maximum sequence
+length. If this option is FALSE, Flair cuts off sentences that are too long.
+If it is TRUE, Flair splits long sentences into smaller parts and later
+combines the embeddings. With Flair's default \code{cls_pooling = "cls"}, Flair
+logs a warning that long sentences are only beneficial for the 'mean' and
+'max' pooling types.}
 
 \item{memory_efficient}{Deprecated. Retained for compatibility and ignored;
 current Flair transformer embeddings do not accept this argument.}
 
 \item{use_context}{Logical. Whether to consider the surrounding context
 in some processing step. Default is FALSE.}
+
+\item{...}{Further arguments passed on to Flair's
+\code{TransformerDocumentEmbeddings} constructor, for example
+\code{layer_mean = TRUE} or \code{cls_pooling = "mean"}.}
 }
 \value{
-A Flair TransformerWordEmbeddings in Python class.
+An instance of Flair's \code{TransformerDocumentEmbeddings} class.
 }
 \description{
 This function interfaces with Python via reticulate to
@@ -62,18 +77,42 @@ This function provides an interface for R users to easily
 access and utilize the power of Flair's TransformerDocumentEmbeddings.
 It bridges the gap between Python's Flair library and R, enabling
 R users to leverage state-of-the-art NLP models.
+
+The defaults of this wrapper differ from Flair's own defaults
+(\code{layers = "-1"}, \code{layer_mean = FALSE}, \code{fine_tune = TRUE},
+\code{allow_long_sentences = FALSE}). To get the same embeddings as
+\code{TransformerDocumentEmbeddings('bert-base-uncased')} in Python, call
+\code{flair_embeddings.TransformerDocumentEmbeddings("bert-base-uncased", layers = "-1", fine_tune = TRUE, allow_long_sentences = FALSE)}, or use
+\code{flair_embeddings()$TransformerDocumentEmbeddings("bert-base-uncased")}
+directly.
 }
 \examples{
 \dontrun{
+# R defaults: all 13 layers concatenated (9984 dimensions for BERT base)
 embedding <- flair_embeddings.TransformerDocumentEmbeddings("bert-base-uncased")
+
+# Average all layers instead (768 dimensions)
+embedding <- flair_embeddings.TransformerDocumentEmbeddings(
+  "bert-base-uncased", layer_mean = TRUE
+)
+
+# Flair's own defaults
+embedding <- flair_embeddings.TransformerDocumentEmbeddings(
+  "bert-base-uncased", layers = "-1", fine_tune = TRUE,
+  allow_long_sentences = FALSE
+)
 }
 
 }
 \references{
-In Python's Flair library:
+In Python's Flair library, the R defaults correspond to:
 \preformatted{
 from flair.embeddings import TransformerDocumentEmbeddings
-embedding = TransformerDocumentEmbeddings('bert-base-uncased')
+embedding = TransformerDocumentEmbeddings('bert-base-uncased', layers='all',
+                                          subtoken_pooling='mean',
+                                          fine_tune=False,
+                                          allow_long_sentences=True,
+                                          use_context=False)
 }
 }
 \seealso{
