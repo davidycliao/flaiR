@@ -1,5 +1,33 @@
 # Security and model files
 
+## Supported versions
+
+Security fixes are made for the latest flaiR release and the `develop` branch.
+Older releases do not receive fixes; upgrade to the latest release or install
+from `develop` to get them.
+
+| Version | Supported |
+|---------|-----------|
+| Latest release | Yes |
+| `develop` branch | Yes |
+| Older releases | No |
+
+## Reporting a vulnerability
+
+Please do not report security vulnerabilities in public issues, discussions or
+pull requests. Report them privately through GitHub's private vulnerability
+reporting:
+<https://github.com/davidycliao/flaiR/security/advisories/new>.
+
+Include the flaiR version (`packageVersion("flaiR")`), the dependency profile
+and Python environment reported by `check_flairenv()`, the steps to reproduce
+the problem, and its expected impact. The report stays private while it is
+investigated, and a fix and disclosure are coordinated through the advisory.
+
+flaiR is an independent R interface. Vulnerabilities in Flair, PyTorch,
+Transformers or other Python dependencies themselves should be reported to the
+respective upstream project.
+
 ## Dependency profiles
 
 The modern profile uses Python 3.11–3.12, PyTorch >=2.13,<2.14,

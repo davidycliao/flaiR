@@ -146,8 +146,8 @@ and do not apply R's automatic platform fallback.
 | Linux x64 / ARM64 | Matching architecture, glibc distribution | Modern; install system headers when compiling R dependencies |
 
 Native Windows ARM64, Alpine/musl, CUDA execution and the minimum R version
-are outside the current runtime checks. See the
-[tested environments](https://davidycliao.github.io/flaiR/#tested-environments)
+are outside the current runtime checks. See
+[Tested environments and help](#tested-environments-and-help)
 for CI and local validation scope.
 
 On macOS or Linux, with Python 3.11 already available:
@@ -257,7 +257,7 @@ The image uses CPU PyTorch and includes flaiR. The default build uses the host
 architecture, including native ARM64 on Apple Silicon. To select a target, add
 `--platform linux/amd64` or `--platform linux/arm64` to the build command.
 
-Open [http://localhost:8787](http://localhost:8787) and log in as `rstudio` with
+Open `http://localhost:8787` and log in as `rstudio` with
 the password supplied above. Model files are downloaded when first requested.
 
 &nbsp;
@@ -457,17 +457,41 @@ name. Set your own password:
 docker run -d -p 127.0.0.1:8788:8787 -e PASSWORD=choose-a-password --name flair-rstudio-alt flair-rstudio
 ```
 
-Then open [http://localhost:8788](http://localhost:8788). The default local build
+Then open `http://localhost:8788`. The default local build
 uses the host architecture; use `--platform linux/amd64` or
 `--platform linux/arm64` only when selecting a specific target. Pretrained model
 files are downloaded when requested and are not included in the image.
 
 ## Tested environments and help
 
-See the [tested environments](https://davidycliao.github.io/flaiR/#tested-environments)
-for the installation checks completed on each platform and their limitations.
+The [dependency workflow](https://github.com/davidycliao/flaiR/actions/workflows/python-dependencies.yml?query=branch%3Adevelop)
+checks eight modern combinations (Python 3.11/3.12 on Linux x64/ARM64, Windows
+x64 and macOS ARM64), ten legacy combinations (Python 3.9/3.10 on Linux x64,
+Windows x64 and macOS ARM64, plus Python 3.9–3.12 on macOS Intel), and five
+R-only jobs (R release on Linux x64, Windows x64, macOS ARM64 and macOS Intel,
+plus R oldrel-1 on Linux x64). Each R-only job checks both profiles in separate
+fresh processes. Runtime checks tokenize, split sentences and convert embeddings
+without requesting pretrained models.
+
+Local modern checks on **2026-12-13** used native macOS ARM64, R 4.4.1 and
+reticulate 1.45, including NumPy 2.4.6, spaCy 3.8.7, Thinc 8.3.6 and
+sentence-transformers 5.0. Tiny local BERT and Flair checkpoints, Gensim word
+embeddings, CPU/MPS tensors and tensors with gradients passed Python/R checks.
+No pretrained model was downloaded or trained for those checks.
+
+The earlier [legacy CI run](https://github.com/davidycliao/flaiR/actions/runs/49076229386)
+passed all sixteen Python/R combinations across Linux x64, Windows x64 and both
+Mac architectures, plus four R-only jobs. Additional legacy checks covered
+native Mac ARM Python 3.9–3.12, Conda, managed environments, Intel Python under
+Rosetta, and Linux x64/ARM64 Docker. Rosetta checks used ARM R only for native
+ARM Python; Intel R integration was verified by CI.
+
 Dependency resolution, emulated execution, and native execution provide different
-levels of verification.
+levels of verification. Dependency resolution and core wheel availability are
+checked separately from runtime execution. CUDA execution, native Windows ARM64,
+Alpine/musl, macOS before 14 and the minimum R/reticulate versions have no local
+runtime coverage. The legacy profile preserves older macOS dependency bounds, but
+actual wheel availability still depends on the OS version.
 
 If a problem persists, include the message and selected Python path from
 `check_flairenv()` when opening a [GitHub issue](https://github.com/davidycliao/flaiR/issues).

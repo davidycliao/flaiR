@@ -4,29 +4,44 @@
 \name{flaiR-package}
 \alias{flaiR}
 \alias{flaiR-package}
-\title{flaiR: An R Wrapper for Accessing Flair NLP}
+\title{flaiR: Interface to the 'Flair' Natural Language Processing Library}
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Provides an R interface to the Flair Natural Language Processing library in Python. This package allows R users to access Flair's NLP important features including named entity recognition, part-of-speech tagging, text embeddings and word embeddings. The package handles the Python dependencies management and provides R-friendly wrappers for Flair's functionality. Python dependencies are declared through reticulate and prepared on first use. The supported modern environment uses Python 3.11 through 3.12, Flair 0.15.1, PyTorch (>= 2.13, < 2.14), and Transformers (>= 4.51.3, < 4.52). A legacy profile supports Python 3.9 through 3.12 and Intel Macs.
+Provides an interface to 'Flair', a 'Python' framework for natural language processing (NLP) described in Akbik et al. (2019) \doi{10.18653/v1/N19-4010}, through 'reticulate'. It offers wrappers for named entity recognition, part-of-speech tagging, text classification and text embeddings that return results as R objects. The 'Python' dependencies ('Flair', 'PyTorch' and 'Transformers') are declared through 'reticulate' and prepared on first use; install_flair() and check_flairenv() install and check a dedicated environment. The default modern profile supports 'Python' 3.11 and 3.12. A legacy profile supports 'Python' 3.9 to 3.12, Intel Macs and macOS releases before 14.
 }
+\section{Session settings}{
+
+Loading flaiR declares its Python requirements with
+\code{\link[reticulate:py_require]{reticulate::py_require()}}, unless Python is already running; in that case
+a startup message explains how to proceed. Loading also sets these
+environment variables, but only when they are unset, and restores them when
+the package is unloaded:
+\itemize{
+\item \code{KMP_DUPLICATE_LIB_OK=TRUE} on all platforms, so PyTorch can start when
+another OpenMP runtime is already loaded. Set it to \code{FALSE} before loading
+flaiR to opt out.
+\item \code{OMP_NUM_THREADS=1} and \code{MKL_NUM_THREADS=1} on macOS. Set your own values
+before loading flaiR to let PyTorch use more CPU threads.
+\item \code{PYTORCH_ENABLE_MPS_FALLBACK=1}, \code{GRPC_PYTHON_BUILD_SYSTEM_OPENSSL=1} and
+\code{GRPC_PYTHON_BUILD_SYSTEM_ZLIB=1} on Apple Silicon.
+\item \code{PYTHONNOUSERSITE=1} inside Docker.
+}
+
+The option \code{reticulate.prompt} is set to \code{FALSE} only when it is unset.
+}
+
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://davidycliao.github.io/flaiR}
+  \item \url{https://davidycliao.github.io/flaiR/}
+  \item \url{https://github.com/davidycliao/flaiR}
   \item Report bugs at \url{https://github.com/davidycliao/flaiR/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Yen-Chieh Liao \email{davidycliao@gmail.com} [contributor]
-
-Authors:
-\itemize{
-  \item Akbik Alan \email{alan.akbik@zalando.de} [contributor]
-  \item Blythe Duncan \email{blythe.duncan@zalando.de} [contributor]
-  \item Vollgraf Roland \email{vollgraf.roland@zalando.de} [contributor]
-}
+\strong{Maintainer}: Yen-Chieh Liao \email{davidycliao@gmail.com}
 
 }
 \keyword{internal}

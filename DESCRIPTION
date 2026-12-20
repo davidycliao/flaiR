@@ -1,21 +1,19 @@
 Package: flaiR
-Title: An R Wrapper for Accessing Flair NLP
+Title: Interface to the 'Flair' Natural Language Processing Library
 Version: 0.1.8
-Authors@R: c(
-    person("Yen-Chieh", "Liao", email = "davidycliao@gmail.com", role = c("cre","aut", "ctb")),
-    person("Akbik", "Alan", email = "alan.akbik@zalando.de", role = c("aut", "ctb")),
-    person("Blythe", "Duncan", email = "blythe.duncan@zalando.de", role = c("aut", "ctb")),
-    person("Vollgraf", "Roland", email = "vollgraf.roland@zalando.de", role = c("aut", "ctb"))
-    )
-Description: Provides an R interface to the Flair Natural Language Processing  
-    library in Python. This package allows R users to access Flair's NLP important features 
-    including named entity recognition, part-of-speech tagging, text embeddings and 
-    word embeddings. The package handles the Python dependencies management and 
-    provides R-friendly wrappers for Flair's functionality. Python dependencies
-    are declared through reticulate and prepared on first use. The supported
-    modern environment uses Python 3.11 through 3.12, Flair 0.15.1,
-    PyTorch (>= 2.13, < 2.14), and Transformers (>= 4.51.3, < 4.52).
-    A legacy profile supports Python 3.9 through 3.12 and Intel Macs.
+Authors@R:
+    person("Yen-Chieh", "Liao", email = "davidycliao@gmail.com", role = c("aut", "cre"))
+Description: Provides an interface to 'Flair', a 'Python' framework for
+    natural language processing (NLP) described in Akbik et al. (2019)
+    <doi:10.18653/v1/N19-4010>, through 'reticulate'. It offers wrappers
+    for named entity recognition, part-of-speech tagging, text
+    classification and text embeddings that return results as R objects.
+    The 'Python' dependencies ('Flair', 'PyTorch' and 'Transformers') are
+    declared through 'reticulate' and prepared on first use; install_flair()
+    and check_flairenv() install and check a dedicated environment. The
+    default modern profile supports 'Python' 3.11 and 3.12. A legacy
+    profile supports 'Python' 3.9 to 3.12, Intel Macs and macOS releases
+    before 14.
 Maintainer: Yen-Chieh Liao <davidycliao@gmail.com>
 SystemRequirements: Python (>= 3.11, < 3.13), Flair (== 0.15.1),
     PyTorch (>= 2.13, < 2.14), Transformers (>= 4.51.3, < 4.52);
@@ -25,24 +23,18 @@ Depends:
     R (>= 4.1.3)
 License: MIT + file LICENSE
 Config/testthat/edition: 3
-Config/testthat/parallel: true
-Config/testthat/start-first: python-env
+Config/testthat/parallel: false
 Encoding: UTF-8
 LazyData: true
-URL: https://davidycliao.github.io/flaiR
+URL: https://davidycliao.github.io/flaiR/, https://github.com/davidycliao/flaiR
 BugReports: https://github.com/davidycliao/flaiR/issues
 Imports:
     data.table,
     reticulate (>= 1.41),
     attempt,
-    htmltools,
-    stringr
-Suggests: 
+    htmltools
+Suggests:
     knitr,
-    float, 
-    lgr, 
-    RcppArmadillo,
-    renv,
     rmarkdown,
     lsa,
     purrr,
@@ -54,7 +46,6 @@ Suggests:
     dplyr,
     ggpubr,
     quanteda,
-    devtools,
     remotes
 RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
