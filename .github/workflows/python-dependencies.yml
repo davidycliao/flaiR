@@ -18,13 +18,16 @@ env:
 
 jobs:
   r-install-without-python:
-    name: R install and deferred Python (${{ matrix.os }})
+    name: R ${{ matrix.r }} install and deferred Python (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2022, macos-15, macos-15-intel]
+        r: [release]
+        include:
+          - {os: ubuntu-24.04, r: oldrel-1}
     env:
       RETICULATE_USE_MANAGED_VENV: "no"
       UV_OFFLINE: "1"
@@ -47,7 +50,7 @@ jobs:
           R --version
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: release
+          r-version: ${{ matrix.r }}
           install-r: ${{ matrix.os != 'macos-15-intel' }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
@@ -83,19 +86,20 @@ jobs:
                               c("--vanilla", shQuote(script), profile))
             stopifnot(status == 0L)
           }
-      - name: Test dependency setup and R-only helpers without Python
+      # Every test file runs. Tests that need Python skip themselves without
+      # starting Python, so this also checks that nothing starts it by accident.
+      - name: Run the test suite without Python
         shell: Rscript {0}
         run: |
           Sys.setenv(RETICULATE_PYTHON = file.path(tempdir(), "python-not-installed"))
-          testthat::test_local(
-            filter = "python_dependencies|python_profiles|python_package_commands|predict_label|process_embeddings_device|transformer_arguments|entities_mapping|highlight_text|flair_environment|output_edge_cases",
-            stop_on_failure = TRUE
-          )
+          testthat::test_local(stop_on_failure = TRUE)
+          stopifnot(!reticulate::py_available(initialize = FALSE))
 
   python-backend:
     name: ${{ matrix.profile }} Python ${{ matrix.python }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # Includes the full test suite with Python.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -222,6 +226,9 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
+          extra-packages: |
+            any::testthat
+            any::pkgload
       - name: Preload the ARM64 PyTorch OpenBLAS before R starts
         if: matrix.os == 'ubuntu-24.04-arm' && matrix.profile == 'modern'
         shell: python
@@ -285,3 +292,14 @@ jobs:
             }
             cat("PASS: ARM64 R BLAS/LAPACK and PyTorch float/BF16 operations\n")
           }
+      # The full suite against the installed Flair. Models are not downloaded
+      # (HF_HUB_OFFLINE), so tests that need a pretrained model skip; with
+      # FLAIR_TESTS_REQUIRE_PYTHON a Python test that cannot import Flair fails
+      # instead of skipping.
+      - name: Run the test suite with Python and Flair
+        shell: Rscript {0}
+        env:
+          RETICULATE_PYTHON: ${{ steps.python.outputs.python-path }}
+          FLAIR_TESTS_REQUIRE_PYTHON: "true"
+        run: |
+          testthat::test_local(stop_on_failure = TRUE)

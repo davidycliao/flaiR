@@ -173,3 +173,44 @@ test_that("highlight_text preserves Unicode text, word boundaries and vector inp
   expect_equal(length(regmatches(result, gregexpr("<div ", result, fixed = TRUE))[[1L]]), 2L)
 })
 
+
+count_spans <- function(result) {
+  length(regmatches(result, gregexpr("<span ", result, fixed = TRUE))[[1L]])
+}
+
+test_that("highlight_text highlights entities in text written without spaces", {
+  mapping <- list(
+    ORG = highlight_mapping("Google"),
+    LOC = highlight_mapping(c("\u53f0\u7063", "\u53f0\u5317"), label = "LOC")
+  )
+  # "I live in Taiwan, Google is in Taipei."
+  result <- as.character(highlight_text(
+    "\u6211\u4f4f\u5728\u53f0\u7063\uff0cGoogle\u5728\u53f0\u5317\u3002", mapping
+  ))
+  expect_identical(count_spans(result), 6L)
+  expect_match(result, ">Google</span>", fixed = TRUE)
+  expect_match(result, ">\u53f0\u7063</span>", fixed = TRUE)
+  expect_match(result, ">\u53f0\u5317</span>", fixed = TRUE)
+
+  # Latin words next to Chinese characters are entities; parts of longer
+  # Latin words are not.
+  expect_identical(count_spans(as.character(highlight_text("\u5728Google\u5728", mapping))), 2L)
+  expect_identical(count_spans(as.character(highlight_text("\u5728Googleplex\u5728", mapping))), 0L)
+  expect_identical(count_spans(as.character(highlight_text("Googleplex", mapping))), 0L)
+  date <- list(DATE = highlight_mapping("May", label = "DATE"))
+  expect_identical(count_spans(as.character(highlight_text("The Mayor met in May.", date))), 2L)
+})
+
+test_that("highlight_text handles Japanese and Korean entities", {
+  mapping <- list(LOC = highlight_mapping(c("\u6771\u4eac", "\uc11c\uc6b8"), label = "LOC"))
+  # "I live in Tokyo." / "I live in Seoul."
+  result <- as.character(highlight_text(c(
+    "\u79c1\u306f\u6771\u4eac\u306b\u4f4f\u3093\u3067\u3044\u307e\u3059\u3002",
+    "\uc800\ub294\uc11c\uc6b8\uc5d0\uc0b4\uc544\uc694."
+  ), mapping))
+  # HTML() joins the rendered texts into one string.
+  expect_match(result, "\u306f<span [^>]*>\u6771\u4eac</span>")
+  expect_match(result, "\ub294<span [^>]*>\uc11c\uc6b8</span>")
+  expect_identical(count_spans(result), 4L)
+  expect_identical(lengths(gregexpr("<div ", result, fixed = TRUE)), 2L)
+})

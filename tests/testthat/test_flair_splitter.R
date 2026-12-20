@@ -1,32 +1,16 @@
-# flair_splitter.SegtokSentenceSplitter returns an object
-test_that("flair_splitter.SegtokSentenceSplitter returns an object", {
-  skip_if_not_installed("reticulate")
-  skip_on_cran()  # Optional: skip this test on CRAN to avoid unnecessary failures
-
-  # Check if Python and the necessary Python module are available
-  available <- requireNamespace("reticulate") && reticulate::py_module_available("flair")
-  skip_if_not(available, "Python or the 'flair' module is not available")
-
-  SegtokSentenceSplitter <- flair_splitter.SegtokSentenceSplitter()
-
-  # Testing for expected class
-  expect_true("python.builtin.object" %in% class(SegtokSentenceSplitter))
+test_that("flair_splitter() exposes the sentence splitters", {
+  skip_if_no_flair()
+  splitter_module <- flair_splitter()
+  expect_s3_class(splitter_module, "python.builtin.module")
+  expect_true("SegtokSentenceSplitter" %in% reticulate::py_list_attributes(splitter_module))
 })
 
-# flair_splitter.SegtokSentenceSplitter returns expected object
-test_that("flair_splitter.SegtokSentenceSplitter returns expected object", {
-  # Skip the test if the necessary modules are not available
-  skip_if_not_installed("reticulate")
-  available <- requireNamespace("reticulate") && reticulate::py_module_available("flair")
-  skip_if_not(available, "Python or the 'flair' module is not available")
-
+test_that("SegtokSentenceSplitter splits a text into Flair sentences", {
+  skip_if_no_flair()
   splitter <- flair_splitter.SegtokSentenceSplitter()
-
-  # Test that the function returns a non-null object
-  expect_true(!is.null(splitter))
-
-  # Test that the returned object is of the expected class
-  expect_true(inherits(splitter, "flair.splitter.SegtokSentenceSplitter"))
+  expect_s3_class(splitter, "flair.splitter.SegtokSentenceSplitter")
+  sentences <- splitter$split("First sentence. Second sentence.")
+  expect_length(sentences, 2L)
+  expect_s3_class(sentences[[1L]], "flair.data.Sentence")
+  expect_identical(sentences[[2L]]$to_plain_string(), "Second sentence.")
 })
-
-

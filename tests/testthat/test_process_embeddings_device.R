@@ -50,3 +50,27 @@ test_that("device conversion preserves existing embedding and text errors", {
     list(embedding = mock_device_tensor(c(1, 2)))
   ))), "Token text is missing")
 })
+
+test_that("tokens without an embedding or with another embedding size are rejected", {
+  expect_error(process_embeddings(list(tokens = list(
+    list(text = "hello", embedding = mock_device_tensor(c(1, 2))),
+    list(text = "world", embedding = mock_device_tensor(numeric()))
+  ))), "No embedding found for token at position 2", fixed = TRUE)
+  expect_error(process_embeddings(list(tokens = list(
+    list(text = "hello", embedding = mock_device_tensor(c(1, 2))),
+    list(text = "world", embedding = mock_device_tensor(c(1, 2, 3)))
+  ))), "different lengths (2, 3)", fixed = TRUE)
+})
+
+test_that("process_embeddings reports progress only when verbose", {
+  sentence <- list(tokens = list(
+    list(text = "hello", embedding = mock_device_tensor(c(1, 2)))
+  ))
+  expect_silent(process_embeddings(sentence))
+  output <- capture_output(messages <- capture_messages(
+    result <- process_embeddings(sentence, verbose = TRUE)
+  ))
+  expect_identical(result, rbind(hello = c(1, 2)))
+  expect_match(messages, "Extracting token embeddings", fixed = TRUE)
+  expect_match(output, "1 tokens and 2 dimensions", fixed = TRUE)
+})

@@ -44,3 +44,43 @@ test_that("mixed entity and missing-result rows produce a usable highlight mappi
   expect_match(highlighted, ">Apple</span>", fixed = TRUE)
   expect_match(highlighted, ">Berlin</span>", fixed = TRUE)
 })
+
+test_that("map_entities adds OntoNotes and unknown tags after the CoNLL-03 tags", {
+  results <- data.frame(entity = c("Taiwan", "1999", "Ann", "Acme", "zorp"),
+                        tag = c("GPE", "DATE", "PERSON", "ORG", "NEWTYPE"))
+  mapping <- map_entities(results)
+
+  expect_identical(names(mapping),
+                   c("ORG", "LOC", "MISC", "PER", "PERSON", "GPE", "DATE", "NEWTYPE"))
+  expect_identical(mapping$PERSON$words, "Ann")
+  expect_identical(mapping$GPE$words, "Taiwan")
+  expect_identical(mapping$GPE$label, "GPE")
+  expect_identical(mapping$DATE$background_color, "lemonchiffon")
+  expect_identical(mapping$NEWTYPE$background_color, "gainsboro")
+  expect_identical(mapping$NEWTYPE$label_color, "dimgray")
+  expect_identical(mapping$LOC$words, character())
+
+  highlighted <- as.character(highlight_text("Ann from Acme visited Taiwan in 1999.", mapping))
+  for (word in c("Ann", "Acme", "Taiwan", "1999")) {
+    expect_match(highlighted, paste0(">", word, "</span>"), fixed = TRUE)
+  }
+  expect_match(highlighted, "(GPE)", fixed = TRUE)
+})
+
+test_that("map_entities works without CoNLL-03 tags and with custom column names", {
+  results <- data.frame(text = c("Ann", "Ann", "Bo"), type = c("PERSON", "PERSON", "PERSON"))
+  mapping <- map_entities(results, entity = "text", tag = "type")
+  expect_identical(mapping$PERSON$words, c("Ann", "Bo"))
+  expect_identical(lengths(lapply(mapping[c("ORG", "LOC", "MISC", "PER")], `[[`, "words")),
+                   c(ORG = 0L, LOC = 0L, MISC = 0L, PER = 0L))
+  expect_error(map_entities(results), "column names are not found", fixed = TRUE)
+})
+
+test_that("map_entities needs at least one non-missing character tag", {
+  expect_error(map_entities(data.frame(entity = NA_character_, tag = NA_character_)),
+               "at least one named entity tag", fixed = TRUE)
+  expect_error(map_entities(data.frame(entity = "Ann", tag = "")),
+               "at least one named entity tag", fixed = TRUE)
+  expect_error(map_entities(data.frame(entity = "Ann", tag = 1)),
+               "should be of type character", fixed = TRUE)
+})

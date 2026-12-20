@@ -1,11 +1,45 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+# Dependabot version updates. Options:
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Pull requests target develop, where CI runs both Python profiles before
+# changes reach main.
 
 version: 2
 updates:
-  - package-ecosystem: "pip" # See documentation for possible values
-    directory: "/" # Location of package manifests
+  # requirements.txt and requirements-legacy.txt include the shared manifests
+  # in inst/python/.
+  - package-ecosystem: "pip"
+    directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+    ignore:
+      # flair 0.15.1 requires transformers[sentencepiece]<5.0.0 and conllu<5.0.0,
+      # so newer major versions cannot be installed alongside it.
+      - dependency-name: "transformers"
+        versions: [">=5.0.0"]
+      - dependency-name: "transformers[sentencepiece]"
+        versions: [">=5.0.0"]
+      - dependency-name: "conllu"
+        versions: [">=5.0.0"]
+      # The modern profile supports Python 3.11 and 3.12. scikit-learn 1.10 and
+      # NumPy 2.5 no longer support Python 3.11, so raising the minimums to them
+      # would drop Python 3.11. Remove these rules when Python 3.11 is dropped.
+      - dependency-name: "scikit-learn"
+        versions: [">=1.10.0"]
+      - dependency-name: "numpy"
+        versions: [">=2.5.0"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

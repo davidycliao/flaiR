@@ -70,6 +70,7 @@ test_that("profile-specific installation preserves positional arguments and sele
   calls <- list()
   local_mocked_bindings(.flair_is_macos_intel = function() FALSE,
                         .flair_macos_older_than_modern = function() FALSE,
+                        .flair_existing_env_python = function(...) NULL,
                         .package = "flaiR")
   local_mocked_bindings(
     py_install = function(...) {
@@ -163,28 +164,17 @@ test_that("older macOS falls back to legacy and explains explicit modern rejecti
 })
 
 test_that("each profile declares its own requirements without changing Python selection", {
-  variables <- c("RETICULATE_PYTHON", "RETICULATE_PYTHON_ENV", "KMP_DUPLICATE_LIB_OK",
-                 "PYTORCH_ENABLE_MPS_FALLBACK", "GRPC_PYTHON_BUILD_SYSTEM_OPENSSL",
-                 "GRPC_PYTHON_BUILD_SYSTEM_ZLIB", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
-                 "PYTHONNOUSERSITE")
-  previous <- Sys.getenv(variables, unset = NA_character_)
-  previous_options <- options("reticulate.prompt")
-  previous_initialized <- .pkgenv$initialized
-  available_before <- reticulate::py_available(initialize = FALSE)
-  on.exit({
-    for (name in variables) {
-      if (is.na(previous[[name]])) Sys.unsetenv(name) else
-        do.call(Sys.setenv, setNames(list(previous[[name]]), name))
-    }
-    options(previous_options)
-    .pkgenv$initialized <- previous_initialized
-  }, add = TRUE)
-  Sys.setenv(RETICULATE_PYTHON = "/explicit/python", RETICULATE_PYTHON_ENV = "chosen-env")
+  local_flair_load_state()
+  local_flair_envvars(RETICULATE_PYTHON = "/explicit/python",
+                      RETICULATE_PYTHON_ENV = "chosen-env")
   declared <- NULL
   local_mocked_bindings(
     py_require = function(packages, python_version, ...) {
       declared <<- list(packages = packages, python_version = python_version)
     },
+    # .onLoad() skips py_require() once a non-managed Python runs; an earlier
+    # test in this process may have started one.
+    py_available = function(initialize = FALSE) FALSE,
     py_config = function(...) stop("Loading must not initialize Python"),
     import = function(...) stop("Loading must not import Python"),
     use_python = function(...) stop("Loading must not switch Python"),
@@ -201,5 +191,5 @@ test_that("each profile declares its own requirements without changing Python se
     expect_identical(Sys.getenv("RETICULATE_PYTHON"), "/explicit/python")
     expect_identical(Sys.getenv("RETICULATE_PYTHON_ENV"), "chosen-env")
   }, option = profile, environment = "auto")
-  expect_identical(reticulate::py_available(initialize = FALSE), available_before)
+  expect_identical(.pkgenv$requirements_declared, TRUE)
 })

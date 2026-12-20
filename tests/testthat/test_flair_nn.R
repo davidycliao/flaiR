@@ -1,36 +1,25 @@
-# flair_nn.Classifier returns expected output
-test_that("flair_nn.Classifier returns expected output", {
-  # Skip test if the "reticulate" library is not available
-  skip_if_not_installed("reticulate")
-  library(reticulate)
-
-  # Expected use case
-  result <- flair_nn.Classifier()$load("ner")
-  expect_s3_class(result, "python.builtin.object")
-  # Add additional checks based on expected attributes of the output
-
-  # Add more test cases as needed
+test_that("flair_nn wrappers report a missing Flair as flaiR_import_error", {
+  local_mocked_bindings(import = function(...) stop("ModuleNotFoundError: No module named 'flair'"))
+  expect_error(flair_nn(), class = "flaiR_import_error")
+  error <- expect_error(flair_nn.Classifier(), class = "flaiR_import_error")
+  expect_match(conditionMessage(error), "Cannot import the Python module 'flair.nn'",
+               fixed = TRUE)
 })
 
-test_that("flair_nn.classifier handles errors and unexpected input correctly", {
-  skip_if_not_installed("reticulate")
-  library(reticulate)
-
-  # Check that non-string input is handled appropriately
-  expect_error(flair_nn$Classifier$load(123), "object of type 'closure' is not subsettable")
-  expect_error(flair_nn$Classifier$load(NULL), "object of type 'closure' is not subsettable")
-})
-
-# flair_nn returns the correct module
-test_that("flair_nn returns the correct module", {
-
-  # Load the module using the function
+test_that("flair_nn() exposes the abstract Classifier class", {
+  skip_if_no_flair()
   flair_module <- flair_nn()
+  expect_s3_class(flair_module, "python.builtin.module")
+  expect_true("Classifier" %in% reticulate::py_list_attributes(flair_module))
+  classifier <- flair_nn.Classifier()
+  expect_s3_class(classifier, "python.builtin.type")
+  expect_true("load" %in% reticulate::py_list_attributes(classifier))
+})
 
-  # Check that the returned module is not NULL
-  expect_true(!is.null(flair_module))
-
-  # Optionally, if you know some attributes or methods that should exist in the returned module, test for them
-  # For example, if the module should have a 'Classifier' method:
-  expect_true("Classifier" %in% names(flair_module))
+test_that("Classifier$load() returns the concrete model class", {
+  skip_if_no_flair()
+  skip_if_flair_model_unavailable("pos-fast")
+  tagger <- flair_nn.Classifier()$load("pos-fast")
+  expect_s3_class(tagger, "flair.models.sequence_tagger_model.SequenceTagger")
+  expect_identical(tagger$label_type, "pos")
 })
