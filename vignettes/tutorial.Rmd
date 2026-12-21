@@ -2926,8 +2926,9 @@ These context-based approaches stand in stark contrast to GloVe's methodology, w
 
 
 conText 3.0 reports both original and deflated estimates. The plot below uses
-`normed.estimate.deflated`, which is also the estimate used for its jackknife
-confidence intervals. Error bars are added only when `run_inference` was
+`normed.estimate.deflated`: the squared coefficient-vector norm corrected for
+estimated sampling variance. Its jackknife confidence intervals refer to this
+same quantity. Error bars are added only when `run_inference` was
 enabled for all four fits; the default plot shows point estimates.
 
 ```{r message = TRUE, warning = TRUE, out.width="95%"}
@@ -2952,10 +2953,11 @@ comparison_plot <- ggplot(merged_df,
  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
  theme_minimal() +
  labs(
-   title = if (run_inference) "Estimated Coefficients with 95% Jackknife CIs" else
-     "Estimated Coefficients (Point Estimates)",
+   title = "Deflated Squared Coefficient Norms",
+   subtitle = if (run_inference) "95% jackknife confidence intervals" else
+     "Point estimates",
    x = "",
-   y = "Normalized Estimate"
+   y = "Deflated Squared Coefficient Norm"
  ) +
  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
  facet_wrap(~model, nrow = 2, ncol = 2, scales = "free_y")
