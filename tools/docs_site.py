@@ -143,11 +143,6 @@ def prepare(source, baseline, stage, report):
                 body.append('<div class="historical-output">\n'
                             '<p class="text-muted"><small>' + HISTORICAL + "</small></p>\n"
                             + "\n".join(retained[value]) + "\n</div>")
-        if path.stem == "tutorial":
-            body.insert(0, '<div class="alert alert-info" role="note">\n'
-                "<strong>Documentation build:</strong> No R or Python examples were "
-                "executed. Retained predictions, figures, training scores, and performance "
-                "tables are historical illustrations, not validation of the updated examples.\n</div>")
         if assets and retained:
             body.insert(0, "\n".join(assets))
         safe = ("---\ntitle: " + json.dumps(title) + "\noutput: rmarkdown::html_vignette\n"
