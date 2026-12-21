@@ -616,9 +616,10 @@ tagger_ner <- load_tagger_ner("flair/ner-english-ontonotes")
 
 <div style="text-align: justify;">
 
-This example uses the default CPU device. It does not enable MPS acceleration.
-Other pretrained models can be selected using the model IDs in the Flair
-documentation.
+This example follows the tagger's device. Flair selects the first available
+CUDA GPU by default, or the CPU when CUDA is unavailable. It does not select
+MPS automatically. Other pretrained models can be selected using the model
+IDs in the Flair documentation.
 
 </div>
 
@@ -743,6 +744,11 @@ To initialize BytePairEmbeddings, you need to specify:
 Downloaded models are cached and reused. This example does not clear existing
 model caches.
 
+When reading a tensor into R, use `$detach()$cpu()$numpy()` to detach it from
+the gradient graph and copy it to host memory before conversion. This also
+works when the model runs on a GPU. `process_embeddings()` performs this
+conversion for all tokens in a sentence.
+
 
 ```{r}
 library(flaiR)
@@ -766,13 +772,12 @@ sentence = Sentence('The grass is green .')
 embedding$embed(sentence)
 
 # Print embeddings 
-for (i in 1:length(sentence$tokens)) {
+for (i in seq_along(sentence$tokens)) {
     token <- sentence$tokens[[i]]
     cat("\nWord:", token$text, "\n")
     
-    # Convert embedding to R vector and print
-    # Python index starts from 0, so use i-1
-    embedding_vector <- sentence[i-1]$embedding$numpy()
+    # Detach and copy to the CPU before converting to an R vector.
+    embedding_vector <- as.numeric(token$embedding$detach()$cpu()$numpy())
     cat("Embedding shape:", length(embedding_vector), "\n")
     cat("First 5 values:", head(embedding_vector, 5), "\n")
     cat("-------------------\n")
@@ -888,6 +893,7 @@ flair_bg_backward <- FlairEmbeddings('bg-backward')
 We recommend combining both forward and backward Flair embeddings. Depending on the task, we also recommend adding standard word embeddings into the mix. So, our recommended `StackedEmbedding` for most English tasks is:
 
 ```{r}
+library(flaiR)
 FlairEmbeddings <- flair_embeddings()$FlairEmbeddings
 WordEmbeddings <- flair_embeddings()$WordEmbeddings
 StackedEmbeddings <- flair_embeddings()$StackedEmbeddings
@@ -944,10 +950,12 @@ You can instantiate and use `PooledFlairEmbeddings` like any other embedding:
 
 ```{r}
 # initiate embedding from Flair NLP
+library(flaiR)
 PooledFlairEmbeddings <- flair_embeddings()$PooledFlairEmbeddings
 flair_embedding_forward <- PooledFlairEmbeddings('news-forward')
 
 # create a sentence object
+Sentence <- flair_data()$Sentence
 sentence <- Sentence('The grass is green .')
 
 # embed words in sentence
@@ -1015,8 +1023,10 @@ To embed a whole sentence as one (instead of each word in the sentence), simply 
 instead:
 
 ```{r}
+library(flaiR)
 TransformerDocumentEmbeddings <- flair_embeddings()$TransformerDocumentEmbeddings
 embedding <- TransformerDocumentEmbeddings('roberta-base')
+Sentence <- flair_data()$Sentence
 sentence <- Sentence('The grass is green.')
 embedding$embed(sentence)
 ```
@@ -1047,8 +1057,8 @@ The examples obtain the Python classes directly through
 The R convenience functions `flair_embeddings.TransformerWordEmbeddings()` and
 `flair_embeddings.TransformerDocumentEmbeddings()` have their own defaults:
 `layers = "all"`, `subtoken_pooling = "mean"`, `fine_tune = FALSE`,
-`allow_long_sentences = TRUE`, and `use_context = FALSE`. They do not expose
-`layer_mean`; use the Python class directly to set that option. The legacy
+`allow_long_sentences = TRUE`, and `use_context = FALSE`. Further constructor
+arguments, including `layer_mean`, can be passed through `...`. The legacy
 `memory_efficient` argument in these R helpers is deprecated and ignored.
 
 Set `fine_tune = FALSE` explicitly when you want fixed transformer features.
@@ -1065,6 +1075,7 @@ layer, and `"all"` selects every layer. With `layer_mean = FALSE`, their vectors
 are concatenated, so selecting more layers increases the embedding length.
 
 ```{r}
+library(flaiR)
 Sentence <- flair_data()$Sentence
 TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
 sentence = Sentence('The grass is green.')
@@ -1147,6 +1158,10 @@ You can choose which one to use by passing this in the constructor:
 
 ```{r}
 # use first and last subtoken for each word
+library(flaiR)
+Sentence <- flair_data()$Sentence
+TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
+sentence <- Sentence('The grass is green.')
 embeddings = TransformerWordEmbeddings('bert-base-uncased', subtoken_pooling='first_last')
 embeddings$embed(sentence)
 print(sentence[0]$embedding$size())
@@ -1165,6 +1180,9 @@ and document classes, as shown in the table above:
 
 ```{r}
 # initiate embedding from transformer. This model will be downloaded from Flair NLP huggingface.
+library(flaiR)
+Sentence <- flair_data()$Sentence
+TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
 embeddings <- TransformerWordEmbeddings('bert-base-uncased', layers="all", layer_mean=TRUE)
 
 # create a sentence object
@@ -1179,27 +1197,31 @@ embeddings$embed(sentence)
 ## Fine-tuneable or Not
 <div style="text-align: justify">
 
-To fine-tune transformer embeddings, set `fine_tune = TRUE` when creating them;
+To allow transformer weights to update during training, set `fine_tune = TRUE`;
 this is already the default for the direct Python classes in Flair 0.15.1.
-Using `layers = "-1"` selects the topmost layer for this example.
+New embeddings start in evaluation mode, so a direct `embed()` call does not
+create a gradient graph. Using `layers = "-1"` selects the topmost layer:
 ```{r}
-# use first and last subtoken for each word
+library(flaiR)
+Sentence <- flair_data()$Sentence
+sentence <- Sentence('The grass is green.')
 TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings
 embeddings <- TransformerWordEmbeddings('bert-base-uncased', fine_tune=TRUE, layers='-1')
 embeddings$embed(sentence)
 ```
 
-This will print a tensor that now has a gradient function and can be fine-tuned if you use it in a training routine.
+The tensor printed below has no gradient function in evaluation mode. A Flair
+training routine switches the model to training mode; with `fine_tune = TRUE`,
+subsequent forward passes then track gradients. For manual exploration, call
+`embeddings$train()` before embedding a fresh sentence, and return to evaluation
+mode with `embeddings$eval()` afterwards. Training mode alone does not update
+weights; that also requires a loss, backpropagation and an optimizer step.
 
 
 ```{r}
 print(sentence[0]$embedding)
 ```
 
-<!-- ```python -->
-<!-- tensor([-0.0323, -0.3904, -1.1946,  ...,  0.1305, -0.1365, -0.4323], -->
-<!--        device='cuda:0', grad_fn=<CatBackward>) -->
-<!-- ``` -->
 </div>
 
 __More Models__
@@ -1257,7 +1279,7 @@ This prints out the tokens and their embeddings. GloVe embeddings are PyTorch ve
 # view embedded tokens.
 for (token in seq_along(sentence)-1) {
   print(sentence[token])
-  print(sentence[token]$embedding$numpy())
+  print(sentence[token]$embedding$detach()$cpu()$numpy())
 }
 ```
 
@@ -1379,6 +1401,7 @@ For static embeddings, the word "bank" might have an embedding that lies somewhe
 
 ```{r}
 # Initialize Flair embeddings
+library(flaiR)
 FlairEmbeddings <- flair_embeddings()$FlairEmbeddings
 Sentence <- flair_data()$Sentence
 flair_embedding_forward <- FlairEmbeddings('news-forward')
@@ -1393,8 +1416,8 @@ flair_embedding_forward$embed(sentence1)
 flair_embedding_forward$embed(sentence2)
 
 # Extract the embedding for "bank" from the sentences
-bank_embedding_sentence1 = sentence1[5]$embedding  # "bank" is the seventh word
-bank_embedding_sentence2 = sentence2[6]$embedding  # "bank" is the sixth word
+bank_embedding_sentence1 = sentence1[5]$embedding  # "bank" is the sixth word
+bank_embedding_sentence2 = sentence2[6]$embedding  # "bank" is the seventh word
 ```
 
 <div style="text-align: justify;">
@@ -1407,8 +1430,8 @@ This is just a simple demonstration. In practice, you can also combine multiple 
 
 ```{r}
 library(lsa)
-cosine(as.numeric( bank_embedding_sentence1$numpy()), 
-       as.numeric( bank_embedding_sentence2$numpy()))
+cosine(as.numeric(bank_embedding_sentence1$detach()$cpu()$numpy()),
+       as.numeric(bank_embedding_sentence2$detach()$cpu()$numpy()))
 ```
 
 **Character-Based**
@@ -1440,6 +1463,7 @@ Let's retrieve a few word embeddings and use FastText embeddings with the follow
 
 
 ```{r}
+library(flaiR)
 WordEmbeddings <- flair_embeddings()$WordEmbeddings
 Sentence <- flair_data()$Sentence
 embedding <- WordEmbeddings('crawl')
@@ -1447,7 +1471,8 @@ sentence <- Sentence("one two three one")
 embedding$embed(sentence) 
 
 for (i in seq_along(sentence$tokens)) {
-  print(head(sentence$tokens[[i]]$embedding), n =5)
+  token_vector <- as.numeric(sentence$tokens[[i]]$embedding$detach()$cpu()$numpy())
+  print(head(token_vector, 5))
 }
 
 ```
@@ -1513,7 +1538,9 @@ Because we are using a forward model, it only takes into account the context tha
 
 
 ```{r}
+library(flaiR)
 FlairEmbeddings <- flair_embeddings()$FlairEmbeddings
+Sentence <- flair_data()$Sentence
 embedding <- FlairEmbeddings('news-forward')
 s1 <- Sentence("nice shirt") 
 s2 <- Sentence("nice pants") 
@@ -1525,13 +1552,17 @@ cat(" s1 sentence:", paste(s1[0], sep = ""), "\n", "s2 sentence:", paste(s2[0], 
 
 <div style="text-align: justify;">
 
-We test whether the sum of the two 2048 embeddings of `nice` is equal to 2048. If it is true, it indicates that the embedding results are consistent, which should theoretically be the case.
+Compare the two vectors for `nice`, the first token in each sentence. This
+`news-forward` model produces 2048-dimensional vectors; the same word with the
+same left context should have matching forward embeddings.
 
 </div>
 
 
 ```{r}
-length(s1[0]$embedding$numpy()) == sum(s1[0]$embedding$numpy() ==  s2[0]$embedding$numpy())
+nice_start1 <- as.numeric(s1[0]$embedding$detach()$cpu()$numpy())
+nice_start2 <- as.numeric(s2[0]$embedding$detach()$cpu()$numpy())
+isTRUE(all.equal(nice_start1, nice_start2))
 ```
 
 Now we separately add a few more words, `very` and `pretty`, into two sentence objects.
@@ -1544,10 +1575,14 @@ embedding$embed(s1)
 embedding$embed(s2) 
 ```
 
-The two sets of embeddings are not identical because the words are different, so it returns **FALSE**.
+Now compare `nice` again, at Python index `1L` in both sentences. The word is
+the same, but its left context is `very` in one sentence and `pretty` in the
+other, so its forward embeddings differ.
 
 ```{r}
-length(s1[0]$embedding$numpy()) == sum(s1[0]$embedding$numpy() ==  s2[0]$embedding$numpy())
+nice_context1 <- as.numeric(s1[1L]$embedding$detach()$cpu()$numpy())
+nice_context2 <- as.numeric(s2[1L]$embedding$detach()$cpu()$numpy())
+isTRUE(all.equal(nice_context1, nice_context2))
 ```
 
 <div style="text-align: justify;">
@@ -1560,15 +1595,16 @@ $Cosine Similarity = \frac{\sum_{i} (A_i \cdot B_i)}{\sqrt{\sum_{i} (A_i^2)} \cd
 
 ```{r}
 library(lsa)
-vector1 <- as.numeric(s1[0]$embedding$numpy())
-vector2 <- as.numeric(s2[0]$embedding$numpy())
+vector1 <- as.numeric(s1[1L]$embedding$detach()$cpu()$numpy())
+vector2 <- as.numeric(s2[1L]$embedding$detach()$cpu()$numpy())
 ```
 
-We can observe that the similarity between the two words is 0.55.
+Compute the similarity between the two representations of `nice`. The value
+depends on the model and context, so calculate it from the vectors above:
 
 ```{r}
-cosine_similarity <- cosine(vector1, vector2)
-print(cosine_similarity)
+nice_cosine_similarity <- cosine(vector1, vector2)
+print(nice_cosine_similarity)
 ```
 
 
@@ -1584,11 +1620,13 @@ First, we utilize the `TransformerWordEmbeddings` function to download BERT, and
 
 ```{r}
 library(flaiR)
+Sentence <- flair_data()$Sentence
+sentence <- Sentence('The grass is green.')
 TransformerWordEmbeddings <- flair_embeddings()$TransformerWordEmbeddings("bert-base-uncased")
 ```
 
 ```{r}
-embedding <- TransformerWordEmbeddings$embed(sentence)
+TransformerWordEmbeddings$embed(sentence)
 ```
 
 Next, we traverse each token in the sentence and print them.
@@ -1600,7 +1638,7 @@ for (i in seq_along(sentence$tokens)) {
   cat("Token: ", reticulate::py_str(sentence$tokens[[i]]), "\n")
   # Access the embedding of the token, converting it to an R object, 
   # and print the first 10 elements of the vector.
-  token_embedding <- sentence$tokens[[i]]$embedding
+  token_embedding <- as.numeric(sentence$tokens[[i]]$embedding$detach()$cpu()$numpy())
   print(head(token_embedding, 10))
 }
 ```
@@ -1621,6 +1659,7 @@ for (i in seq_along(sentence$tokens)) {
 
 ```{r}
 # Initialize Text Processing Tools ---------------------------
+library(flaiR)
 # Import Sentence class for text operations
 Sentence <- flair_data()$Sentence
 
@@ -1688,6 +1727,7 @@ glove_plot3D
 
 ```{r}
 # Initialize Embeddings -----------------------------
+library(flaiR)
 # Load embedding types from flaiR
 WordEmbeddings <- flair_embeddings()$WordEmbeddings
 FlairEmbeddings <- flair_embeddings()$FlairEmbeddings
@@ -1841,6 +1881,7 @@ Training text classification models requires a set of text documents (typically,
 
 ```{r}
 library(flaiR)
+flair_device("cpu")
 # load IMDB from flair_datasets module
 Corpus <- flair_data()$Corpus
 IMDB <- flair_datasets()$IMDB
@@ -1894,9 +1935,10 @@ classifier <- TextClassifier(document_embeddings,
 ```
 
 
-`$to` moves a classifier to a device. CPU is the default in this tutorial.
-On a Mac with a compatible PyTorch build, MPS is optional and must be checked
-before selecting it; the example below is not run during document builds.
+The setup chunk above selects CPU before loading embeddings and constructing
+the classifier. `$to` moves an existing classifier to another device. On a Mac
+with a compatible PyTorch build, the optional example below checks MPS
+availability and selects it for both Flair and the classifier.
 
 
 ```{r eval=FALSE, include=TRUE}
@@ -1954,8 +1996,8 @@ trainer <- ModelTrainer(classifier, corpus)
 trainer$train('classifier',
               learning_rate=0.1,
               mini_batch_size=32L,
-              # specifies how embeddings are stored in RAM, ie."cpu", "cuda", "gpu", "mps".
-              # embeddings_storage_mode = "mps",
+              # Cache modes: "none", "cpu", or "gpu" (keep on the current device).
+              # embeddings_storage_mode = "cpu",
               max_epochs=10L)
 ```
 
@@ -1970,6 +2012,8 @@ After training the text classification model, the resulting classifier will alre
 </div>
 
 ```{r}
+library(flaiR)
+flair_device("cpu")
 TextClassifier <- flair_models()$TextClassifier
 classifier <- TextClassifier$load('classifier/best-model.pt')
 ```
@@ -2010,6 +2054,7 @@ Here, we train a sentiment analysis model to categorize text. In this case, we a
 
 ```{r}
 library(flaiR)
+flair_device("cpu")
 WordEmbeddings <- flair_embeddings()$WordEmbeddings
 FlairEmbeddings <- flair_embeddings()$FlairEmbeddings
 DocumentRNNEmbeddings <- flair_embeddings()$DocumentRNNEmbeddings
@@ -2075,7 +2120,12 @@ For the sake of this example, setting max_epochs to 5. You might want to increas
 
 It is worth noting that the learning rate is a parameter that determines the step size at each iteration while moving towards a minimum of the loss function. A smaller learning rate could slow down the learning process, but it could lead to more precise convergence. `mini_batch_size` determines the number of samples that will be used to compute the gradient at each step. The 'L' in 32L is used in R to denote that the number is an integer.
 
-`patience` (aka early stop) is a hyper-parameter used in conjunction with early stopping to avoid overfitting. It determines the number of epochs the training process will tolerate without improvements before stopping the training. Setting max_epochs to 5 means the algorithm will make five passes through the dataset.
+`patience` controls learning-rate annealing in `ModelTrainer$train()`. After
+more than `patience` epochs without validation improvement, the scheduler
+multiplies the learning rate by `anneal_factor` (default `0.5`). Training ends
+when it reaches `max_epochs`, or earlier if the learning rate falls below
+`min_learning_rate`. Here, `max_epochs=5L` sets an upper limit of five passes
+through the training data.
 
 </div>
 
@@ -2110,6 +2160,7 @@ We use data from *The Temporal Focus of Campaign Communication (2022 JOP)* as an
 
 ```{r}
 library(flaiR)
+flair_device("cpu")
 ```
 
 
@@ -2319,6 +2370,7 @@ First, we need to load the flaiR package and prepare our model:
 
 ```{r}
 library(flaiR)
+flair_device("cpu")
 classifier <- flair_models()$TextClassifier$load('vignettes/inst/new-muller-campaign-communication/best-model.pt')
 ```
 
@@ -2390,7 +2442,10 @@ In this case study, we will demonstrate how to use the conText package alongside
 
 We will be following the example directly from [the conText documentation](https://prodriguezsosa.github.io/conText/) as this case study. It's important to note that results obtained using alternative embedding frameworks may deviate from the original implementation, and should be interpreted with caution. These comparative results are primarily intended for reference and educational use.
 
-First of all, when loading the conText package, you'll find three pre-loaded datasets: `cr_sample_corpus`, `cr_glove_subset`, and `cr_transform.` These datasets are used in the package's tutorial to demonstrate preprocessing steps. For this exercise, we only use `cr_sample_corpus` to explore other embedding frameworks, including:
+The conText package includes `cr_sample_corpus`, `cr_glove_subset`, and
+`cr_transform`. We use the corpus for the analysis, the vocabulary of
+`cr_glove_subset` to select words to embed, and the supplied GloVe vectors and
+transformation matrix as a baseline. We then compare that baseline with:
 
 </div>
 
@@ -2403,15 +2458,28 @@ First of all, when loading the conText package, you'll find three pre-loaded dat
 
 ## Build Document-Embedding-Matrix with Other Embedding Frameworks
 
-Install conText and its dependencies separately before opting into this section;
-the tutorial does not install or upgrade R packages during document builds.
+This section uses conText 3.0.0 or later. Install conText and its dependencies
+separately before running these examples; the tutorial does not install or
+upgrade R packages during document builds.
 
-```{r warning=FALSE, include=FALSE}
+```{r}
 library(conText)
 library(quanteda)
 library(dplyr)
 library(flaiR)
+
+if (utils::packageVersion("conText") < "3.0.0") {
+  stop("Update conText to version 3.0.0 or later before running this section.")
+}
+
+# Use the same inference setting for all four embedding models.
+run_inference <- FALSE
 ```
+
+The examples first compute point estimates. To also compute 95% jackknife
+confidence intervals and permutation p-values, set `run_inference <- TRUE`
+above and rerun all four model fits. Inference can take substantially longer,
+especially for the high-dimensional stacked embeddings.
 
 <u>**Step 1**</u> Tokenize Text with `quanteda` and `conText`
 
@@ -2454,7 +2522,7 @@ To facilitate the loading of different embedding types, I'll import the followin
 
 </div>
 
-```{r include=FALSE}
+```{r}
 # Load the flaiR library
 library(flaiR)
 
@@ -2465,7 +2533,7 @@ WordEmbeddings <- flair_embeddings()$WordEmbeddings
 Sentence <- flair_data()$Sentence
 
 # Initialize FastText embeddings trained on Common Crawl
-fasttext_embeddings <- WordEmbeddings('en-news')
+fasttext_embeddings <- WordEmbeddings('en-crawl')
 ```
 
 <div style="text-align: justify;">
@@ -2484,7 +2552,9 @@ fasttext_embeddings$embed(sentence)
 
 <div style="text-align: justify;">
 
-The `process_embeddings` function from flaiR extracts pre-embedded GloVe vectors from a sentence object and arranges them into a structured matrix. In this matrix, tokens are represented as rows, embedding dimensions as columns, and each row is labeled with its corresponding token text.
+The `process_embeddings` function from flaiR extracts the FastText vectors from
+the embedded sentence and arranges them into a matrix. Tokens are rows,
+embedding dimensions are columns, and each row is named with its token text.
 
 </div>
 
@@ -2508,7 +2578,7 @@ toks_fcm <- fcm(toks_nostop_feats,
                 count = "frequency",   
                 tri = FALSE)           
 
-# Transform pre-trained Glove embeddings using co-occurrence information
+# Transform the FastText embeddings using co-occurrence information
 ft_transform <- compute_transform(
     x = toks_fcm,                    
     pre_trained = fasttext_subset,        
@@ -2545,9 +2615,9 @@ ft_model <- conText(formula = immigration ~ party + gender,
                     transform = TRUE,
                     transform_matrix = ft_transform,
                     confidence_level = 0.95,
-                    permute = FALSE,
-                    jackknife = FALSE,
-                    num_permutations = 100,
+                    permute = run_inference,
+                    jackknife = run_inference,
+                    num_permutations = 100L,
                     window = 6,
                     case_insensitive = TRUE,
                     verbose = FALSE)
@@ -2680,10 +2750,10 @@ alc_model <- conText(formula = immigration ~ party + gender,
                      pre_trained = cr_glove_subset,
                      transform = TRUE,
                      transform_matrix = cr_transform,
-                     jackknife = TRUE,
+                     jackknife = run_inference,
                      confidence_level = 0.95,
-                     permute = TRUE,
-                     num_permutations = 100,
+                     permute = run_inference,
+                     num_permutations = 100L,
                      window = 6,
                      case_insensitive = TRUE,
                      verbose = FALSE)
@@ -2697,7 +2767,7 @@ To facilitate the loading of different embedding types, I'll import the followin
 
 </div>
 
-```{r include=FALSE}
+```{r}
 # Load the flaiR library
 library(flaiR)
 
@@ -2772,10 +2842,10 @@ st_model <- conText(formula = immigration ~ party + gender,
                     pre_trained = stacked_subset,
                     transform = TRUE,
                     transform_matrix = st_transform,
-                    jackknife = TRUE,
+                    jackknife = run_inference,
                     confidence_level = 0.95,
-                    permute = TRUE,
-                    num_permutations = 100,
+                    permute = run_inference,
+                    num_permutations = 100L,
                     window = 6,
                     case_insensitive = TRUE,
                     verbose = FALSE)
@@ -2831,16 +2901,16 @@ bt_model <- conText(formula = immigration ~ party + gender,
                     pre_trained = bert_subset,
                     transform = TRUE,
                     transform_matrix = bt_transform,
-                    jackknife = TRUE,
+                    jackknife = run_inference,
                     confidence_level = 0.95,
-                    permute = TRUE,
-                    num_permutations = 100,
+                    permute = run_inference,
+                    num_permutations = 100L,
                     window = 6,
                     case_insensitive = TRUE,
                     verbose = FALSE)
 ```
 
-### Comparision of Different Embedding Approaches
+### Comparison of Different Embedding Approaches
 
 <div style="text-align: justify;">
 
@@ -2855,34 +2925,47 @@ These context-based approaches stand in stark contrast to GloVe's methodology, w
 </div>
 
 
-```{r echo=FALSE, message = TRUE, warning = TRUE, out.width="95%"}
+conText 3.0 reports both original and deflated estimates. The plot below uses
+`normed.estimate.deflated`, which is also the estimate used for its jackknife
+confidence intervals. Error bars are added only when `run_inference` was
+enabled for all four fits; the default plot shows point estimates.
+
+```{r message = TRUE, warning = TRUE, out.width="95%"}
 
 st <- as.data.frame(st_model@normed_coefficients)
 st["model"] <- "Flair Stacked Embeddings"
 ft <- as.data.frame(ft_model@normed_coefficients)
-ft["model"] <- "FastTest"
+ft["model"] <- "FastText"
 bt <- as.data.frame(bt_model@normed_coefficients)
 bt["model"] <- "BERT"
 ac <- as.data.frame(alc_model@normed_coefficients)
-ac["model"] <- "Glove"
+ac["model"] <- "GloVe"
 
-merged_df <- rbind(st,ft,bt,ac)
+merged_df <- dplyr::bind_rows(st, ft, bt, ac)
 
 library(ggplot2)
 # Create a faceted plot comparing different embedding results in a 2x2 grid
-ggplot(merged_df, aes(x = coefficient, y = normed.estimate)) +
- geom_errorbar(aes(ymin = lower.ci, ymax = upper.ci), width = 0.2) +
+comparison_plot <- ggplot(merged_df,
+                          aes(x = coefficient, y = normed.estimate.deflated)) +
  geom_point(size = 3) +
  # Add reference line at y=0
  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
  theme_minimal() +
  labs(
-   title = "Estimated Coefficients with 95% CIs",
+   title = if (run_inference) "Estimated Coefficients with 95% Jackknife CIs" else
+     "Estimated Coefficients (Point Estimates)",
    x = "",
    y = "Normalized Estimate"
  ) +
  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
  facet_wrap(~model, nrow = 2, ncol = 2, scales = "free_y")
+
+if (run_inference) {
+  comparison_plot <- comparison_plot +
+    geom_errorbar(aes(ymin = lower.ci, ymax = upper.ci), width = 0.2)
+}
+
+comparison_plot
 ```
 
 &nbsp;
