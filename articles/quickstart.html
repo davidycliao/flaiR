@@ -278,8 +278,8 @@ fallback.</p>
 </tbody>
 </table>
 <p>Native Windows ARM64, Alpine/musl, CUDA execution and the minimum R
-version are outside the current runtime checks. See the <a href="https://davidycliao.github.io/flaiR/#tested-environments">tested
-environments</a> for CI and local validation scope.</p>
+version are outside the current runtime checks. See <a href="#tested-environments-and-help">Tested environments and help</a>
+for CI and local validation scope.</p>
 <p>On macOS or Linux, with Python 3.11 already available:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">python3.11</span> <span class="at">-m</span> venv .venv-flair</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="ex">.venv-flair/bin/python</span> <span class="at">-m</span> pip install <span class="at">-r</span> inst/python/requirements.txt</span>
@@ -368,9 +368,9 @@ running.</p>
 the host architecture, including native ARM64 on Apple Silicon. To
 select a target, add <code>--platform linux/amd64</code> or
 <code>--platform linux/arm64</code> to the build command.</p>
-<p>Open <a href="http://localhost:8787" class="external-link">http://localhost:8787</a> and
-log in as <code>rstudio</code> with the password supplied above. Model
-files are downloaded when first requested.</p>
+<p>Open <code>http://localhost:8787</code> and log in as
+<code>rstudio</code> with the password supplied above. Model files are
+downloaded when first requested.</p>
 </div>
 <div class="section level3">
 <h3 id="section"> <a class="anchor" aria-label="anchor" href="#section"></a>
@@ -704,9 +704,8 @@ optional; the Docker setup uses CPU PyTorch.</p>
 <p>If port 8787 is already in use, choose another host port and a
 different container name. Set your own password:</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">-d</span> <span class="at">-p</span> 127.0.0.1:8788:8787 <span class="at">-e</span> PASSWORD=choose-a-password <span class="at">--name</span> flair-rstudio-alt flair-rstudio</span></code></pre></div>
-<p>Then open <a href="http://localhost:8788" class="external-link">http://localhost:8788</a>.
-The default local build uses the host architecture; use
-<code>--platform linux/amd64</code> or
+<p>Then open <code>http://localhost:8788</code>. The default local build
+uses the host architecture; use <code>--platform linux/amd64</code> or
 <code>--platform linux/arm64</code> only when selecting a specific
 target. Pretrained model files are downloaded when requested and are not
 included in the image.</p>
@@ -714,10 +713,35 @@ included in the image.</p>
 <div class="section level3">
 <h3 id="tested-environments-and-help">Tested environments and help<a class="anchor" aria-label="anchor" href="#tested-environments-and-help"></a>
 </h3>
-<p>See the <a href="https://davidycliao.github.io/flaiR/#tested-environments">tested
-environments</a> for the installation checks completed on each platform
-and their limitations. Dependency resolution, emulated execution, and
-native execution provide different levels of verification.</p>
+<p>The <a href="https://github.com/davidycliao/flaiR/actions/workflows/python-dependencies.yml?query=branch%3Adevelop" class="external-link">dependency
+workflow</a> checks eight modern combinations (Python 3.11/3.12 on Linux
+x64/ARM64, Windows x64 and macOS ARM64), ten legacy combinations (Python
+3.9/3.10 on Linux x64, Windows x64 and macOS ARM64, plus Python 3.9–3.12
+on macOS Intel), and five R-only jobs (R release on Linux x64, Windows
+x64, macOS ARM64 and macOS Intel, plus R oldrel-1 on Linux x64). Each
+R-only job checks both profiles in separate fresh processes. Runtime
+checks tokenize, split sentences and convert embeddings without
+requesting pretrained models.</p>
+<p>Local modern checks on <strong>2026-12-13</strong> used native macOS
+ARM64, R 4.4.1 and reticulate 1.45, including NumPy 2.4.6, spaCy 3.8.7,
+Thinc 8.3.6 and sentence-transformers 5.0. Tiny local BERT and Flair
+checkpoints, Gensim word embeddings, CPU/MPS tensors and tensors with
+gradients passed Python/R checks. No pretrained model was downloaded or
+trained for those checks.</p>
+<p>The earlier <a href="https://github.com/davidycliao/flaiR/actions/runs/49076229386" class="external-link">legacy
+CI run</a> passed all sixteen Python/R combinations across Linux x64,
+Windows x64 and both Mac architectures, plus four R-only jobs.
+Additional legacy checks covered native Mac ARM Python 3.9–3.12, Conda,
+managed environments, Intel Python under Rosetta, and Linux x64/ARM64
+Docker. Rosetta checks used ARM R only for native ARM Python; Intel R
+integration was verified by CI.</p>
+<p>Dependency resolution, emulated execution, and native execution
+provide different levels of verification. Dependency resolution and core
+wheel availability are checked separately from runtime execution. CUDA
+execution, native Windows ARM64, Alpine/musl, macOS before 14 and the
+minimum R/reticulate versions have no local runtime coverage. The legacy
+profile preserves older macOS dependency bounds, but actual wheel
+availability still depends on the OS version.</p>
 <p>If a problem persists, include the message and selected Python path
 from <code><a href="../reference/check_flairenv.html">check_flairenv()</a></code> when opening a <a href="https://github.com/davidycliao/flaiR/issues" class="external-link">GitHub issue</a>. You
 can also ask questions in the <a href="https://github.com/davidycliao/flaiR/discussions" class="external-link">discussion
@@ -733,7 +757,7 @@ forum</a>.</p>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

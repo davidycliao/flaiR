@@ -100,11 +100,17 @@ data for the given texts.</p>
 
 
 <dt id="arg-tagger">tagger<a class="anchor" aria-label="anchor" href="#arg-tagger"></a></dt>
-<dd><p>A tagger object (default is NULL).</p></dd>
+<dd><p>A tagger object (default is NULL), for example from
+<code><a href="load_tagger_pos.html">load_tagger_pos()</a></code>. Load it once and pass it in when you call <code>get_pos()</code>
+repeatedly.</p></dd>
 
 
 <dt id="arg-language">language<a class="anchor" aria-label="anchor" href="#arg-language"></a></dt>
-<dd><p>The language of the texts (default is NULL).</p></dd>
+<dd><p>The name of the Flair POS model to load when <code>tagger</code> is
+NULL, for example "pos", "pos-fast", "upos", "upos-fast" or "de-pos". It is
+passed to <code><a href="load_tagger_pos.html">load_tagger_pos()</a></code>, so it must be a Flair model name, not a
+language code such as "en". If NULL (the default), "pos-fast" is used.
+Ignored, with a warning, when <code>tagger</code> is supplied.</p></dd>
 
 
 <dt id="arg-show-text-id">show.text_id<a class="anchor" aria-label="anchor" href="#arg-show-text-id"></a></dt>
@@ -127,8 +133,8 @@ Default is FALSE.</p></dd>
 <dd><p>The document identifier corresponding to each text.</p></dd>
 
 <dt><code>token_id</code></dt>
-<dd><p>The token number in the original text,
-indicating the position of the token.</p></dd>
+<dd><p>The position of the token in the tokenized text,
+counted from 0: the first token of each text has <code>token_id</code> 0.</p></dd>
 
 <dt><code>text_id</code></dt>
 <dd><p>The actual text input, or NA when <code>show.text_id = FALSE</code>.</p></dd>
@@ -143,10 +149,13 @@ the Flair library.</p></dd>
 
 <dt><code>score</code></dt>
 <dd><p>A confidence score (numeric) for the
-assigned POS tag.</p></dd>
+assigned POS tag, at full precision.</p></dd>
 
 
-</dl></div>
+</dl><p>Texts that are NA, empty or yield no tags give one row in which
+<code>token_id</code>, <code>token</code>, <code>tag</code> and <code>score</code> are NA; these columns keep the same
+types as in other rows. Texts whose <code>doc_id</code> is NA are still tagged.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -169,7 +178,7 @@ assigned POS tag.</p></dd>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

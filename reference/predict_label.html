@@ -82,7 +82,10 @@
 
 
 <dl><dt id="arg-text">text<a class="anchor" aria-label="anchor" href="#arg-text"></a></dt>
-<dd><p>A character string containing the text to be labeled</p></dd>
+<dd><p>A single character string containing the text to be labeled.
+A character vector with more than one element is an error; to label
+several texts, call <code>predict_label()</code> once per text (for example with
+<code><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply()</a></code>).</p></dd>
 
 
 <dt id="arg-classifier">classifier<a class="anchor" aria-label="anchor" href="#arg-classifier"></a></dt>
@@ -111,13 +114,18 @@
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
 <span><span class="co"># Example 1: Using text input</span></span>
-<span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TextClassifier</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'stance-classifier'</span><span class="op">)</span></span>
+<span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TextClassifier</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'sentiment'</span><span class="op">)</span></span>
 <span><span class="va">result1</span> <span class="op">&lt;-</span> <span class="fu">predict_label</span><span class="op">(</span></span>
 <span>  text <span class="op">=</span> <span class="st">"I strongly support this policy"</span>,</span>
 <span>  classifier <span class="op">=</span> <span class="va">classifier</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Several texts: one call per text</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"I love it."</span>, <span class="st">"I hate it."</span><span class="op">)</span>, <span class="va">predict_label</span>,</span>
+<span>                  classifier <span class="op">=</span> <span class="va">classifier</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># Example 2: Using pre-created and tagged sentence</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">sent</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">"I love Berlin and New York."</span><span class="op">)</span></span>
 <span><span class="va">tagger</span> <span class="op">&lt;-</span> <span class="fu"><a href="flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">SequenceTagger</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'pos'</span><span class="op">)</span></span>
 <span><span class="va">tagger</span><span class="op">$</span><span class="fu">predict</span><span class="op">(</span><span class="va">sent</span><span class="op">)</span></span>
@@ -138,7 +146,7 @@
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

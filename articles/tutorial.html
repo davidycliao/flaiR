@@ -500,7 +500,7 @@ version, updated data splits, or current dependencies.</small>
 <div style="text-align: justify;">
 <p>Below, we use data from the article <a href="https://www.google.com/url?sa=t&amp;rct=j&amp;q=&amp;esrc=s&amp;source=web&amp;cd=&amp;ved=2ahUKEwjz_bS3p5KCAxWEWEEAHcuVAi4QFnoECA8QAQ&amp;url=https%3A%2F%2Fwww.journals.uchicago.edu%2Fdoi%2Ffull%2F10.1086%2F715165&amp;usg=AOvVaw3f_J3sXTrym2ZR64pF3ZtN&amp;opi=89978449" class="external-link"><em>The
 Temporal Focus of Campaign Communication</em></a> by <a href="https://muellerstefan.net" class="external-link">Stefan Muller</a>, published in the
-<em>Journal of Politics</em> in 2020, as an example.</p>
+<em>Journal of Politics</em> in 2022, as an example.</p>
 <p>First, we vectorize the <code>cc_muller$text</code> using the
 Sentence function to transform it into a list object. Then, we reformat
 <code>cc_muller$class_pro_retro</code> as a factor. It’s essential to
@@ -1400,9 +1400,10 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; ========================================</span></span></code></pre>
 </div>
 <div style="text-align: justify;">
-<p>This example uses the default CPU device. It does not enable MPS
-acceleration. Other pretrained models can be selected using the model
-IDs in the Flair documentation.</p>
+<p>This example follows the tagger’s device. Flair selects the first
+available CUDA GPU by default, or the CPU when CUDA is unavailable. It
+does not select MPS automatically. Other pretrained models can be
+selected using the model IDs in the Flair documentation.</p>
 </div>
 <p>Now I’m ready to process the text:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
@@ -1629,6 +1630,11 @@ compact models.</p>
 </ul>
 <p>Downloaded models are cached and reused. This example does not clear
 existing model caches.</p>
+<p>When reading a tensor into R, use
+<code>$detach()$cpu()$numpy()</code> to detach it from the gradient
+graph and copy it to host memory before conversion. This also works when
+the model runs on a GPU. <code><a href="../reference/process_embeddings.html">process_embeddings()</a></code> performs this
+conversion for all tokens in a sentence.</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span></span>
@@ -1651,51 +1657,16 @@ existing model caches.</p>
 <span><span class="va">embedding</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Print embeddings </span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">token</span> <span class="op">&lt;-</span> <span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nWord:"</span>, <span class="va">token</span><span class="op">$</span><span class="va">text</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span>    </span>
-<span>    <span class="co"># Convert embedding to R vector and print</span></span>
-<span>    <span class="co"># Python index starts from 0, so use i-1</span></span>
-<span>    <span class="va">embedding_vector</span> <span class="op">&lt;-</span> <span class="va">sentence</span><span class="op">[</span><span class="va">i</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="co"># Detach and copy to the CPU before converting to an R vector.</span></span>
+<span>    <span class="va">embedding_vector</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">token</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Embedding shape:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">embedding_vector</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"First 5 values:"</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">embedding_vector</span>, <span class="fl">5</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"-------------------\n"</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[5]: "The grass is green ."</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Word: The </span></span>
-<span><span class="co">#&gt; Embedding shape: 100 </span></span>
-<span><span class="co">#&gt; First 5 values: -0.585645 0.55233 -0.335385 -0.117119 -0.3433 </span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Word: grass </span></span>
-<span><span class="co">#&gt; Embedding shape: 100 </span></span>
-<span><span class="co">#&gt; First 5 values: 0.370427 -0.717806 -0.489089 0.384228 0.68443 </span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Word: is </span></span>
-<span><span class="co">#&gt; Embedding shape: 100 </span></span>
-<span><span class="co">#&gt; First 5 values: -0.186592 0.52804 -1.011618 0.416936 -0.166446 </span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Word: green </span></span>
-<span><span class="co">#&gt; Embedding shape: 100 </span></span>
-<span><span class="co">#&gt; First 5 values: -0.075467 -0.874228 0.20425 1.061623 -0.246111 </span></span>
-<span><span class="co">#&gt; -------------------</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Word: . </span></span>
-<span><span class="co">#&gt; Embedding shape: 100 </span></span>
-<span><span class="co">#&gt; First 5 values: -0.214652 0.212236 -0.607079 0.512853 -0.325556 </span></span>
-<span><span class="co">#&gt; -------------------</span></span></code></pre>
-</div>
 <p>More information can be found on the <a href="https://nlp.h-its.org/bpemb/" class="external-link">byte pair embeddings</a> web page.
 <code>BytePairEmbeddings</code> also have a multilingual model capable
 of embedding any word in any language. You can instantiate it with:</p>
@@ -2031,7 +2002,8 @@ Depending on the task, we also recommend adding standard word embeddings
 into the mix. So, our recommended <code>StackedEmbedding</code> for most
 English tasks is:</p>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
 <span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span></span>
 <span><span class="va">StackedEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">StackedEmbeddings</span></span>
 <span></span>
@@ -2097,23 +2069,16 @@ al. (2019)</a>.</p>
 any other embedding:</p>
 <div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># initiate embedding from Flair NLP</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="va">PooledFlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">PooledFlairEmbeddings</span></span>
 <span><span class="va">flair_embedding_forward</span> <span class="op">&lt;-</span> <span class="fu">PooledFlairEmbeddings</span><span class="op">(</span><span class="st">'news-forward'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># create a sentence object</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green .'</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># embed words in sentence</span></span>
 <span><span class="va">flair_embedding_forward</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[5]: "The grass is green ."</span></span></code></pre>
-</div>
 <p>Note that while we get some of our best results with
 <code>PooledFlairEmbeddings</code> they are very ineffective memory-wise
 since they keep past embeddings of all words in memory. In many cases,
@@ -2179,19 +2144,12 @@ search for models to use.</p>
 sentence), simply use the <a href="#embedding-documents-with-transformers"><code>TransformerDocumentEmbeddings</code></a>
 instead:</p>
 <div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">TransformerDocumentEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerDocumentEmbeddings</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">TransformerDocumentEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerDocumentEmbeddings</span></span>
 <span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="fu">TransformerDocumentEmbeddings</span><span class="op">(</span><span class="st">'roberta-base'</span><span class="op">)</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green.'</span><span class="op">)</span></span>
 <span><span class="va">embedding</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[5]: "The grass is green."</span></span></code></pre>
-</div>
 </div>
 </div>
 <div class="section level4">
@@ -2269,10 +2227,10 @@ limit</td>
 own defaults: <code>layers = "all"</code>,
 <code>subtoken_pooling = "mean"</code>, <code>fine_tune = FALSE</code>,
 <code>allow_long_sentences = TRUE</code>, and
-<code>use_context = FALSE</code>. They do not expose
-<code>layer_mean</code>; use the Python class directly to set that
-option. The legacy <code>memory_efficient</code> argument in these R
-helpers is deprecated and ignored.</p>
+<code>use_context = FALSE</code>. Further constructor arguments,
+including <code>layer_mean</code>, can be passed through
+<code>...</code>. The legacy <code>memory_efficient</code> argument in
+these R helpers is deprecated and ignored.</p>
 <p>Set <code>fine_tune = FALSE</code> explicitly when you want fixed
 transformer features.</p>
 </div>
@@ -2288,7 +2246,8 @@ four layers, <code>"-1"</code> selects the last layer, and
 <code>layer_mean = FALSE</code>, their vectors are concatenated, so
 selecting more layers increases the embedding length.</p>
 <div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">TransformerWordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerWordEmbeddings</span></span>
 <span><span class="va">sentence</span> <span class="op">=</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green.'</span><span class="op">)</span></span>
 <span></span>
@@ -2298,16 +2257,6 @@ selecting more layers increases the embedding length.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">size</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sentence</span><span class="op">$</span><span class="fu">clear_embeddings</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[5]: "The grass is green."</span></span>
-<span><span class="co">#&gt; torch.Size([768])</span></span></code></pre>
-</div>
 <div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green.'</span><span class="op">)</span></span>
 <span></span>
@@ -2418,19 +2367,13 @@ embeddings is calculated and used</li>
 constructor:</p>
 <div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># use first and last subtoken for each word</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span><span class="va">TransformerWordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerWordEmbeddings</span></span>
+<span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green.'</span><span class="op">)</span></span>
 <span><span class="va">embeddings</span> <span class="op">=</span> <span class="fu">TransformerWordEmbeddings</span><span class="op">(</span><span class="st">'bert-base-uncased'</span>, subtoken_pooling<span class="op">=</span><span class="st">'first_last'</span><span class="op">)</span></span>
 <span><span class="va">embeddings</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">size</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[5]: "The grass is green."</span></span>
-<span><span class="co">#&gt; torch.Size([9984])</span></span></code></pre>
-</div>
 </div>
 </div>
 <div class="section level4">
@@ -2444,6 +2387,9 @@ default differs between the direct word and document classes, as shown
 in the table above:</p>
 <div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># initiate embedding from transformer. This model will be downloaded from Flair NLP huggingface.</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span><span class="va">TransformerWordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerWordEmbeddings</span></span>
 <span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu">TransformerWordEmbeddings</span><span class="op">(</span><span class="st">'bert-base-uncased'</span>, layers<span class="op">=</span><span class="st">"all"</span>, layer_mean<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># create a sentence object</span></span>
@@ -2458,27 +2404,27 @@ in the table above:</p>
 <h3 id="fine-tuneable-or-not">Fine-tuneable or Not<a class="anchor" aria-label="anchor" href="#fine-tuneable-or-not"></a>
 </h3>
 <div style="text-align: justify">
-<p>To fine-tune transformer embeddings, set
-<code>fine_tune = TRUE</code> when creating them; this is already the
-default for the direct Python classes in Flair 0.15.1. Using
-<code>layers = "-1"</code> selects the topmost layer for this
-example.</p>
+<p>To allow transformer weights to update during training, set
+<code>fine_tune = TRUE</code>; this is already the default for the
+direct Python classes in Flair 0.15.1. New embeddings start in
+evaluation mode, so a direct <code><a href="https://rdrr.io/r/stats/embed.html" class="external-link">embed()</a></code> call does not create a
+gradient graph. Using <code>layers = "-1"</code> selects the topmost
+layer:</p>
 <div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># use first and last subtoken for each word</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green.'</span><span class="op">)</span></span>
 <span><span class="va">TransformerWordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerWordEmbeddings</span></span>
 <span><span class="va">embeddings</span> <span class="op">&lt;-</span> <span class="fu">TransformerWordEmbeddings</span><span class="op">(</span><span class="st">'bert-base-uncased'</span>, fine_tune<span class="op">=</span><span class="cn">TRUE</span>, layers<span class="op">=</span><span class="st">'-1'</span><span class="op">)</span></span>
 <span><span class="va">embeddings</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[9]: "The Oktoberfest is the world's largest Volksfest ."</span></span></code></pre>
-</div>
-<p>This will print a tensor that now has a gradient function and can be
-fine-tuned if you use it in a training routine.</p>
+<p>The tensor printed below has no gradient function in evaluation mode.
+A Flair training routine switches the model to training mode; with
+<code>fine_tune = TRUE</code>, subsequent forward passes then track
+gradients. For manual exploration, call <code>embeddings$train()</code>
+before embedding a fresh sentence, and return to evaluation mode with
+<code>embeddings$eval()</code> afterwards. Training mode alone does not
+update weights; that also requires a loss, backpropagation and an
+optimizer step.</p>
 <div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">)</span></span></code></pre></div>
 <div class="historical-output">
@@ -2642,10 +2588,6 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt;          7.7359e-01,  2.5238e-01,  2.5732e-02,  1.7694e-01,  9.4648e-02,</span></span>
 <span><span class="co">#&gt;          2.6886e-01,  9.3711e-01, -8.3930e-02])</span></span></code></pre>
 </div>
-<!-- ```python -->
-<!-- tensor([-0.0323, -0.3904, -1.1946,  ...,  0.1305, -0.1365, -0.4323], -->
-<!--        device='cuda:0', grad_fn=<CatBackward>) -->
-<!-- ``` -->
 </div>
 <p><strong>More Models</strong></p>
 <div style="text-align: justify">
@@ -2699,108 +2641,8 @@ PyTorch vectors of dimensionality 100.</p>
 <code class="sourceCode R"><span><span class="co"># view embedded tokens.</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">token</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">[</span><span class="va">token</span><span class="op">]</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">[</span><span class="va">token</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">[</span><span class="va">token</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; Token[0]: "The"</span></span>
-<span><span class="co">#&gt;   [1] -0.038194 -0.244870  0.728120 -0.399610  0.083172  0.043953</span></span>
-<span><span class="co">#&gt;   [7] -0.391410  0.334400 -0.575450  0.087459  0.287870 -0.067310</span></span>
-<span><span class="co">#&gt;  [13]  0.309060 -0.263840 -0.132310 -0.207570  0.333950 -0.338480</span></span>
-<span><span class="co">#&gt;  [19] -0.317430 -0.483360  0.146400 -0.373040  0.345770  0.052041</span></span>
-<span><span class="co">#&gt;  [25]  0.449460 -0.469710  0.026280 -0.541550 -0.155180 -0.141070</span></span>
-<span><span class="co">#&gt;  [31] -0.039722  0.282770  0.143930  0.234640 -0.310210  0.086173</span></span>
-<span><span class="co">#&gt;  [37]  0.203970  0.526240  0.171640 -0.082378 -0.717870 -0.415310</span></span>
-<span><span class="co">#&gt;  [43]  0.203350 -0.127630  0.413670  0.551870  0.579080 -0.334770</span></span>
-<span><span class="co">#&gt;  [49] -0.365590 -0.548570 -0.062892  0.265840  0.302050  0.997750</span></span>
-<span><span class="co">#&gt;  [55] -0.804810 -3.024300  0.012540 -0.369420  2.216700  0.722010</span></span>
-<span><span class="co">#&gt;  [61] -0.249780  0.921360  0.034514  0.467450  1.107900 -0.193580</span></span>
-<span><span class="co">#&gt;  [67] -0.074575  0.233530 -0.052062 -0.220440  0.057162 -0.158060</span></span>
-<span><span class="co">#&gt;  [73] -0.307980 -0.416250  0.379720  0.150060 -0.532120 -0.205500</span></span>
-<span><span class="co">#&gt;  [79] -1.252600  0.071624  0.705650  0.497440 -0.420630  0.261480</span></span>
-<span><span class="co">#&gt;  [85] -1.538000 -0.302230 -0.073438 -0.283120  0.371040 -0.252170</span></span>
-<span><span class="co">#&gt;  [91]  0.016215 -0.017099 -0.389840  0.874240 -0.725690 -0.510580</span></span>
-<span><span class="co">#&gt;  [97] -0.520280 -0.145900  0.827800  0.270620</span></span>
-<span><span class="co">#&gt; Token[1]: "grass"</span></span>
-<span><span class="co">#&gt;   [1] -0.8135300  0.9404200 -0.2404800 -0.1350100  0.0556780  0.3362500</span></span>
-<span><span class="co">#&gt;   [7]  0.0802090 -0.1014800 -0.5477600 -0.3536500  0.0733820  0.2586800</span></span>
-<span><span class="co">#&gt;  [13]  0.1986600 -0.1432800  0.2507000  0.4281400  0.1949800  0.5345600</span></span>
-<span><span class="co">#&gt;  [19]  0.7424100  0.0578160 -0.3178100  0.9435900  0.8145000 -0.0823750</span></span>
-<span><span class="co">#&gt;  [25]  0.6165800  0.7284400 -0.3262300 -1.3641000  0.1232000  0.5372800</span></span>
-<span><span class="co">#&gt;  [31] -0.5122800  0.0245900  1.0822001 -0.2295900  0.6038500  0.5541500</span></span>
-<span><span class="co">#&gt;  [37] -0.9609900  0.4803300  0.0022260  0.5591300 -0.1636500 -0.8468100</span></span>
-<span><span class="co">#&gt;  [43]  0.0740790 -0.6215700  0.0259670 -0.5162100 -0.0524620 -0.1417700</span></span>
-<span><span class="co">#&gt;  [49] -0.0161230 -0.4971900 -0.5534500 -0.4037100  0.5095600  1.0276000</span></span>
-<span><span class="co">#&gt;  [55] -0.0840000 -1.1179000  0.3225700  0.4928100  0.9487600  0.2040300</span></span>
-<span><span class="co">#&gt;  [61]  0.5388300  0.8397200 -0.0688830  0.3136100  1.0450000 -0.2266900</span></span>
-<span><span class="co">#&gt;  [67] -0.0896010 -0.6427100  0.6442900 -1.1001000 -0.0095814  0.2668200</span></span>
-<span><span class="co">#&gt;  [73] -0.3230200 -0.6065200  0.0479150 -0.1663700  0.8571200  0.2335500</span></span>
-<span><span class="co">#&gt;  [79]  0.2539500  1.2546000  0.5471600 -0.1979600 -0.7186300  0.2076000</span></span>
-<span><span class="co">#&gt;  [85] -0.2587500 -0.3649900  0.0834360  0.6931700  0.1573700  1.0931000</span></span>
-<span><span class="co">#&gt;  [91]  0.0912950 -1.3773000 -0.2717000  0.7070800  0.1872000 -0.3307200</span></span>
-<span><span class="co">#&gt;  [97] -0.2835900  0.1029600  1.2228000  0.8374100</span></span>
-<span><span class="co">#&gt; Token[2]: "is"</span></span>
-<span><span class="co">#&gt;   [1] -0.5426400  0.4147600  1.0322000 -0.4024400  0.4669100  0.2181600</span></span>
-<span><span class="co">#&gt;   [7] -0.0748640  0.4733200  0.0809960 -0.2207900 -0.1280800 -0.1144000</span></span>
-<span><span class="co">#&gt;  [13]  0.5089100  0.1156800  0.0282110 -0.3628000  0.4382300  0.0475110</span></span>
-<span><span class="co">#&gt;  [19]  0.2028200  0.4985700 -0.1006800  0.1326900  0.1697200  0.1165300</span></span>
-<span><span class="co">#&gt;  [25]  0.3135500  0.2571300  0.0927830 -0.5682600 -0.5297500 -0.0514560</span></span>
-<span><span class="co">#&gt;  [31] -0.6732600  0.9253300  0.2693000  0.2273400  0.6636500  0.2622100</span></span>
-<span><span class="co">#&gt;  [37]  0.1971900  0.2609000  0.1877400 -0.3454000 -0.4263500  0.1397500</span></span>
-<span><span class="co">#&gt;  [43]  0.5633800 -0.5690700  0.1239800 -0.1289400  0.7248400 -0.2610500</span></span>
-<span><span class="co">#&gt;  [49] -0.2631400 -0.4360500  0.0789080 -0.8414600  0.5159500  1.3997000</span></span>
-<span><span class="co">#&gt;  [55] -0.7646000 -3.1452999 -0.2920200 -0.3124700  1.5129000  0.5243500</span></span>
-<span><span class="co">#&gt;  [61]  0.2145600  0.4245200 -0.0884110 -0.1780500  1.1876000  0.1057900</span></span>
-<span><span class="co">#&gt;  [67]  0.7657100  0.2191400  0.3582400 -0.1163600  0.0932610 -0.6248300</span></span>
-<span><span class="co">#&gt;  [73] -0.2189800  0.2179600  0.7405600 -0.4373500  0.1434300  0.1471900</span></span>
-<span><span class="co">#&gt;  [79] -1.1605000 -0.0505080  0.1267700 -0.0143950 -0.9867600 -0.0912970</span></span>
-<span><span class="co">#&gt;  [85] -1.2054000 -0.1197400  0.0478470 -0.5400100  0.5245700 -0.7096300</span></span>
-<span><span class="co">#&gt;  [91] -0.3252800 -0.1346000 -0.4131400  0.3343500 -0.0072412  0.3225300</span></span>
-<span><span class="co">#&gt;  [97] -0.0442190 -1.2969000  0.7621700  0.4634900</span></span>
-<span><span class="co">#&gt; Token[3]: "green"</span></span>
-<span><span class="co">#&gt;   [1] -0.67907000  0.34908000 -0.23984000 -0.99651998  0.73782003</span></span>
-<span><span class="co">#&gt;   [6] -0.00065911  0.28009999  0.01728700 -0.36063001  0.03695500</span></span>
-<span><span class="co">#&gt;  [11] -0.40395001  0.02409200  0.28957999  0.40496999  0.69992000</span></span>
-<span><span class="co">#&gt;  [16]  0.25268999  0.80350000  0.04937000  0.15561999 -0.00632860</span></span>
-<span><span class="co">#&gt;  [21] -0.29414001  0.14727999  0.18977000 -0.51791000  0.36985999</span></span>
-<span><span class="co">#&gt;  [26]  0.74581999  0.08268900 -0.72601002 -0.40939000 -0.09782200</span></span>
-<span><span class="co">#&gt;  [31] -0.14095999  0.71121001  0.61932999 -0.25014001  0.42250001</span></span>
-<span><span class="co">#&gt;  [36]  0.48458001 -0.51915002  0.77125001  0.36684999  0.49652001</span></span>
-<span><span class="co">#&gt;  [41] -0.04129800 -1.46829998  0.20038000  0.18591000  0.04986000</span></span>
-<span><span class="co">#&gt;  [46] -0.17523000 -0.35528001  0.94152999 -0.11898000 -0.51902997</span></span>
-<span><span class="co">#&gt;  [51] -0.01188700 -0.39186001 -0.17478999  0.93450999 -0.58930999</span></span>
-<span><span class="co">#&gt;  [56] -2.77010012  0.34522000  0.86532998  1.08080006 -0.10291000</span></span>
-<span><span class="co">#&gt;  [61] -0.09122000  0.55092001 -0.39473000  0.53675997  1.03830004</span></span>
-<span><span class="co">#&gt;  [66] -0.40658000  0.24590001 -0.26797000 -0.26036000 -0.14150999</span></span>
-<span><span class="co">#&gt;  [71] -0.12022000  0.16234000 -0.74320000 -0.64727998  0.04713300</span></span>
-<span><span class="co">#&gt;  [76]  0.51642001  0.19898000  0.23919000  0.12549999  0.22471000</span></span>
-<span><span class="co">#&gt;  [81]  0.82612997  0.07832800 -0.57020003  0.02393400 -0.15410000</span></span>
-<span><span class="co">#&gt;  [86] -0.25738999  0.41262001 -0.46967000  0.87914002  0.72628999</span></span>
-<span><span class="co">#&gt;  [91]  0.05386200 -1.15750003 -0.47835001  0.20139000 -1.00510001</span></span>
-<span><span class="co">#&gt;  [96]  0.11515000 -0.96609002  0.12960000  0.18388000 -0.03038300</span></span>
-<span><span class="co">#&gt; Token[4]: "."</span></span>
-<span><span class="co">#&gt;   [1] -0.3397900  0.2094100  0.4634800 -0.6479200 -0.3837700  0.0380340</span></span>
-<span><span class="co">#&gt;   [7]  0.1712700  0.1597800  0.4661900 -0.0191690  0.4147900 -0.3434900</span></span>
-<span><span class="co">#&gt;  [13]  0.2687200  0.0446400  0.4213100 -0.4103200  0.1545900  0.0222390</span></span>
-<span><span class="co">#&gt;  [19] -0.6465300  0.2525600  0.0431360 -0.1944500  0.4651600  0.4565100</span></span>
-<span><span class="co">#&gt;  [25]  0.6858800  0.0912950  0.2187500 -0.7035100  0.1678500 -0.3507900</span></span>
-<span><span class="co">#&gt;  [31] -0.1263400  0.6638400 -0.2582000  0.0365420 -0.1360500  0.4025300</span></span>
-<span><span class="co">#&gt;  [37]  0.1428900  0.3813200 -0.1228300 -0.4588600 -0.2528200 -0.3043200</span></span>
-<span><span class="co">#&gt;  [43] -0.1121500 -0.2618200 -0.2248200 -0.4455400  0.2991000 -0.8561200</span></span>
-<span><span class="co">#&gt;  [49] -0.1450300 -0.4908600  0.0082973 -0.1749100  0.2752400  1.4401000</span></span>
-<span><span class="co">#&gt;  [55] -0.2123900 -2.8434999 -0.2795800 -0.4572200  1.6386000  0.7880800</span></span>
-<span><span class="co">#&gt;  [61] -0.5526200  0.6500000  0.0864260  0.3901200  1.0632000 -0.3537900</span></span>
-<span><span class="co">#&gt;  [67]  0.4832800  0.3460000  0.8417400  0.0987070 -0.2421300 -0.2705300</span></span>
-<span><span class="co">#&gt;  [73]  0.0452870 -0.4014700  0.1139500  0.0062226  0.0366730  0.0185180</span></span>
-<span><span class="co">#&gt;  [79] -1.0213000 -0.2080600  0.6407200 -0.0687630 -0.5863500  0.3347600</span></span>
-<span><span class="co">#&gt;  [85] -1.1432000 -0.1148000 -0.2509100 -0.4590700 -0.0968190 -0.1794600</span></span>
-<span><span class="co">#&gt;  [91] -0.0633510 -0.6741200 -0.0688950  0.5360400 -0.8777300  0.3180200</span></span>
-<span><span class="co">#&gt;  [97] -0.3924200 -0.2339400  0.4729800 -0.0288030</span></span></code></pre>
-</div>
 <p>You choose which pre-trained embeddings you load by passing the
 appropriate id string to the constructor of the
 <code>WordEmbeddings</code> class. Typically, you use the
@@ -3065,6 +2907,7 @@ sentence, it will have an embedding related to finance.</p>
 </div>
 <div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Initialize Flair embeddings</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
 <span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">flair_embedding_forward</span> <span class="op">&lt;-</span> <span class="fu">FlairEmbeddings</span><span class="op">(</span><span class="st">'news-forward'</span><span class="op">)</span></span>
@@ -3079,19 +2922,8 @@ sentence, it will have an embedding related to finance.</p>
 <span><span class="va">flair_embedding_forward</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Extract the embedding for "bank" from the sentences</span></span>
-<span><span class="va">bank_embedding_sentence1</span> <span class="op">=</span> <span class="va">sentence1</span><span class="op">[</span><span class="fl">5</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span>  <span class="co"># "bank" is the seventh word</span></span>
-<span><span class="va">bank_embedding_sentence2</span> <span class="op">=</span> <span class="va">sentence2</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span>  <span class="co"># "bank" is the sixth word</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[10]: "I am interested in the bank of the river."</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[11]: "I need to go to the bank to withdraw money."</span></span></code></pre>
-</div>
+<span><span class="va">bank_embedding_sentence1</span> <span class="op">=</span> <span class="va">sentence1</span><span class="op">[</span><span class="fl">5</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span>  <span class="co"># "bank" is the sixth word</span></span>
+<span><span class="va">bank_embedding_sentence2</span> <span class="op">=</span> <span class="va">sentence2</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span>  <span class="co"># "bank" is the seventh word</span></span></code></pre></div>
 <div style="text-align: justify;">
 <p>Same word, similar vector representation, but essentially different.
 In this way, you can see how the dynamic embeddings for “bank” in the
@@ -3107,18 +2939,8 @@ richer word vectors.</p>
 </div>
 <div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/lsa/man/cosine.html" class="external-link">cosine</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span> <span class="va">bank_embedding_sentence1</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, </span>
-<span>       <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span> <span class="va">bank_embedding_sentence2</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; Loading required package: SnowballC</span></span>
-<span><span class="co">#&gt;           [,1]</span></span>
-<span><span class="co">#&gt; [1,] 0.7329552</span></span></code></pre>
-</div>
+<span><span class="fu"><a href="https://rdrr.io/pkg/lsa/man/cosine.html" class="external-link">cosine</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">bank_embedding_sentence1</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>       <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">bank_embedding_sentence2</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Character-Based</strong></p>
 <div style="text-align: justify;">
 <p>Flair uses a character-level language model, meaning it can generate
@@ -3150,28 +2972,17 @@ simply wrap our text into a Sentence object, and call the
 <code>embed(sentence)</code> method on our WordEmbeddings class.</p>
 </div>
 <div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span></span>
 <span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="fu">WordEmbeddings</span><span class="op">(</span><span class="st">'crawl'</span><span class="op">)</span></span>
 <span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">"one two three one"</span><span class="op">)</span> </span>
 <span><span class="va">embedding</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span> </span>
 <span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">)</span>, n <span class="op">=</span><span class="fl">5</span><span class="op">)</span></span>
+<span>  <span class="va">token_vector</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">token_vector</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[4]: "one two three one"</span></span>
-<span><span class="co">#&gt; tensor([-0.0535, -0.0368, -0.2851, -0.0381, -0.0486,  0.2383])</span></span>
-<span><span class="co">#&gt; tensor([ 0.0282, -0.0786, -0.1236,  0.1756, -0.1199,  0.0964])</span></span>
-<span><span class="co">#&gt; tensor([-0.0920, -0.0690, -0.1475,  0.2313, -0.0872,  0.0799])</span></span>
-<span><span class="co">#&gt; tensor([-0.0535, -0.0368, -0.2851, -0.0381, -0.0486,  0.2383])</span></span></code></pre>
-</div>
 <div style="text-align: justify;">
 <p>Flair supports a range of classic word embeddings, each offering
 unique features and application scopes. Below is an overview, detailing
@@ -3394,7 +3205,9 @@ embeddings are identical, and the code assumes they are identical,
 indeed output is <strong>True</strong>.</p>
 </div>
 <div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="fu">FlairEmbeddings</span><span class="op">(</span><span class="st">'news-forward'</span><span class="op">)</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">"nice shirt"</span><span class="op">)</span> </span>
 <span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">"nice pants"</span><span class="op">)</span> </span>
@@ -3402,35 +3215,16 @@ indeed output is <strong>True</strong>.</p>
 <span><span class="va">embedding</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">s1</span><span class="op">)</span> </span>
 <span><span class="va">embedding</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">s2</span><span class="op">)</span> </span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">" s1 sentence:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span>, <span class="st">"\n"</span>, <span class="st">"s2 sentence:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">s2</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[2]: "nice shirt"</span></span>
-<span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[2]: "nice pants"</span></span>
-<span><span class="co">#&gt;  s1 sentence: Token[0]: "nice" </span></span>
-<span><span class="co">#&gt;  s2 sentence: Token[0]: "nice"</span></span></code></pre>
-</div>
 <div style="text-align: justify;">
-<p>We test whether the sum of the two 2048 embeddings of
-<code>nice</code> is equal to 2048. If it is true, it indicates that the
-embedding results are consistent, which should theoretically be the
-case.</p>
+<p>Compare the two vectors for <code>nice</code>, the first token in
+each sentence. This <code>news-forward</code> model produces
+2048-dimensional vectors; the same word with the same left context
+should have matching forward embeddings.</p>
 </div>
 <div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span> <span class="op">==</span>  <span class="va">s2</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [1] TRUE</span></span></code></pre>
-</div>
+<code class="sourceCode R"><span><span class="va">nice_start1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nice_start2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s2</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">nice_start1</span>, <span class="va">nice_start2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Now we separately add a few more words, <code>very</code> and
 <code>pretty</code>, into two sentence objects.</p>
 <div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
@@ -3450,18 +3244,14 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; [[1]]</span></span>
 <span><span class="co">#&gt; Sentence[3]: "pretty nice pants"</span></span></code></pre>
 </div>
-<p>The two sets of embeddings are not identical because the words are
-different, so it returns <strong>FALSE</strong>.</p>
+<p>Now compare <code>nice</code> again, at Python index <code>1L</code>
+in both sentences. The word is the same, but its left context is
+<code>very</code> in one sentence and <code>pretty</code> in the other,
+so its forward embeddings differ.</p>
 <div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span> <span class="op">==</span>  <span class="va">s2</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [1] FALSE</span></span></code></pre>
-</div>
+<code class="sourceCode R"><span><span class="va">nice_context1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">nice_context2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s2</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">nice_context1</span>, <span class="va">nice_context2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div style="text-align: justify;">
 <p>The measure of similarity between two vectors in an inner product
 space is known as cosine similarity. The formula for calculating cosine
@@ -3471,21 +3261,14 @@ follows:</p>
 </div>
 <div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">lsa</span><span class="op">)</span></span>
-<span><span class="va">vector1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">vector2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s2</span><span class="op">[</span><span class="fl">0</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>We can observe that the similarity between the two words is 0.55.</p>
+<span><span class="va">vector1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s1</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vector2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">s2</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Compute the similarity between the two representations of
+<code>nice</code>. The value depends on the model and context, so
+calculate it from the vectors above:</p>
 <div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cosine_similarity</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lsa/man/cosine.html" class="external-link">cosine</a></span><span class="op">(</span><span class="va">vector1</span>, <span class="va">vector2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">cosine_similarity</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt;           [,1]</span></span>
-<span><span class="co">#&gt; [1,] 0.5571664</span></span></code></pre>
-</div>
+<code class="sourceCode R"><span><span class="va">nice_cosine_similarity</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lsa/man/cosine.html" class="external-link">cosine</a></span><span class="op">(</span><span class="va">vector1</span>, <span class="va">vector2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">nice_cosine_similarity</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level3">
@@ -3497,9 +3280,11 @@ to download BERT, and more transformer models can also be found on <a href="http
 </div>
 <div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">'The grass is green.'</span><span class="op">)</span></span>
 <span><span class="va">TransformerWordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">TransformerWordEmbeddings</span><span class="op">(</span><span class="st">"bert-base-uncased"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="va">TransformerWordEmbeddings</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">TransformerWordEmbeddings</span><span class="op">$</span><span class="fu">embed</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span></code></pre></div>
 <p>Next, we traverse each token in the sentence and print them.</p>
 <div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Iterate through each token in the sentence, printing them. </span></span>
@@ -3508,28 +3293,9 @@ to download BERT, and more transformer models can also be found on <a href="http
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Token: "</span>, <span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/py_str.html" class="external-link">py_str</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span>  <span class="co"># Access the embedding of the token, converting it to an R object, </span></span>
 <span>  <span class="co"># and print the first 10 elements of the vector.</span></span>
-<span>  <span class="va">token_embedding</span> <span class="op">&lt;-</span> <span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span></span>
+<span>  <span class="va">token_embedding</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">tokens</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">embedding</span><span class="op">$</span><span class="kw">detach</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">cpu</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">numpy</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">token_embedding</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; Token:  Token[0]: "one" </span></span>
-<span><span class="co">#&gt; tensor([-0.0535, -0.0368, -0.2851, -0.0381, -0.0486,  0.2383, -0.1200,  0.2620,</span></span>
-<span><span class="co">#&gt;         -0.0575,  0.0228])</span></span>
-<span><span class="co">#&gt; Token:  Token[1]: "two" </span></span>
-<span><span class="co">#&gt; tensor([ 0.0282, -0.0786, -0.1236,  0.1756, -0.1199,  0.0964, -0.1327,  0.4449,</span></span>
-<span><span class="co">#&gt;         -0.0264, -0.1168])</span></span>
-<span><span class="co">#&gt; Token:  Token[2]: "three" </span></span>
-<span><span class="co">#&gt; tensor([-0.0920, -0.0690, -0.1475,  0.2313, -0.0872,  0.0799, -0.0901,  0.4403,</span></span>
-<span><span class="co">#&gt;         -0.0103, -0.1494])</span></span>
-<span><span class="co">#&gt; Token:  Token[3]: "one" </span></span>
-<span><span class="co">#&gt; tensor([-0.0535, -0.0368, -0.2851, -0.0381, -0.0486,  0.2383, -0.1200,  0.2620,</span></span>
-<span><span class="co">#&gt;         -0.0575,  0.0228])</span></span></code></pre>
-</div>
 <hr>
 <p><a id="visialized-embeddings"></a></p>
 </div>
@@ -3548,6 +3314,7 @@ version, updated data splits, or current dependencies.</small>
 </ul>
 <div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Initialize Text Processing Tools ---------------------------</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="co"># Import Sentence class for text operations</span></span>
 <span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
 <span></span>
@@ -3577,30 +3344,6 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co"># Extract first three principal components</span></span>
 <span><span class="va">word_embeddings_matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">pca_result</span><span class="op">$</span><span class="va">x</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">word_embeddings_matrix</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; Sentence[11]: "King Queen man woman Paris London apple orange Taiwan Dublin Bamberg"</span></span>
-<span><span class="co">#&gt; Extracting token embeddings...</span></span>
-<span><span class="co">#&gt; Converting embeddings to matrix format...Processing completed in 0.004 seconds</span></span>
-<span><span class="co">#&gt; Generated embedding matrix with 11 tokens and 100 dimensions</span></span>
-<span><span class="co">#&gt;                PC1       PC2         PC3</span></span>
-<span><span class="co">#&gt; King    -2.9120910  1.285200 -1.95053854</span></span>
-<span><span class="co">#&gt; Queen   -2.2413804  2.266714 -1.09020972</span></span>
-<span><span class="co">#&gt; man     -5.6381902  2.984461  3.55462010</span></span>
-<span><span class="co">#&gt; woman   -6.4891003  2.458607  3.56693660</span></span>
-<span><span class="co">#&gt; Paris    3.0702212  5.039061 -2.65962020</span></span>
-<span><span class="co">#&gt; London   5.3196216  4.368433 -2.60726627</span></span>
-<span><span class="co">#&gt; apple    0.3362535 -8.679358 -0.44752722</span></span>
-<span><span class="co">#&gt; orange  -0.0485467 -4.404101  0.77151480</span></span>
-<span><span class="co">#&gt; Taiwan  -2.7993829 -4.149287 -6.33296039</span></span>
-<span><span class="co">#&gt; Dublin   5.8994096  1.063291 -0.09271925</span></span>
-<span><span class="co">#&gt; Bamberg  5.5031854 -2.233020  7.28777009</span></span></code></pre>
-</div>
 <div class="section level5">
 <h5 id="d-plot">2D Plot<a class="anchor" aria-label="anchor" href="#d-plot"></a>
 </h5>
@@ -3658,6 +3401,7 @@ Embeddings)<a class="anchor" aria-label="anchor" href="#stack-embeddings-method-
 </h4>
 <div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Initialize Embeddings -----------------------------</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
 <span><span class="co"># Load embedding types from flaiR</span></span>
 <span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span></span>
 <span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
@@ -3703,28 +3447,6 @@ Embeddings)<a class="anchor" aria-label="anchor" href="#stack-embeddings-method-
 <span><span class="co"># Extract first three principal components</span></span>
 <span><span class="va">word_embeddings_matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">pca_result</span><span class="op">$</span><span class="va">x</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">word_embeddings_matrix</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; Extracting token embeddings...</span></span>
-<span><span class="co">#&gt; Converting embeddings to matrix format...Processing completed in 0.005 seconds</span></span>
-<span><span class="co">#&gt; Generated embedding matrix with 11 tokens and 4196 dimensions</span></span>
-<span><span class="co">#&gt;                PC1         PC2         PC3</span></span>
-<span><span class="co">#&gt; King     -8.607464  67.2291073  32.4862897</span></span>
-<span><span class="co">#&gt; Queen     1.757712  12.0477242 -26.8302591</span></span>
-<span><span class="co">#&gt; man      70.603192  -6.6184846  13.1651727</span></span>
-<span><span class="co">#&gt; woman    22.532037  -8.1126281  -0.9074069</span></span>
-<span><span class="co">#&gt; Paris   -11.395620  -0.3051653 -17.5197047</span></span>
-<span><span class="co">#&gt; London   -8.709174  -2.7450590 -14.1780509</span></span>
-<span><span class="co">#&gt; apple    -8.739480 -15.7725165  -6.3796332</span></span>
-<span><span class="co">#&gt; orange  -25.178335 -38.8501335  51.4907560</span></span>
-<span><span class="co">#&gt; Taiwan   -9.132397  -5.0252071 -11.0918852</span></span>
-<span><span class="co">#&gt; Dublin  -10.925014  -3.3407305 -10.1367702</span></span>
-<span><span class="co">#&gt; Bamberg -12.205457   1.4930931 -10.0985081</span></span></code></pre>
-</div>
 <div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 2D Plot</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -3819,16 +3541,7 @@ version, updated data splits, or current dependencies.</small>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">""</span>, x <span class="op">=</span> <span class="st">"PC1"</span>, y <span class="op">=</span> <span class="st">"PC2"</span>, color <span class="op">=</span> <span class="st">"PC3"</span><span class="op">)</span> </span>
 <span>  <span class="co"># guides(color = "none") </span></span>
 <span></span>
-<span><span class="va">stacked_plot2D</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<p>
-<img src="tutorial_files/figure-html/unnamed-chunk-86-1.png" width="95%" alt="Historical tutorial figure: Transformer Embeddings (BERT or More)."></p>
-</div>
+<span><span class="va">bert_plot2D</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="embedding-models-comparison">Embedding Models Comparison<a class="anchor" aria-label="anchor" href="#embedding-models-comparison"></a>
@@ -3888,6 +3601,7 @@ couldn’t be easier:</p>
 </div>
 <div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/flair_device.html">flair_device</a></span><span class="op">(</span><span class="st">"cpu"</span><span class="op">)</span></span>
 <span><span class="co"># load IMDB from flair_datasets module</span></span>
 <span><span class="va">Corpus</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Corpus</span></span>
 <span><span class="va">IMDB</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_datasets.html">flair_datasets</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">IMDB</span></span></code></pre></div>
@@ -3963,10 +3677,11 @@ itself:</p>
 <span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="fu">TextClassifier</span><span class="op">(</span><span class="va">document_embeddings</span>,</span>
 <span>                             label_dictionary <span class="op">=</span> <span class="va">label_dict</span>,</span>
 <span>                             label_type <span class="op">=</span> <span class="va">lbl_type</span><span class="op">)</span></span></code></pre></div>
-<p><code>$to</code> moves a classifier to a device. CPU is the default
-in this tutorial. On a Mac with a compatible PyTorch build, MPS is
-optional and must be checked before selecting it; the example below is
-not run during document builds.</p>
+<p>The setup chunk above selects CPU before loading embeddings and
+constructing the classifier. <code>$to</code> moves an existing
+classifier to another device. On a Mac with a compatible PyTorch build,
+the optional example below checks MPS availability and selects it for
+both Flair and the classifier.</p>
 <div class="sourceCode" id="cb88"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">torch</span> <span class="op">&lt;-</span> <span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/import.html" class="external-link">import</a></span><span class="op">(</span><span class="st">"torch"</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="va">torch</span><span class="op">$</span><span class="va">backends</span><span class="op">$</span><span class="va">mps</span><span class="op">$</span><span class="fu">is_available</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -4022,235 +3737,9 @@ the way they are stored in memory.</strong></p>
 <span><span class="va">trainer</span><span class="op">$</span><span class="fu">train</span><span class="op">(</span><span class="st">'classifier'</span>,</span>
 <span>              learning_rate<span class="op">=</span><span class="fl">0.1</span>,</span>
 <span>              mini_batch_size<span class="op">=</span><span class="fl">32L</span>,</span>
-<span>              <span class="co"># specifies how embeddings are stored in RAM, ie."cpu", "cuda", "gpu", "mps".</span></span>
-<span>              <span class="co"># embeddings_storage_mode = "mps",</span></span>
+<span>              <span class="co"># Cache modes: "none", "cpu", or "gpu" (keep on the current device).</span></span>
+<span>              <span class="co"># embeddings_storage_mode = "cpu",</span></span>
 <span>              max_epochs<span class="op">=</span><span class="fl">10L</span><span class="op">)</span></span></code></pre></div>
-<div class="historical-output">
-<p class="text-muted">
-<small>Historical example output from an earlier rendering with the same
-displayed code. It was not rerun or validated for this development
-version, updated data splits, or current dependencies.</small>
-</p>
-<pre><code><span><span class="co">#&gt; 2025-10-29 03:26:04,718 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,718 Model: "TextClassifier(</span></span>
-<span><span class="co">#&gt;   (embeddings): DocumentPoolEmbeddings(</span></span>
-<span><span class="co">#&gt;     fine_tune_mode=none, pooling=mean</span></span>
-<span><span class="co">#&gt;     (embeddings): StackedEmbeddings(</span></span>
-<span><span class="co">#&gt;       (list_embedding_0): WordEmbeddings(</span></span>
-<span><span class="co">#&gt;         'glove'</span></span>
-<span><span class="co">#&gt;         (embedding): Embedding(400001, 100)</span></span>
-<span><span class="co">#&gt;       )</span></span>
-<span><span class="co">#&gt;     )</span></span>
-<span><span class="co">#&gt;   )</span></span>
-<span><span class="co">#&gt;   (decoder): Linear(in_features=100, out_features=2, bias=True)</span></span>
-<span><span class="co">#&gt;   (dropout): Dropout(p=0.0, inplace=False)</span></span>
-<span><span class="co">#&gt;   (locked_dropout): LockedDropout(p=0.0)</span></span>
-<span><span class="co">#&gt;   (word_dropout): WordDropout(p=0.0)</span></span>
-<span><span class="co">#&gt;   (loss_function): CrossEntropyLoss()</span></span>
-<span><span class="co">#&gt;   (weights): None</span></span>
-<span><span class="co">#&gt;   (weight_tensor) None</span></span>
-<span><span class="co">#&gt; )"</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,718 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,718 Corpus: 2025 train + 225 dev + 250 test sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,718 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,718 Train:  2025 sentences</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,718         (train_with_dev=False, train_with_test=False)</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 Training Params:</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - learning_rate: "0.1" </span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - mini_batch_size: "32"</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - max_epochs: "10"</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - shuffle: "True"</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 Plugins:</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - AnnealOnPlateau | patience: '3', anneal_factor: '0.5', min_learning_rate: '0.0001'</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 Final evaluation on model from best epoch (best-model.pt)</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - metric: "('micro avg', 'f1-score')"</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 Computation:</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - compute on device: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719  - embedding storage: cpu</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 Model training base path: "classifier"</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:04,719 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:05,557 epoch 1 - iter 6/64 - loss 1.03482102 - time (sec): 0.84 - samples/sec: 229.29 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:06,582 epoch 1 - iter 12/64 - loss 0.97625112 - time (sec): 1.86 - samples/sec: 206.19 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:07,994 epoch 1 - iter 18/64 - loss 0.97130605 - time (sec): 3.27 - samples/sec: 175.92 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:09,138 epoch 1 - iter 24/64 - loss 0.96554917 - time (sec): 4.42 - samples/sec: 173.83 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:10,276 epoch 1 - iter 30/64 - loss 0.95172536 - time (sec): 5.56 - samples/sec: 172.78 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:11,487 epoch 1 - iter 36/64 - loss 0.93596985 - time (sec): 6.77 - samples/sec: 170.21 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:12,636 epoch 1 - iter 42/64 - loss 0.93621534 - time (sec): 7.92 - samples/sec: 169.78 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:14,051 epoch 1 - iter 48/64 - loss 0.93329721 - time (sec): 9.33 - samples/sec: 164.60 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:15,216 epoch 1 - iter 54/64 - loss 0.92732978 - time (sec): 10.50 - samples/sec: 164.63 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:16,406 epoch 1 - iter 60/64 - loss 0.91905521 - time (sec): 11.69 - samples/sec: 164.29 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:16,843 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:16,843 EPOCH 1 done: loss 0.9183 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:18,639 DEV : loss 0.969170331954956 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:19,272  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:19,273 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:19,988 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:21,650 epoch 2 - iter 6/64 - loss 0.89565008 - time (sec): 1.66 - samples/sec: 115.57 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:22,735 epoch 2 - iter 12/64 - loss 0.91454447 - time (sec): 2.75 - samples/sec: 139.83 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:23,838 epoch 2 - iter 18/64 - loss 0.87032511 - time (sec): 3.85 - samples/sec: 149.65 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:24,775 epoch 2 - iter 24/64 - loss 0.89476166 - time (sec): 4.79 - samples/sec: 160.45 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:25,697 epoch 2 - iter 30/64 - loss 0.89790537 - time (sec): 5.71 - samples/sec: 168.18 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:26,723 epoch 2 - iter 36/64 - loss 0.88154723 - time (sec): 6.73 - samples/sec: 171.06 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:27,863 epoch 2 - iter 42/64 - loss 0.89160718 - time (sec): 7.87 - samples/sec: 170.68 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:28,985 epoch 2 - iter 48/64 - loss 0.88830253 - time (sec): 9.00 - samples/sec: 170.75 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:30,020 epoch 2 - iter 54/64 - loss 0.88188778 - time (sec): 10.03 - samples/sec: 172.26 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:31,318 epoch 2 - iter 60/64 - loss 0.87024007 - time (sec): 11.33 - samples/sec: 169.48 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:31,781 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:31,781 EPOCH 2 done: loss 0.8670 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:33,224 DEV : loss 0.6613298654556274 - f1-score (micro avg)  0.56</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:34,176  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:34,177 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:34,626 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:35,732 epoch 3 - iter 6/64 - loss 0.97559432 - time (sec): 1.11 - samples/sec: 173.72 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:36,926 epoch 3 - iter 12/64 - loss 0.96988676 - time (sec): 2.30 - samples/sec: 167.02 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:38,020 epoch 3 - iter 18/64 - loss 0.95166033 - time (sec): 3.39 - samples/sec: 169.77 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:39,106 epoch 3 - iter 24/64 - loss 0.94594647 - time (sec): 4.48 - samples/sec: 171.45 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:40,486 epoch 3 - iter 30/64 - loss 0.92877954 - time (sec): 5.86 - samples/sec: 163.86 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:41,652 epoch 3 - iter 36/64 - loss 0.90791758 - time (sec): 7.03 - samples/sec: 163.98 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:42,757 epoch 3 - iter 42/64 - loss 0.90284721 - time (sec): 8.13 - samples/sec: 165.31 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:43,902 epoch 3 - iter 48/64 - loss 0.89997107 - time (sec): 9.28 - samples/sec: 165.61 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:44,925 epoch 3 - iter 54/64 - loss 0.89072626 - time (sec): 10.30 - samples/sec: 167.80 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:45,976 epoch 3 - iter 60/64 - loss 0.89468155 - time (sec): 11.35 - samples/sec: 169.18 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:46,678 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:46,678 EPOCH 3 done: loss 0.8853 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:48,087 DEV : loss 0.9235679507255554 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:49,016  - 1 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:49,018 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:50,140 epoch 4 - iter 6/64 - loss 0.82624254 - time (sec): 1.12 - samples/sec: 171.20 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:51,191 epoch 4 - iter 12/64 - loss 0.90411119 - time (sec): 2.17 - samples/sec: 176.76 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:52,352 epoch 4 - iter 18/64 - loss 0.85366339 - time (sec): 3.33 - samples/sec: 172.80 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:53,383 epoch 4 - iter 24/64 - loss 0.83558531 - time (sec): 4.37 - samples/sec: 175.94 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:54,439 epoch 4 - iter 30/64 - loss 0.85402448 - time (sec): 5.42 - samples/sec: 177.10 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:55,722 epoch 4 - iter 36/64 - loss 0.85074003 - time (sec): 6.70 - samples/sec: 171.83 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:56,838 epoch 4 - iter 42/64 - loss 0.83589199 - time (sec): 7.82 - samples/sec: 171.87 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:57,942 epoch 4 - iter 48/64 - loss 0.84322071 - time (sec): 8.92 - samples/sec: 172.12 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:26:58,941 epoch 4 - iter 54/64 - loss 0.83743314 - time (sec): 9.92 - samples/sec: 174.15 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:00,008 epoch 4 - iter 60/64 - loss 0.83712479 - time (sec): 10.99 - samples/sec: 174.70 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:00,589 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:00,589 EPOCH 4 done: loss 0.8385 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:01,706 DEV : loss 0.902965784072876 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:02,478  - 2 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:02,480 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:03,480 epoch 5 - iter 6/64 - loss 0.83386131 - time (sec): 1.00 - samples/sec: 191.88 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:04,493 epoch 5 - iter 12/64 - loss 0.81110337 - time (sec): 2.01 - samples/sec: 190.70 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:05,547 epoch 5 - iter 18/64 - loss 0.81918713 - time (sec): 3.07 - samples/sec: 187.81 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:06,551 epoch 5 - iter 24/64 - loss 0.82163843 - time (sec): 4.07 - samples/sec: 188.64 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:07,594 epoch 5 - iter 30/64 - loss 0.80355368 - time (sec): 5.11 - samples/sec: 187.73 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:08,689 epoch 5 - iter 36/64 - loss 0.82123225 - time (sec): 6.21 - samples/sec: 185.52 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:09,698 epoch 5 - iter 42/64 - loss 0.83147700 - time (sec): 7.22 - samples/sec: 186.21 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:10,979 epoch 5 - iter 48/64 - loss 0.82776047 - time (sec): 8.50 - samples/sec: 180.73 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:11,991 epoch 5 - iter 54/64 - loss 0.82137293 - time (sec): 9.51 - samples/sec: 181.68 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:13,026 epoch 5 - iter 60/64 - loss 0.82507927 - time (sec): 10.55 - samples/sec: 182.06 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:13,477 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:13,477 EPOCH 5 done: loss 0.8266 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:15,040 DEV : loss 0.8814549446105957 - f1-score (micro avg)  0.4533</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:15,900  - 3 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:15,901 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:17,052 epoch 6 - iter 6/64 - loss 0.86599507 - time (sec): 1.15 - samples/sec: 166.90 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:18,072 epoch 6 - iter 12/64 - loss 0.83119471 - time (sec): 2.17 - samples/sec: 176.87 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:19,097 epoch 6 - iter 18/64 - loss 0.83965523 - time (sec): 3.20 - samples/sec: 180.21 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:20,159 epoch 6 - iter 24/64 - loss 0.82790930 - time (sec): 4.26 - samples/sec: 180.38 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:21,139 epoch 6 - iter 30/64 - loss 0.82493706 - time (sec): 5.24 - samples/sec: 183.29 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:22,235 epoch 6 - iter 36/64 - loss 0.82221150 - time (sec): 6.33 - samples/sec: 181.89 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:23,254 epoch 6 - iter 42/64 - loss 0.82115991 - time (sec): 7.35 - samples/sec: 182.78 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:24,277 epoch 6 - iter 48/64 - loss 0.82263479 - time (sec): 8.38 - samples/sec: 183.38 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:25,529 epoch 6 - iter 54/64 - loss 0.81930931 - time (sec): 9.63 - samples/sec: 179.48 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:26,546 epoch 6 - iter 60/64 - loss 0.81072097 - time (sec): 10.64 - samples/sec: 180.37 - lr: 0.100000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:26,998 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:26,998 EPOCH 6 done: loss 0.8158 - lr: 0.100000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:28,394 DEV : loss 0.7792848944664001 - f1-score (micro avg)  0.5556</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:29,238  - 4 epochs without improvement (above 'patience')-&gt; annealing learning_rate to [0.05]</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:29,239 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:30,280 epoch 7 - iter 6/64 - loss 0.62141190 - time (sec): 1.04 - samples/sec: 184.39 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:31,521 epoch 7 - iter 12/64 - loss 0.60887330 - time (sec): 2.28 - samples/sec: 168.29 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:32,813 epoch 7 - iter 18/64 - loss 0.60901921 - time (sec): 3.57 - samples/sec: 161.17 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:33,730 epoch 7 - iter 24/64 - loss 0.62312240 - time (sec): 4.49 - samples/sec: 171.00 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:34,826 epoch 7 - iter 30/64 - loss 0.64444851 - time (sec): 5.59 - samples/sec: 171.82 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:35,794 epoch 7 - iter 36/64 - loss 0.64126529 - time (sec): 6.56 - samples/sec: 175.74 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:36,831 epoch 7 - iter 42/64 - loss 0.65158008 - time (sec): 7.59 - samples/sec: 177.04 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:37,906 epoch 7 - iter 48/64 - loss 0.65823784 - time (sec): 8.67 - samples/sec: 177.22 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:38,967 epoch 7 - iter 54/64 - loss 0.65939955 - time (sec): 9.73 - samples/sec: 177.63 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:40,080 epoch 7 - iter 60/64 - loss 0.66072118 - time (sec): 10.84 - samples/sec: 177.10 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:40,751 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:40,751 EPOCH 7 done: loss 0.6589 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:42,095 DEV : loss 0.6003721356391907 - f1-score (micro avg)  0.6978</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:42,978  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:42,979 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:43,442 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:44,510 epoch 8 - iter 6/64 - loss 0.65252212 - time (sec): 1.07 - samples/sec: 179.89 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:45,551 epoch 8 - iter 12/64 - loss 0.63390189 - time (sec): 2.11 - samples/sec: 182.14 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:46,432 epoch 8 - iter 18/64 - loss 0.63412659 - time (sec): 2.99 - samples/sec: 192.67 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:47,380 epoch 8 - iter 24/64 - loss 0.63389341 - time (sec): 3.94 - samples/sec: 195.07 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:48,721 epoch 8 - iter 30/64 - loss 0.63322895 - time (sec): 5.28 - samples/sec: 181.88 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:49,755 epoch 8 - iter 36/64 - loss 0.63415459 - time (sec): 6.31 - samples/sec: 182.51 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:50,620 epoch 8 - iter 42/64 - loss 0.63968469 - time (sec): 7.18 - samples/sec: 187.25 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:51,508 epoch 8 - iter 48/64 - loss 0.65097602 - time (sec): 8.07 - samples/sec: 190.45 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:52,509 epoch 8 - iter 54/64 - loss 0.65496666 - time (sec): 9.07 - samples/sec: 190.59 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:53,520 epoch 8 - iter 60/64 - loss 0.64874915 - time (sec): 10.08 - samples/sec: 190.53 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:54,263 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:54,263 EPOCH 8 done: loss 0.6494 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:55,495 DEV : loss 0.6876248717308044 - f1-score (micro avg)  0.5467</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:56,407  - 1 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:56,408 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:57,497 epoch 9 - iter 6/64 - loss 0.64467014 - time (sec): 1.09 - samples/sec: 176.23 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:58,642 epoch 9 - iter 12/64 - loss 0.64915569 - time (sec): 2.23 - samples/sec: 171.90 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:27:59,795 epoch 9 - iter 18/64 - loss 0.63960192 - time (sec): 3.39 - samples/sec: 170.06 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:00,932 epoch 9 - iter 24/64 - loss 0.62827631 - time (sec): 4.52 - samples/sec: 169.75 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:02,045 epoch 9 - iter 30/64 - loss 0.63651646 - time (sec): 5.64 - samples/sec: 170.31 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:02,990 epoch 9 - iter 36/64 - loss 0.63269677 - time (sec): 6.58 - samples/sec: 175.02 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:04,001 epoch 9 - iter 42/64 - loss 0.64019648 - time (sec): 7.59 - samples/sec: 177.00 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:05,325 epoch 9 - iter 48/64 - loss 0.64170534 - time (sec): 8.92 - samples/sec: 172.24 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:06,404 epoch 9 - iter 54/64 - loss 0.63846545 - time (sec): 10.00 - samples/sec: 172.86 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:07,398 epoch 9 - iter 60/64 - loss 0.63938779 - time (sec): 10.99 - samples/sec: 174.71 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:07,836 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:07,836 EPOCH 9 done: loss 0.6397 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:09,369 DEV : loss 0.5814307332038879 - f1-score (micro avg)  0.7156</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:10,101  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:10,102 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:10,493 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:11,202 epoch 10 - iter 6/64 - loss 0.60317001 - time (sec): 0.71 - samples/sec: 271.24 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:12,765 epoch 10 - iter 12/64 - loss 0.61682722 - time (sec): 2.27 - samples/sec: 169.11 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:13,906 epoch 10 - iter 18/64 - loss 0.61251386 - time (sec): 3.41 - samples/sec: 168.83 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:15,066 epoch 10 - iter 24/64 - loss 0.61089186 - time (sec): 4.57 - samples/sec: 167.97 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:16,102 epoch 10 - iter 30/64 - loss 0.62348493 - time (sec): 5.61 - samples/sec: 171.18 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:17,087 epoch 10 - iter 36/64 - loss 0.61944086 - time (sec): 6.59 - samples/sec: 174.73 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:18,164 epoch 10 - iter 42/64 - loss 0.62064590 - time (sec): 7.67 - samples/sec: 175.22 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:19,227 epoch 10 - iter 48/64 - loss 0.62229136 - time (sec): 8.73 - samples/sec: 175.88 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:20,631 epoch 10 - iter 54/64 - loss 0.62610477 - time (sec): 10.14 - samples/sec: 170.46 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:21,670 epoch 10 - iter 60/64 - loss 0.62748551 - time (sec): 11.18 - samples/sec: 171.80 - lr: 0.050000 - momentum: 0.000000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:22,057 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:22,057 EPOCH 10 done: loss 0.6305 - lr: 0.050000</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:23,259 DEV : loss 0.5568863153457642 - f1-score (micro avg)  0.7244</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:24,129  - 0 epochs without improvement</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:24,130 saving best model</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:25,042 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:25,043 Loading model from best epoch ...</span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:26,991 </span></span>
-<span><span class="co">#&gt; Results:</span></span>
-<span><span class="co">#&gt; - F-score (micro) 0.712</span></span>
-<span><span class="co">#&gt; - F-score (macro) 0.7078</span></span>
-<span><span class="co">#&gt; - Accuracy 0.712</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; By class:</span></span>
-<span><span class="co">#&gt;               precision    recall  f1-score   support</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     NEGATIVE     0.6541    0.8595    0.7429       121</span></span>
-<span><span class="co">#&gt;     POSITIVE     0.8132    0.5736    0.6727       129</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     accuracy                         0.7120       250</span></span>
-<span><span class="co">#&gt;    macro avg     0.7336    0.7166    0.7078       250</span></span>
-<span><span class="co">#&gt; weighted avg     0.7362    0.7120    0.7067       250</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; 2025-10-29 03:28:26,991 ----------------------------------------------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; $test_score</span></span>
-<span><span class="co">#&gt; [1] 0.712</span></span></code></pre>
-</div>
 </div>
 <div class="section level3">
 <h3 id="loading-and-using-the-classifiers">Loading and Using the Classifiers<a class="anchor" aria-label="anchor" href="#loading-and-using-the-classifiers"></a>
@@ -4263,7 +3752,9 @@ training. If so, you’ll need to load the model into memory with the
 following:</p>
 </div>
 <div class="sourceCode" id="cb91"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">TextClassifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TextClassifier</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/flair_device.html">flair_device</a></span><span class="op">(</span><span class="st">"cpu"</span><span class="op">)</span></span>
+<span><span class="va">TextClassifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TextClassifier</span></span>
 <span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="va">TextClassifier</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'classifier/best-model.pt'</span><span class="op">)</span></span></code></pre></div>
 <p>We import the Sentence object. Now, we can generate predictions on
 some example text inputs.</p>
@@ -4318,6 +3809,7 @@ task.</p>
 </h3>
 <div class="sourceCode" id="cb95"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/flair_device.html">flair_device</a></span><span class="op">(</span><span class="st">"cpu"</span><span class="op">)</span></span>
 <span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span></span>
 <span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
 <span><span class="va">DocumentRNNEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">DocumentRNNEmbeddings</span></span>
@@ -4381,7 +3873,7 @@ embeddings are used to convert words into vectors.</p>
 <div class="sourceCode" id="cb98"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># create a Text Classifier with the embeddings and label dictionary</span></span>
 <span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="fu">TextClassifier</span><span class="op">(</span><span class="va">document_embeddings</span>, </span>
-<span>                            label_dictionary<span class="op">=</span><span class="va">label_dict</span>, label_type<span class="op">=</span><span class="st">'class'</span><span class="op">)</span></span>
+<span>                            label_dictionary<span class="op">=</span><span class="va">label_dict</span>, label_type<span class="op">=</span><span class="va">lbl_type</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># initialize the text classifier trainer with our corpus</span></span>
 <span><span class="va">trainer</span> <span class="op">&lt;-</span> <span class="fu">ModelTrainer</span><span class="op">(</span><span class="va">classifier</span>, <span class="va">corpus</span><span class="op">)</span></span></code></pre></div>
@@ -4399,11 +3891,14 @@ the learning process, but it could lead to more precise convergence.
 <code>mini_batch_size</code> determines the number of samples that will
 be used to compute the gradient at each step. The ‘L’ in 32L is used in
 R to denote that the number is an integer.</p>
-<p><code>patience</code> (aka early stop) is a hyper-parameter used in
-conjunction with early stopping to avoid overfitting. It determines the
-number of epochs the training process will tolerate without improvements
-before stopping the training. Setting max_epochs to 5 means the
-algorithm will make five passes through the dataset.</p>
+<p><code>patience</code> controls learning-rate annealing in
+<code>ModelTrainer$train()</code>. After more than <code>patience</code>
+epochs without validation improvement, the scheduler multiplies the
+learning rate by <code>anneal_factor</code> (default <code>0.5</code>).
+Training ends when it reaches <code>max_epochs</code>, or earlier if the
+learning rate falls below <code>min_learning_rate</code>. Here,
+<code>max_epochs=5L</code> sets an upper limit of five passes through
+the training data.</p>
 </div>
 <div class="sourceCode" id="cb99"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># note: the 'L' in 32L is used in R to denote that the number is an integer.</span></span>
@@ -4417,9 +3912,10 @@ algorithm will make five passes through the dataset.</p>
 <h3 id="to-apply-the-trained-model-for-prediction">To Apply the Trained Model for Prediction<a class="anchor" aria-label="anchor" href="#to-apply-the-trained-model-for-prediction"></a>
 </h3>
 <div class="sourceCode" id="cb100"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="st">"This movie was really exciting!"</span></span>
+<code class="sourceCode R"><span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="st">"This movie was really exciting!"</span><span class="op">)</span></span>
 <span><span class="va">classifier</span><span class="op">$</span><span class="fu">predict</span><span class="op">(</span><span class="va">sentence</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence.labels</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sentence</span><span class="op">$</span><span class="va">labels</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
 </div>
@@ -4428,7 +3924,7 @@ algorithm will make five passes through the dataset.</p>
 </h2>
 <div style="text-align: justify;">
 <p>We use data from <em>The Temporal Focus of Campaign Communication
-(2020 JOP)</em> as an example. Let’s assume we receive the data for
+(2022 JOP)</em> as an example. Let’s assume we receive the data for
 training from different times. First, suppose you have a dataset of 1000
 entries called <code>cc_muller_old</code>. On another day, with the help
 of nice friends, you receive another set of data, adding 2000 entries in
@@ -4438,7 +3934,8 @@ transformer model with <code>cc_muller_old</code>, and then continue
 with another round of fine-tuning using <code>cc_muller_new</code>.</p>
 </div>
 <div class="sourceCode" id="cb101"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/flair_device.html">flair_device</a></span><span class="op">(</span><span class="st">"cpu"</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="fine-tuning-a-transformers-model">Fine-tuning a Transformers Model<a class="anchor" aria-label="anchor" href="#fine-tuning-a-transformers-model"></a>
 </h3>
@@ -4864,6 +4361,7 @@ by step.</p>
 <p>First, we need to load the flaiR package and prepare our model:</p>
 <div class="sourceCode" id="cb117"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/flair_device.html">flair_device</a></span><span class="op">(</span><span class="st">"cpu"</span><span class="op">)</span></span>
 <span><span class="va">classifier</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_models.html">flair_models</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TextClassifier</span><span class="op">$</span><span class="fu">load</span><span class="op">(</span><span class="st">'vignettes/inst/new-muller-campaign-communication/best-model.pt'</span><span class="op">)</span></span></code></pre></div>
 <p>It’s important to verify your model’s compatibility with
 <code>$model_card</code>. You can check this by examining the version
@@ -5098,12 +4596,12 @@ results obtained using alternative embedding frameworks may deviate from
 the original implementation, and should be interpreted with caution.
 These comparative results are primarily intended for reference and
 educational use.</p>
-<p>First of all, when loading the conText package, you’ll find three
-pre-loaded datasets: <code>cr_sample_corpus</code>,
-<code>cr_glove_subset</code>, and <code>cr_transform.</code> These
-datasets are used in the package’s tutorial to demonstrate preprocessing
-steps. For this exercise, we only use <code>cr_sample_corpus</code> to
-explore other embedding frameworks, including:</p>
+<p>The conText package includes <code>cr_sample_corpus</code>,
+<code>cr_glove_subset</code>, and <code>cr_transform</code>. We use the
+corpus for the analysis, the vocabulary of <code>cr_glove_subset</code>
+to select words to embed, and the supplied GloVe vectors and
+transformation matrix as a baseline. We then compare that baseline
+with:</p>
 </div>
 <ul>
 <li><p><code>en-crawl</code> embedding</p></li>
@@ -5115,39 +4613,56 @@ BERT.</p></li>
 <div class="section level3">
 <h3 id="build-document-embedding-matrix-with-other-embedding-frameworks">Build Document-Embedding-Matrix with Other Embedding Frameworks<a class="anchor" aria-label="anchor" href="#build-document-embedding-matrix-with-other-embedding-frameworks"></a>
 </h3>
-<p>Install conText and its dependencies separately before opting into
-this section; the tutorial does not install or upgrade R packages during
-document builds.</p>
+<p>This section uses conText 3.0.0 or later. Install conText and its
+dependencies separately before running these examples; the tutorial does
+not install or upgrade R packages during document builds.</p>
+<div class="sourceCode" id="cb123"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/prodriguezsosa/conText" class="external-link">conText</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://quanteda.io" class="external-link">quanteda</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"conText"</span><span class="op">)</span> <span class="op">&lt;</span> <span class="st">"3.0.0"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Update conText to version 3.0.0 or later before running this section."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Use the same inference setting for all four embedding models.</span></span>
+<span><span class="va">run_inference</span> <span class="op">&lt;-</span> <span class="cn">FALSE</span></span></code></pre></div>
+<p>The examples first compute point estimates. To also compute 95%
+jackknife confidence intervals and permutation p-values, set
+<code>run_inference &lt;- TRUE</code> above and rerun all four model
+fits. Inference can take substantially longer, especially for the
+high-dimensional stacked embeddings.</p>
 <p><u><strong>Step 1</strong></u> Tokenize Text with
 <code>quanteda</code> and <code>conText</code></p>
 <p>First, let’s tokenize <code>cr_sample_corpus</code> using the
 tokens_context function from the conText package.</p>
-<div class="sourceCode" id="cb123"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb124"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># tokenize corpus removing unnecessary (i.e. semantically uninformative) elements</span></span>
-<span><span class="va">toks</span> <span class="op">&lt;-</span> <span class="fu">tokens</span><span class="op">(</span><span class="va">cr_sample_corpus</span>, </span>
+<span><span class="va">toks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://quanteda.io/reference/tokens.html" class="external-link">tokens</a></span><span class="op">(</span><span class="va">cr_sample_corpus</span>, </span>
 <span>               remove_punct <span class="op">=</span> <span class="cn">TRUE</span>, </span>
 <span>               remove_symbols <span class="op">=</span> <span class="cn">TRUE</span>, </span>
 <span>               remove_numbers <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>               remove_separators  <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># clean out stopwords and words with 2 or fewer characters</span></span>
-<span><span class="va">toks_nostop</span> <span class="op">&lt;-</span> <span class="fu">tokens_select</span><span class="op">(</span><span class="va">toks</span>, </span>
-<span>                             pattern <span class="op">=</span> <span class="fu">stopwords</span><span class="op">(</span><span class="st">"en"</span><span class="op">)</span>, </span>
+<span><span class="va">toks_nostop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://quanteda.io/reference/tokens_select.html" class="external-link">tokens_select</a></span><span class="op">(</span><span class="va">toks</span>, </span>
+<span>                             pattern <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/stopwords/man/stopwords.html" class="external-link">stopwords</a></span><span class="op">(</span><span class="st">"en"</span><span class="op">)</span>, </span>
 <span>                             selection <span class="op">=</span> <span class="st">"remove"</span>, </span>
 <span>                             min_nchar<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># only use features that appear at least 5 times in the corpus</span></span>
-<span><span class="va">feats</span> <span class="op">&lt;-</span> <span class="fu">dfm</span><span class="op">(</span><span class="va">toks_nostop</span>, tolower <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> </span>
-<span>  <span class="fu">dfm_trim</span><span class="op">(</span>min_termfreq <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu">featnames</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">feats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://quanteda.io/reference/dfm.html" class="external-link">dfm</a></span><span class="op">(</span><span class="va">toks_nostop</span>, tolower <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://quanteda.io/reference/dfm_trim.html" class="external-link">dfm_trim</a></span><span class="op">(</span>min_termfreq <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://quanteda.io/reference/featnames.html" class="external-link">featnames</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># leave the pads so that non-adjacent words will not become adjacent</span></span>
-<span><span class="va">toks_nostop_feats</span> <span class="op">&lt;-</span> <span class="fu">tokens_select</span><span class="op">(</span><span class="va">toks_nostop</span>, <span class="va">feats</span>, padding <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">toks_nostop_feats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://quanteda.io/reference/tokens_select.html" class="external-link">tokens_select</a></span><span class="op">(</span><span class="va">toks_nostop</span>, <span class="va">feats</span>, padding <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># build a tokenized corpus of contexts surrounding the target term "immigration"</span></span>
-<span><span class="va">immig_toks</span> <span class="op">&lt;-</span> <span class="fu">tokens_context</span><span class="op">(</span>x <span class="op">=</span> <span class="va">toks_nostop_feats</span>, pattern <span class="op">=</span> <span class="st">"immigr*"</span>, window <span class="op">=</span> <span class="fl">6L</span><span class="op">)</span></span>
+<span><span class="va">immig_toks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/tokens_context.html" class="external-link">tokens_context</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">toks_nostop_feats</span>, pattern <span class="op">=</span> <span class="st">"immigr*"</span>, window <span class="op">=</span> <span class="fl">6L</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># build document-feature matrix</span></span>
-<span><span class="va">immig_dfm</span> <span class="op">&lt;-</span> <span class="fu">dfm</span><span class="op">(</span><span class="va">immig_toks</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">immig_dfm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://quanteda.io/reference/dfm.html" class="external-link">dfm</a></span><span class="op">(</span><span class="va">immig_toks</span><span class="op">)</span></span></code></pre></div>
 <div class="historical-output">
 <p class="text-muted">
 <small>Historical example output from an earlier rendering with the same
@@ -5168,13 +4683,25 @@ and <code>Sentence.</code> These components enable us to work with GloVe
 embeddings, Flair’s contextual embeddings, and transformer-based
 embeddings from the HuggingFace library.</p>
 </div>
+<div class="sourceCode" id="cb125"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Load the flaiR library</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Import embedding classes from flair</span></span>
+<span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span> </span>
+<span></span>
+<span><span class="co"># Import Sentence class for text processing</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span></span>
+<span><span class="co"># Initialize FastText embeddings trained on Common Crawl</span></span>
+<span><span class="va">fasttext_embeddings</span> <span class="op">&lt;-</span> <span class="fu">WordEmbeddings</span><span class="op">(</span><span class="st">'en-crawl'</span><span class="op">)</span></span></code></pre></div>
 <div style="text-align: justify;">
 <p>Initialize a Flair Sentence object by concatenating cr_glove_subset
 row names. The collapse parameter ensures proper tokenization by adding
 space delimiters. Then, embed the sentence text using the loaded
 fasttext embeddings.</p>
 </div>
-<div class="sourceCode" id="cb124"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb126"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Combine all text into a single string and create a Flair sentence</span></span>
 <span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">cr_glove_subset</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" "</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -5190,13 +4717,12 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; Sentence[500]: "people bill immigration president can american country law states one united speaker time going just now senate years want congress work get border know said make security many think act need children today come house also americans like year dont say america new state take way jobs senator federal government first back even amendment important well legislation support right women reform colleagues million committee laws system percent vote floor last every nation program made issue care immigrants see department national health world good republican families court workers executive administration much help illegal enforcement republicans thank fact members working number opportunity thats believe pass great never legal obama homeland money family across two put look process came may violence order give rule job done able pay must day economy home community budget tax public without passed things better since majority texas let justice another hope policy lets provide debate history ago sure presidents action week young actually nations amendments bipartisan says long issues comprehensive next something place life doesnt thing lot point chairman economic business leadership service constitution tell status dream cant yield future office billion visa find military still member talk together school rights continue part madam amnesty days secure bring best yet lives democrats broken times side nothing ask protect allow problem around making clear body foreign communities including coming use rise simply heard forward end programs leader already saying individuals general power funding case whether debt course keep question worked needs washington war change got address secretary parents little least hard three citizens different education judiciary ever strong immigrant always means current report child less really services political given increase might enough create countries domestic human supreme authority brought reason kind past become aliens understand millions judge enforce benefits constitutional high stand others criminal serve stop middle real matter talking makes someone proud month safety line used college live didnt class called call far borders victims ensure district thousands california taxes rules obamacare deal goes representatives took insurance spending companies actions small instead read resources friends mexico seen illegally policies trying labor party example crisis bills votes ice special wage went taken men asked told comes serious maybe students businesses getting words group chamber senators taking leaders wish dollars citizenship sense problems close information social friend stay offer record away months set urge person minimum democratic cost local voted numbers join energy served happen aisle found congressional wanted according plan kids try chance major almost powers trade undocumented critical poverty start article single left certainly cases access patrol individual honor remember income attorney within officers wrong speak company second hundreds impact created hours respect arizona though move hearing employees gentleman anyone along known meet chair full southern big trillion level four ability experience face provisions man provides fix open theyre efforts asian university decision groups industry allowed higher often agree white visas held upon path certain share isnt looking employers consider colleague average woman anything however balance former city interest control crime weeks free gone unemployment idea true"</span></span></code></pre>
 </div>
 <div style="text-align: justify;">
-<p>The <code>process_embeddings</code> function from flaiR extracts
-pre-embedded GloVe vectors from a sentence object and arranges them into
-a structured matrix. In this matrix, tokens are represented as rows,
-embedding dimensions as columns, and each row is labeled with its
-corresponding token text.</p>
+<p>The <code>process_embeddings</code> function from flaiR extracts the
+FastText vectors from the embedded sentence and arranges them into a
+matrix. Tokens are rows, embedding dimensions are columns, and each row
+is named with its token text.</p>
 </div>
-<div class="sourceCode" id="cb125"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb127"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fasttext_subset</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/process_embeddings.html">process_embeddings</a></span><span class="op">(</span><span class="va">sentence</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div class="historical-output">
 <p class="text-muted">
@@ -5215,31 +4741,31 @@ Embeddings Using FastText</p>
 transform pre-trained FastText embeddings using co-occurrence
 information.</p>
 </div>
-<div class="sourceCode" id="cb126"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb128"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create a feature co-occurrence matrix (FCM) from tokenized text</span></span>
-<span><span class="va">toks_fcm</span> <span class="op">&lt;-</span> <span class="fu">fcm</span><span class="op">(</span><span class="va">toks_nostop_feats</span>, </span>
+<span><span class="va">toks_fcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://quanteda.io/reference/fcm.html" class="external-link">fcm</a></span><span class="op">(</span><span class="va">toks_nostop_feats</span>, </span>
 <span>                context <span class="op">=</span> <span class="st">"window"</span>,    </span>
 <span>                window <span class="op">=</span> <span class="fl">6</span>,            </span>
 <span>                count <span class="op">=</span> <span class="st">"frequency"</span>,   </span>
 <span>                tri <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>           </span>
 <span></span>
-<span><span class="co"># Transform pre-trained Glove embeddings using co-occurrence information</span></span>
-<span><span class="va">ft_transform</span> <span class="op">&lt;-</span> <span class="fu">compute_transform</span><span class="op">(</span></span>
+<span><span class="co"># Transform the FastText embeddings using co-occurrence information</span></span>
+<span><span class="va">ft_transform</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/compute_transform.html" class="external-link">compute_transform</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="va">toks_fcm</span>,                    </span>
 <span>    pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>,        </span>
 <span>    weighting <span class="op">=</span> <span class="st">'log'</span>                </span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Calculate Document Embedding Matrix (DEM) using transformed FastText
 embeddings.</p>
-<div class="sourceCode" id="cb127"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb129"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Calculate Document Embedding Matrix (DEM) using transformed FastText embeddings</span></span>
-<span><span class="va">immig_dem_ft</span> <span class="op">&lt;-</span> <span class="fu">dem</span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_dfm</span>, </span>
+<span><span class="va">immig_dem_ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/dem.html" class="external-link">dem</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_dfm</span>, </span>
 <span>                    pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>, </span>
 <span>                    transform <span class="op">=</span> <span class="cn">TRUE</span>, </span>
 <span>                    transform_matrix <span class="op">=</span> <span class="va">ft_transform</span>, </span>
 <span>                    verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Show each document inherits its corresponding docvars.</p>
-<div class="sourceCode" id="cb128"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb130"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">immig_dem_ft</span><span class="op">@</span><span class="va">docvars</span><span class="op">)</span></span></code></pre></div>
 <div class="historical-output">
 <p class="text-muted">
@@ -5256,7 +4782,7 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; 6 immigration     D      F        -0.402</span></span></code></pre>
 </div>
 <p><u><strong>Step 4</strong></u> Embedding Regression</p>
-<div class="sourceCode" id="cb129"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb131"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2021L</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/prodriguezsosa/conText" class="external-link">conText</a></span><span class="op">)</span></span>
 <span><span class="va">ft_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/conText.html" class="external-link">conText</a></span><span class="op">(</span>formula <span class="op">=</span> <span class="va">immigration</span> <span class="op">~</span> <span class="va">party</span> <span class="op">+</span> <span class="va">gender</span>,</span>
@@ -5265,14 +4791,14 @@ version, updated data splits, or current dependencies.</small>
 <span>                    transform <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    transform_matrix <span class="op">=</span> <span class="va">ft_transform</span>,</span>
 <span>                    confidence_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>                    permute <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                    jackknife <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                    num_permutations <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>                    permute <span class="op">=</span> <span class="va">run_inference</span>,</span>
+<span>                    jackknife <span class="op">=</span> <span class="va">run_inference</span>,</span>
+<span>                    num_permutations <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>                    window <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>                    case_insensitive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>extract D-dimensional beta coefficients.</p>
-<div class="sourceCode" id="cb130"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb132"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># The intercept in this case is the fastext embedding for female Democrats</span></span>
 <span><span class="co"># beta coefficients can be combined to get each group's fastext embedding</span></span>
 <span><span class="va">DF_wv</span> <span class="op">&lt;-</span> <span class="va">ft_model</span><span class="op">[</span><span class="st">'(Intercept)'</span>,<span class="op">]</span>  <span class="co"># (D)emocrat - (F)emale </span></span>
@@ -5280,7 +4806,7 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="va">RF_wv</span> <span class="op">&lt;-</span> <span class="va">ft_model</span><span class="op">[</span><span class="st">'(Intercept)'</span>,<span class="op">]</span> <span class="op">+</span> <span class="va">ft_model</span><span class="op">[</span><span class="st">'party_R'</span>,<span class="op">]</span>  <span class="co"># (R)epublican - (F)emale </span></span>
 <span><span class="va">RM_wv</span> <span class="op">&lt;-</span> <span class="va">ft_model</span><span class="op">[</span><span class="st">'(Intercept)'</span>,<span class="op">]</span> <span class="op">+</span> <span class="va">ft_model</span><span class="op">[</span><span class="st">'party_R'</span>,<span class="op">]</span> <span class="op">+</span> <span class="va">ft_model</span><span class="op">[</span><span class="st">'gender_M'</span>,<span class="op">]</span> <span class="co"># (R)epublican - (M)ale</span></span></code></pre></div>
 <p>nearest neighbors</p>
-<div class="sourceCode" id="cb131"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb133"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/conText/man/nns.html" class="external-link">nns</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">DF_wv</span>,<span class="va">DM_wv</span><span class="op">)</span>, </span>
 <span>    N <span class="op">=</span> <span class="fl">10</span>, </span>
 <span>    pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>, </span>
@@ -5321,7 +4847,7 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt;  9 DF_wv  issues          9 0.531</span></span>
 <span><span class="co">#&gt; 10 DF_wv  laws           10 0.530</span></span></code></pre>
 </div>
-<div class="sourceCode" id="cb132"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb134"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/conText/man/nns.html" class="external-link">nns</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">RF_wv</span>,<span class="va">RM_wv</span><span class="op">)</span>, </span>
 <span>    N <span class="op">=</span> <span class="fl">10</span>, </span>
 <span>    pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>, </span>
@@ -5367,7 +4893,7 @@ version, updated data splits, or current dependencies.</small>
 <h3 id="exploring-document-embedding-matrix-with-context-functions">Exploring Document-Embedding Matrix with conText Functions<a class="anchor" aria-label="anchor" href="#exploring-document-embedding-matrix-with-context-functions"></a>
 </h3>
 <p>Check dimensions of the resulting matrix.</p>
-<div class="sourceCode" id="cb133"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb135"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Calculate average document embeddings for immigration-related texts</span></span>
 <span><span class="va">immig_wv_ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">immig_dem_ft</span><span class="op">)</span>, </span>
 <span>                   ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">immig_dem_ft</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span>  <span class="fu">`rownames&lt;-`</span><span class="op">(</span><span class="st">"immigration"</span><span class="op">)</span></span>
@@ -5381,7 +4907,7 @@ version, updated data splits, or current dependencies.</small>
 <pre><code><span><span class="co">#&gt; [1]   1 300</span></span></code></pre>
 </div>
 <p>to get group-specific embeddings, average within party</p>
-<div class="sourceCode" id="cb134"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb136"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">immig_wv_ft_party</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/dem_group.html" class="external-link">dem_group</a></span><span class="op">(</span><span class="va">immig_dem_ft</span>, </span>
 <span>                               groups <span class="op">=</span> <span class="va">immig_dem_ft</span><span class="op">@</span><span class="va">docvars</span><span class="op">$</span><span class="va">party</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">immig_wv_ft_party</span><span class="op">)</span></span></code></pre></div>
@@ -5394,7 +4920,7 @@ version, updated data splits, or current dependencies.</small>
 <pre><code><span><span class="co">#&gt; [1]   2 300</span></span></code></pre>
 </div>
 <p>Find nearest neighbors by party</p>
-<div class="sourceCode" id="cb135"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb137"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># find nearest neighbors by party</span></span>
 <span><span class="co"># setting as_list = FALSE combines each group's results into a single tibble (useful for joint plotting)</span></span>
 <span><span class="va">immig_nns_ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/nns.html" class="external-link">nns</a></span><span class="op">(</span><span class="va">immig_wv_ft_party</span>, </span>
@@ -5403,7 +4929,7 @@ version, updated data splits, or current dependencies.</small>
 <span>                    candidates <span class="op">=</span> <span class="va">immig_wv_ft_party</span><span class="op">@</span><span class="va">features</span>, </span>
 <span>                    as_list <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>check out results for Republican.</p>
-<div class="sourceCode" id="cb136"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb138"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">immig_nns_ft</span><span class="op">[[</span><span class="st">"R"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <div class="historical-output">
 <p class="text-muted">
@@ -5421,7 +4947,7 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; 5 R      laws            5 0.588</span></span></code></pre>
 </div>
 <p>check out results for Democrat</p>
-<div class="sourceCode" id="cb137"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb139"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">immig_nns_ft</span><span class="op">[[</span><span class="st">"D"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <div class="historical-output">
 <p class="text-muted">
@@ -5440,7 +4966,7 @@ version, updated data splits, or current dependencies.</small>
 </div>
 <p>compute the cosine similarity between each party’s embedding and a
 specific set of features</p>
-<div class="sourceCode" id="cb138"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb140"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/conText/man/cos_sim.html" class="external-link">cos_sim</a></span><span class="op">(</span><span class="va">immig_wv_ft_party</span>, </span>
 <span>        pre_trained <span class="op">=</span> <span class="va">fasttext_subset</span>, </span>
 <span>        features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'reform'</span>, <span class="st">'enforcement'</span><span class="op">)</span>, as_list <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -5458,7 +4984,7 @@ version, updated data splits, or current dependencies.</small>
 </div>
 <p>compute the cosine similarity between each party’s embedding and a
 specific set of features.</p>
-<div class="sourceCode" id="cb139"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb141"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Republican</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/conText/man/nns_ratio.html" class="external-link">nns_ratio</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_wv_ft_party</span>, </span>
 <span>          N <span class="op">=</span> <span class="fl">15</span>, </span>
@@ -5495,7 +5021,7 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; 20    families 0.7845902</span></span>
 <span><span class="co">#&gt; 21 communities 0.7798629</span></span></code></pre>
 </div>
-<div class="sourceCode" id="cb140"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb142"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Democrat</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/conText/man/nns_ratio.html" class="external-link">nns_ratio</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_wv_ft_party</span>, </span>
 <span>          N <span class="op">=</span> <span class="fl">15</span>, </span>
@@ -5534,7 +5060,7 @@ version, updated data splits, or current dependencies.</small>
 </div>
 <p>compute the cosine similarity between each party’s embedding and a
 set of tokenized contexts</p>
-<div class="sourceCode" id="cb141"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb143"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">immig_ncs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/ncs.html" class="external-link">ncs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_wv_ft_party</span>, </span>
 <span>                 contexts_dem <span class="op">=</span> <span class="va">immig_dem_ft</span>, </span>
 <span>                 contexts <span class="op">=</span> <span class="va">immig_toks</span>, </span>
@@ -5559,7 +5085,7 @@ version, updated data splits, or current dependencies.</small>
 <span><span class="co">#&gt; 4 R      speeches border enforcement speeches stopping ill…     4 0.482</span></span>
 <span><span class="co">#&gt; 5 R      welcome legal immigrants legal process illegal si…     5 0.472</span></span></code></pre>
 </div>
-<div class="sourceCode" id="cb142"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb144"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">immig_ncs</span><span class="op">[[</span><span class="st">"D"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <div class="historical-output">
 <p class="text-muted">
@@ -5584,7 +5110,7 @@ Embeddings<a class="anchor" aria-label="anchor" href="#comparative-analysis-of-a
 <div class="section level4">
 <h4 id="build-a-la-carte-document-embedding-matrix">Build A La Carte Document-Embedding-Matrix<a class="anchor" aria-label="anchor" href="#build-a-la-carte-document-embedding-matrix"></a>
 </h4>
-<div class="sourceCode" id="cb143"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb145"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># build a document-embedding-matrix</span></span>
 <span><span class="va">immig_dem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/conText/man/dem.html" class="external-link">dem</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">immig_dfm</span>, pre_trained <span class="op">=</span> <span class="va">cr_glove_subset</span>, transform <span class="op">=</span> <span class="cn">TRUE</span>, transform_matrix <span class="op">=</span> <span class="va">cr_transform</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -5594,10 +5120,10 @@ Embeddings<a class="anchor" aria-label="anchor" href="#comparative-analysis-of-a
 <span>                     pre_trained <span class="op">=</span> <span class="va">cr_glove_subset</span>,</span>
 <span>                     transform <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                     transform_matrix <span class="op">=</span> <span class="va">cr_transform</span>,</span>
-<span>                     jackknife <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                     jackknife <span class="op">=</span> <span class="va">run_inference</span>,</span>
 <span>                     confidence_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>                     permute <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                     num_permutations <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>                     permute <span class="op">=</span> <span class="va">run_inference</span>,</span>
+<span>                     num_permutations <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>                     window <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>                     case_insensitive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                     verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -5615,6 +5141,27 @@ and <code>Sentence</code>. These components enable us to work with GloVe
 embeddings, Flair’s contextual embeddings, and transformer-based
 embeddings from the HuggingFace library.</p>
 </div>
+<div class="sourceCode" id="cb146"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Load the flaiR library</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://davidycliao.github.io/flaiR">flaiR</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Import embedding classes from flair</span></span>
+<span><span class="va">WordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">WordEmbeddings</span></span>
+<span><span class="va">FlairEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FlairEmbeddings</span></span>
+<span><span class="va">TransformerWordEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">TransformerWordEmbeddings</span></span>
+<span><span class="va">StackedEmbeddings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_embeddings.html">flair_embeddings</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">StackedEmbeddings</span></span>
+<span></span>
+<span><span class="co"># Import Sentence class for text processing</span></span>
+<span><span class="va">Sentence</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flair_data.html">flair_data</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">Sentence</span></span>
+<span></span>
+<span><span class="co"># Initialize FastText embeddings trained on Common Crawl</span></span>
+<span><span class="va">fasttext_embeddings</span> <span class="op">&lt;-</span> <span class="fu">WordEmbeddings</span><span class="op">(</span><span class="st">'en-crawl'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Initialize Flair's forward language model embeddings trained on news data</span></span>
+<span><span class="va">flair_forward</span> <span class="op">&lt;-</span> <span class="fu">FlairEmbeddings</span><span class="op">(</span><span class="st">'news-forward'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Initialize Flair's backward language model embeddings trained on news data</span></span>
+<span><span class="va">flair_backward</span> <span class="op">&lt;-</span> <span class="fu">FlairEmbeddings</span><span class="op">(</span><span class="st">'news-backward'</span><span class="op">)</span></span></code></pre></div>
 <p>Combine three different types of embeddings into a stacked embedding
 model.</p>
 <p>This creates a stacked embedding model that combines:</p>
@@ -5629,13 +5176,13 @@ text left-to-right</li>
 <code>Backward Flair</code>: Captures contextual information reading
 text right-to-left</li>
 </ul>
-<div class="sourceCode" id="cb144"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb147"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stacked_embeddings</span>  <span class="op">&lt;-</span> <span class="fu">StackedEmbeddings</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="va">fasttext_embeddings</span>,</span>
 <span>  <span class="va">flair_forward</span>,</span>
 <span>  <span class="va">flair_backward</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb145"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb148"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Step 1: Create a Flair Sentence object from the text</span></span>
 <span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">cr_glove_subset</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" "</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -5669,10 +5216,10 @@ text right-to-left</li>
 <span>                    pre_trained <span class="op">=</span> <span class="va">stacked_subset</span>,</span>
 <span>                    transform <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    transform_matrix <span class="op">=</span> <span class="va">st_transform</span>,</span>
-<span>                    jackknife <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                    jackknife <span class="op">=</span> <span class="va">run_inference</span>,</span>
 <span>                    confidence_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>                    permute <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                    num_permutations <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>                    permute <span class="op">=</span> <span class="va">run_inference</span>,</span>
+<span>                    num_permutations <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>                    window <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>                    case_insensitive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -5698,10 +5245,10 @@ integrate:</p>
 <li>Domain-adapted BERT models</li>
 <li>Any transformer model available on HuggingFace</li>
 </ul>
-<div class="sourceCode" id="cb146"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb149"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Initialize BERT base uncased model embeddings from HuggingFace</span></span>
 <span><span class="va">bert_embeddings</span> <span class="op">&lt;-</span> <span class="fu">TransformerWordEmbeddings</span><span class="op">(</span><span class="st">'bert-base-uncased'</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb147"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb150"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Step 1: Create a Flair Sentence object from the text</span></span>
 <span><span class="va">sentence</span> <span class="op">&lt;-</span> <span class="fu">Sentence</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">cr_glove_subset</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" "</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -5730,16 +5277,16 @@ integrate:</p>
 <span>                    pre_trained <span class="op">=</span> <span class="va">bert_subset</span>,</span>
 <span>                    transform <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    transform_matrix <span class="op">=</span> <span class="va">bt_transform</span>,</span>
-<span>                    jackknife <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                    jackknife <span class="op">=</span> <span class="va">run_inference</span>,</span>
 <span>                    confidence_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>                    permute <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                    num_permutations <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>                    permute <span class="op">=</span> <span class="va">run_inference</span>,</span>
+<span>                    num_permutations <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>                    window <span class="op">=</span> <span class="fl">6</span>,</span>
 <span>                    case_insensitive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
-<h4 id="comparision-of-different-embedding-approaches">Comparision of Different Embedding Approaches<a class="anchor" aria-label="anchor" href="#comparision-of-different-embedding-approaches"></a>
+<h4 id="comparison-of-different-embedding-approaches">Comparison of Different Embedding Approaches<a class="anchor" aria-label="anchor" href="#comparison-of-different-embedding-approaches"></a>
 </h4>
 <div style="text-align: justify;">
 <p>While this tutorial doesn’t determine a definitive best approach,
@@ -5764,6 +5311,49 @@ embeddings.</p>
 methodology, which relies on pre-computed global word-word co-occurrence
 statistics to generate static word vectors.</p>
 </div>
+<p>conText 3.0 reports both original and deflated estimates. The plot
+below uses <code>normed.estimate.deflated</code>: the squared
+coefficient-vector norm corrected for estimated sampling variance. Its
+jackknife confidence intervals refer to this same quantity. Error bars
+are added only when <code>run_inference</code> was enabled for all four
+fits; the default plot shows point estimates.</p>
+<div class="sourceCode" id="cb151"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">st_model</span><span class="op">@</span><span class="va">normed_coefficients</span><span class="op">)</span></span>
+<span><span class="va">st</span><span class="op">[</span><span class="st">"model"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"Flair Stacked Embeddings"</span></span>
+<span><span class="va">ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ft_model</span><span class="op">@</span><span class="va">normed_coefficients</span><span class="op">)</span></span>
+<span><span class="va">ft</span><span class="op">[</span><span class="st">"model"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"FastText"</span></span>
+<span><span class="va">bt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bt_model</span><span class="op">@</span><span class="va">normed_coefficients</span><span class="op">)</span></span>
+<span><span class="va">bt</span><span class="op">[</span><span class="st">"model"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"BERT"</span></span>
+<span><span class="va">ac</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">alc_model</span><span class="op">@</span><span class="va">normed_coefficients</span><span class="op">)</span></span>
+<span><span class="va">ac</span><span class="op">[</span><span class="st">"model"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"GloVe"</span></span>
+<span></span>
+<span><span class="va">merged_df</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">st</span>, <span class="va">ft</span>, <span class="va">bt</span>, <span class="va">ac</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="co"># Create a faceted plot comparing different embedding results in a 2x2 grid</span></span>
+<span><span class="va">comparison_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">merged_df</span>,</span>
+<span>                          <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">coefficient</span>, y <span class="op">=</span> <span class="va">normed.estimate.deflated</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span> <span class="co"># Add reference line at y=0</span></span>
+<span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"gray50"</span><span class="op">)</span> <span class="op">+</span></span>
+<span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
+<span>   title <span class="op">=</span> <span class="st">"Deflated Squared Coefficient Norms"</span>,</span>
+<span>   subtitle <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">run_inference</span><span class="op">)</span> <span class="st">"95% jackknife confidence intervals"</span> <span class="kw">else</span></span>
+<span>     <span class="st">"Point estimates"</span>,</span>
+<span>   x <span class="op">=</span> <span class="st">""</span>,</span>
+<span>   y <span class="op">=</span> <span class="st">"Deflated Squared Coefficient Norm"</span></span>
+<span> <span class="op">)</span> <span class="op">+</span></span>
+<span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">model</span>, nrow <span class="op">=</span> <span class="fl">2</span>, ncol <span class="op">=</span> <span class="fl">2</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="va">run_inference</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">comparison_plot</span> <span class="op">&lt;-</span> <span class="va">comparison_plot</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_linerange.html" class="external-link">geom_errorbar</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lower.ci</span>, ymax <span class="op">=</span> <span class="va">upper.ci</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">comparison_plot</span></span></code></pre></div>
 <p> </p>
 <hr>
 </div>
@@ -5789,7 +5379,7 @@ statistics to generate static word vectors.</p>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -87,7 +87,7 @@ with options for batch processing and GPU acceleration.</p>
 <span>  show.text_id <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  gc.active <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>  device <span class="op">=</span> <span class="st">"cpu"</span>,</span>
+<span>  device <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -120,18 +120,24 @@ which the entity was extracted. Default is FALSE.</p></dd>
 
 <dt id="arg-gc-active">gc.active<a class="anchor" aria-label="anchor" href="#arg-gc-active"></a></dt>
 <dd><p>A logical value. If TRUE, runs the garbage collector after
-processing texts. Default is FALSE.</p></dd>
+each batch. Default is FALSE.</p></dd>
 
 
 <dt id="arg-batch-size">batch_size<a class="anchor" aria-label="anchor" href="#arg-batch-size"></a></dt>
-<dd><p>An integer specifying the size of each batch. Set to 1 for
-single-text processing. Default is 5.</p></dd>
+<dd><p>An integer specifying how many texts are passed to the
+tagger in one <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> call (Flair's <code>mini_batch_size</code>). Larger batches
+are usually faster, especially on a GPU, but use more memory. Because Flair
+pads each text to the longest text in its batch, a CPU run over texts of
+very different lengths can be faster with smaller batches; <code>batch_size = 1</code>
+predicts one text at a time. Default is 5.</p></dd>
 
 
 <dt id="arg-device">device<a class="anchor" aria-label="anchor" href="#arg-device"></a></dt>
-<dd><p>A character string specifying the computation device ("cpu",
-"cuda:0", "cuda:1", etc.). Default is "cpu". Note: MPS (Mac M1/M2) is currently
-not fully supported and will default to CPU.</p></dd>
+<dd><p><code>NULL</code> (the default) to run on the device the tagger is on,
+or a character string naming the computation device for this call: "cpu",
+"cuda" or "cuda:0", "cuda:1", etc. for NVIDIA GPUs, or "mps" for Apple
+silicon Macs. A device that is not available falls back to the CPU with a
+warning.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -160,6 +166,30 @@ Will be NA if no entity was found.</p></dd>
 
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Texts are passed to the tagger <code>batch_size</code> at a time in a single
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> call. Texts of similar length are batched together, and the
+result keeps the order of <code>texts</code>. Each text is predicted on its own,
+without the other texts of its batch as context, so the entities found do
+not depend on <code>batch_size</code> (scores can differ in the last decimals).
+Entities are read from the tagger's own annotation layer
+(<code>tagger$label_type</code>), so models whose layer is not called <code>"ner"</code> work too.</p>
+<p>Texts that are <code>NA</code>, empty or contain only white space give one row with
+<code>NA</code> in <code>entity</code>, <code>tag</code> and <code>score</code>. Texts whose <code>doc_id</code> is <code>NA</code> are still
+processed. If a text cannot be processed, a warning gives its position in
+<code>texts</code> and its <code>doc_id</code>, and the text gets a row of <code>NA</code> values.</p>
+<p>With the default <code>device = NULL</code>, prediction runs on the device the tagger
+is on, and Flair's global device (<code>flair.device</code>, on which Flair builds its
+input tensors) is set to match it for the call. Flair loads models onto
+<code>flair.device</code>: the first CUDA GPU when one is available, or the device
+chosen with <code><a href="flair_device.html">flair_device()</a></code> before the model was loaded. When <code>device</code> is
+given, the tagger and <code>flair.device</code> are both set to <code>device</code> for the
+call. When the function returns, both are restored, so the tagger you
+passed in stays on the device it was on. To avoid moving a model on every
+call, move it once with <code>tagger$to(flair_device("cuda:0"))</code> (for example)
+and leave <code>device = NULL</code>.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -193,7 +223,7 @@ Will be NA if no entity was found.</p></dd>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

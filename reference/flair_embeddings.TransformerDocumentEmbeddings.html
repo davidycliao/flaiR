@@ -87,7 +87,8 @@ the flair.embeddings module.</p>
 <span>  fine_tune <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  allow_long_sentences <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  memory_efficient <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  use_context <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  use_context <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -103,34 +104,44 @@ to a pre-trained model.</p></dd>
 
 
 <dt id="arg-layers">layers<a class="anchor" aria-label="anchor" href="#arg-layers"></a></dt>
-<dd><p>(Optional) Layers of the transformer model to use. A string that
-specifies which layers of the transformer model to use. For BERT, you can
-specify multiple like "1,2,3" or single layers 1. The layers argument controls
-which transformer layers are used for the embedding. If you set this value to
-'-1,-2,-3,-4', the top 4 layers are used to make an embedding. If you set it
-to '-1', only the last layer is used. If you set it to "all", then all layers
-are used.</p></dd>
+<dd><p>(Optional) Layers of the transformer model to use, as a
+string. Layers are counted from the top with negative numbers: '-1' uses
+only the last layer and '-1,-2,-3,-4' uses the top four layers. "all" uses
+every hidden state the model returns, including the input embedding layer
+(13 layers for <code>bert-base-uncased</code>: the embedding layer plus 12 transformer
+layers). Defaults to "all"; Flair's own default is '-1'. When several layers
+are selected, this wrapper concatenates them, because Flair's
+<code>layer_mean</code> defaults to <code>FALSE</code> for document embeddings: the embedding
+length is the number of layers times the model's hidden size. With the
+defaults and <code>bert-base-uncased</code> each document vector therefore has
+13 * 768 = 9984 dimensions instead of 768. Pass <code>layer_mean = TRUE</code>
+(through <code>...</code>) to average the selected layers instead, or use
+<code>layers = "-1"</code>; both give 768 dimensions for <code>bert-base-uncased</code>.</p></dd>
 
 
 <dt id="arg-subtoken-pooling">subtoken_pooling<a class="anchor" aria-label="anchor" href="#arg-subtoken-pooling"></a></dt>
-<dd><p>(Optional) Method of pooling to handle subtokens.
-This determines how subtokens (word pieces) are pooled into one embedding
-for the original token. Options are 'first' (use first subtoken),
-'last' (use last subtoken), 'first_last' (concatenate first and last subtokens),
-and 'mean' (average all subtokens).</p></dd>
+<dd><p>(Optional) Method of pooling to handle subtokens
+(word pieces): 'first', 'last', 'first_last' or 'mean'. Defaults to 'mean'.
+Flair uses subtoken pooling only for token-level embeddings, so this setting
+does not change document vectors; use <code>cls_pooling</code> (through <code>...</code>) to choose
+how document vectors are pooled.</p></dd>
 
 
 <dt id="arg-fine-tune">fine_tune<a class="anchor" aria-label="anchor" href="#arg-fine-tune"></a></dt>
-<dd><p>Logical. Indicates if fine-tuning should be done. Defaults
-to FALSE.</p></dd>
+<dd><p>Logical. Indicates if fine-tuning should be done when the
+embeddings are used in a model that is trained. Defaults to FALSE; Flair's
+own default is TRUE.</p></dd>
 
 
 <dt id="arg-allow-long-sentences">allow_long_sentences<a class="anchor" aria-label="anchor" href="#arg-allow-long-sentences"></a></dt>
 <dd><p>Logical. Allows longer sentences to be processed.
-Defaults to TRUE. In certain transformer models (like BERT), there is a
-maximum sequence length. By default, Flair cuts off sentences that are too \
-long. If this option is set to True, Flair will split long sentences into
-smaller parts and later average the embeddings.</p></dd>
+Defaults to TRUE; Flair's own default for document embeddings is FALSE.
+In certain transformer models (like BERT), there is a maximum sequence
+length. If this option is FALSE, Flair cuts off sentences that are too long.
+If it is TRUE, Flair splits long sentences into smaller parts and later
+combines the embeddings. With Flair's default <code>cls_pooling = "cls"</code>, Flair
+logs a warning that long sentences are only beneficial for the 'mean' and
+'max' pooling types.</p></dd>
 
 
 <dt id="arg-memory-efficient">memory_efficient<a class="anchor" aria-label="anchor" href="#arg-memory-efficient"></a></dt>
@@ -142,10 +153,16 @@ current Flair transformer embeddings do not accept this argument.</p></dd>
 <dd><p>Logical. Whether to consider the surrounding context
 in some processing step. Default is FALSE.</p></dd>
 
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Further arguments passed on to Flair's
+<code>TransformerDocumentEmbeddings</code> constructor, for example
+<code>layer_mean = TRUE</code> or <code>cls_pooling = "mean"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A Flair TransformerWordEmbeddings in Python class.</p>
+    <p>An instance of Flair's <code>TransformerDocumentEmbeddings</code> class.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -153,12 +170,23 @@ in some processing step. Default is FALSE.</p></dd>
 access and utilize the power of Flair's TransformerDocumentEmbeddings.
 It bridges the gap between Python's Flair library and R, enabling
 R users to leverage state-of-the-art NLP models.</p>
+<p>The defaults of this wrapper differ from Flair's own defaults
+(<code>layers = "-1"</code>, <code>layer_mean = FALSE</code>, <code>fine_tune = TRUE</code>,
+<code>allow_long_sentences = FALSE</code>). To get the same embeddings as
+<code>TransformerDocumentEmbeddings('bert-base-uncased')</code> in Python, call
+<code>flair_embeddings.TransformerDocumentEmbeddings("bert-base-uncased", layers = "-1", fine_tune = TRUE, allow_long_sentences = FALSE)</code>, or use
+<code>flair_embeddings()$TransformerDocumentEmbeddings("bert-base-uncased")</code>
+directly.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>In Python's Flair library:</p><div class="sourceCode"><pre><code>
+    <p>In Python's Flair library, the R defaults correspond to:</p><div class="sourceCode"><pre><code>
 from flair.embeddings import TransformerDocumentEmbeddings
-embedding = TransformerDocumentEmbeddings('bert-base-uncased')
+embedding = TransformerDocumentEmbeddings('bert-base-uncased', layers='all',
+                                          subtoken_pooling='mean',
+                                          fine_tune=False,
+                                          allow_long_sentences=True,
+                                          use_context=False)
 </code></pre></div>
 
     </div>
@@ -170,7 +198,19 @@ embedding = TransformerDocumentEmbeddings('bert-base-uncased')
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
+<span><span class="co"># R defaults: all 13 layers concatenated (9984 dimensions for BERT base)</span></span>
 <span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="fu">flair_embeddings.TransformerDocumentEmbeddings</span><span class="op">(</span><span class="st">"bert-base-uncased"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Average all layers instead (768 dimensions)</span></span>
+<span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="fu">flair_embeddings.TransformerDocumentEmbeddings</span><span class="op">(</span></span>
+<span>  <span class="st">"bert-base-uncased"</span>, layer_mean <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Flair's own defaults</span></span>
+<span><span class="va">embedding</span> <span class="op">&lt;-</span> <span class="fu">flair_embeddings.TransformerDocumentEmbeddings</span><span class="op">(</span></span>
+<span>  <span class="st">"bert-base-uncased"</span>, layers <span class="op">=</span> <span class="st">"-1"</span>, fine_tune <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  allow_long_sentences <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
 <span><span class="op">}</span> <span class="co"># }</span></span>
 <span></span></code></pre></div>
     </div>
@@ -181,7 +221,7 @@ embedding = TransformerDocumentEmbeddings('bert-base-uncased')
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

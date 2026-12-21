@@ -114,7 +114,10 @@ environment. Installation does not initialize Python in the current R session.</
 <dt id="arg-python-version">python_version<a class="anchor" aria-label="anchor" href="#arg-python-version"></a></dt>
 <dd><p>Python version used when creating the environment.
 The modern profile supports Python 3.11 through 3.12; legacy supports
-Python 3.9 through 3.12. The default is <code>"3.11"</code>.</p></dd>
+Python 3.9 through 3.12. The default is <code>"3.11"</code>. If <code>envname</code> already
+exists, its Python is reused: installation stops when that Python does not
+match an explicitly supplied <code>python_version</code>, or is outside the profile's
+range.</p></dd>
 
 
 <dt id="arg-profile">profile<a class="anchor" aria-label="anchor" href="#arg-profile"></a></dt>
@@ -131,10 +134,27 @@ for macOS Intel or x86 R, or macOS before 14, and modern otherwise.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The default automatic setup uses reticulate's managed environment on first
-Python use and does not require this function. Use this installer to maintain
-a separate environment yourself. After installation, call
+Python use and does not require this function. Another environment can take
+priority over the managed one, for example an active <code>VIRTUAL_ENV</code>, a
+<code>.venv</code> in the working directory, an environment named <code>r-flair</code>, or
+<code>~/.virtualenvs/r-reticulate</code>; <code><a href="check_flairenv.html">check_flairenv()</a></code> reports which interpreter
+is used and why. Use this installer to maintain a separate environment
+yourself. After installation, call
 <code>reticulate::use_virtualenv("r-flair", required = TRUE)</code> before the first
 Python call. Restart R first if Python has already been initialized.</p>
+<p>The profile is not stored in the environment. If you install with a profile
+other than this platform's automatic choice (for example
+<code>profile = "legacy"</code> on Apple Silicon, Linux or Windows), set
+<code>FLAIR_PYTHON_PROFILE=legacy</code> in <code>~/.Renviron</code> (or the project's
+<code>.Renviron</code>), or <code>options(flaiR.python_profile = "legacy")</code> before loading
+flaiR, so that later sessions declare and check the same requirements.</p>
+<p>On Linux x86_64, the PyTorch wheels on the default package index are CUDA
+builds that also download several GB of NVIDIA libraries, even on machines
+without a GPU. For a CPU-only environment, add the PyTorch CPU index so
+that pip prefers its <code>+cpu</code> builds:
+<code>install_flair(pip_options = c("--extra-index-url", "https://download.pytorch.org/whl/cpu"))</code>.
+reticulate's managed environment uses the default index too; see the
+quickstart vignette for a CPU-only virtualenv recipe.</p>
     </div>
 
     <div class="section level2">
@@ -142,6 +162,10 @@ Python call. Restart R first if Python has already been initialized.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
 <span><span class="fu">install_flair</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">reticulate</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/reticulate/reference/use_python.html" class="external-link">use_virtualenv</a></span><span class="op">(</span><span class="st">"r-flair"</span>, required <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># CPU-only PyTorch on Linux x86_64</span></span>
+<span><span class="fu">install_flair</span><span class="op">(</span>pip_options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"--extra-index-url"</span>,</span>
+<span>                              <span class="st">"https://download.pytorch.org/whl/cpu"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span> <span class="co"># }</span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -151,7 +175,7 @@ Python call. Restart R first if Python has already been initialized.</p>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

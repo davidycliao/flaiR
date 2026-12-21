@@ -91,14 +91,45 @@ Can be "ner" (default), "flair/ner-english-large", or "flair/ner-english-ontonot
 
 <dt id="arg-show-tags">show_tags<a class="anchor" aria-label="anchor" href="#arg-show-tags"></a></dt>
 <dd><p>Logical, whether to display the tag dictionary.
-Default is TRUE.</p></dd>
+Default is TRUE. The dictionary is printed with <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code>, so it can be
+silenced with <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A Flair SequenceTagger model object</p>
     </div>
+    <div class="section level2">
+    <h2 id="security">Security<a class="anchor" aria-label="anchor" href="#security"></a></h2>
 
+
+<p>Flair model files are Python pickle files. Flair loads them with
+<code>torch.load(..., weights_only = FALSE)</code>, which can run arbitrary Python
+code stored in the file. Only load models from sources you trust, such as
+Flair's own pretrained models or models you trained yourself, and do not
+load model files or Hugging Face repositories from unknown authors.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="get_tagger_tags.html">get_tagger_tags()</a></code> to get the tags of a loaded model by category,
+<code><a href="get_entities.html">get_entities()</a></code> to tag texts with the loaded model.</p></div>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
+<span><span class="co"># Load the default English NER model and print its tag dictionary</span></span>
+<span><span class="va">tagger_ner</span> <span class="op">&lt;-</span> <span class="fu">load_tagger_ner</span><span class="op">(</span><span class="st">"ner"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Load an OntoNotes model without printing the tag dictionary</span></span>
+<span><span class="va">tagger_onto</span> <span class="op">&lt;-</span> <span class="fu">load_tagger_ner</span><span class="op">(</span><span class="st">"flair/ner-english-ontonotes-fast"</span>,</span>
+<span>                               show_tags <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># The tag dictionary is printed as messages, so it can be silenced</span></span>
+<span><span class="va">tagger_ner</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu">load_tagger_ner</span><span class="op">(</span><span class="st">"ner"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="co"># }</span></span>
+<span></span></code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
@@ -106,7 +137,7 @@ Default is TRUE.</p></dd>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

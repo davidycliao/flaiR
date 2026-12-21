@@ -93,32 +93,36 @@ organization, location, and miscellaneous.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list of tags grouped by category:</p><dl><dt>all</dt>
+    <p>A list of tags grouped by category. Tags are assigned by their
+exact entity label (the part after the <code>B-</code>, <code>I-</code>, <code>E-</code> or <code>S-</code> prefix):</p><dl><dt>all</dt>
 <dd><p>Complete list of all available tags</p></dd>
 
 <dt>special</dt>
 <dd><p>Special tags like <unk>, O, <start>, <stop></stop></start></unk></p></dd>
 
 <dt>person</dt>
-<dd><p>Person-related tags (e.g., B-PER, I-PER)</p></dd>
+<dd><p>Person tags: <code>PER</code> (CoNLL models, e.g. B-PER, I-PER) or
+<code>PERSON</code> (OntoNotes models, e.g. B-PERSON)</p></dd>
 
 <dt>organization</dt>
-<dd><p>Organization tags (e.g., B-ORG, E-ORG)</p></dd>
+<dd><p>Organization tags (<code>ORG</code>, e.g. B-ORG, E-ORG)</p></dd>
 
 <dt>location</dt>
-<dd><p>Location tags (e.g., B-LOC, S-LOC)</p></dd>
+<dd><p>Location tags (<code>LOC</code>, e.g. B-LOC, S-LOC). OntoNotes <code>GPE</code>
+tags (countries, cities, states) are not included; find them in <code>all</code>.</p></dd>
 
 <dt>misc</dt>
-<dd><p>Miscellaneous entity tags</p></dd>
+<dd><p>Miscellaneous entity tags (<code>MISC</code>)</p></dd>
 
 
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The tags follow the BIOES (Begin, Inside, Outside, End, Single) scheme:</p><ul><li><p>B-: Beginning of multi-token entity (e.g., B-PER in "John Smith")</p></li>
-<li><p>I-: Inside of multi-token entity (e.g., I-PER in "John Smith")</p></li>
+<li><p>I-: Inside of multi-token entity (e.g., I-PER for "Ann" in
+"Mary Ann Smith")</p></li>
 <li><p>O: Outside of any entity</p></li>
-<li><p>E-: End of multi-token entity</p></li>
+<li><p>E-: End of multi-token entity (e.g., E-PER in "John Smith")</p></li>
 <li><p>S-: Single token entity (e.g., S-LOC in "Paris")</p></li>
 </ul></div>
     <div class="section level2">
@@ -140,15 +144,24 @@ organization, location, and miscellaneous.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">tags</span><span class="op">$</span><span class="va">location</span><span class="op">)</span>    <span class="co"># All location-related tags</span></span>
 <span></span>
 <span><span class="co"># Example usage with text annotation</span></span>
-<span><span class="co"># B-PER I-PER    O    S-ORG</span></span>
+<span><span class="co"># B-PER E-PER    O    O  S-ORG</span></span>
 <span><span class="co"># "John Smith works at Google"</span></span>
 <span></span>
 <span><span class="co"># B-LOC  E-LOC   O   B-ORG    E-ORG</span></span>
 <span><span class="co"># "New   York    is  United   Nations headquarters"</span></span>
 <span></span>
-<span><span class="co"># Use tags to filter entities</span></span>
-<span><span class="va">person_entities</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">[</span><span class="va">tag</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">tags</span><span class="op">$</span><span class="va">person</span><span class="op">]</span></span>
-<span><span class="va">org_entities</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">[</span><span class="va">tag</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">tags</span><span class="op">$</span><span class="va">organization</span><span class="op">]</span></span>
+<span><span class="co"># Use tags to filter entities found by get_entities()</span></span>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_entities.html">get_entities</a></span><span class="op">(</span></span>
+<span>  texts <span class="op">=</span> <span class="st">"John Smith works at Google in New York."</span>,</span>
+<span>  doc_ids <span class="op">=</span> <span class="st">"doc1"</span>,</span>
+<span>  tagger <span class="op">=</span> <span class="va">tagger</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># get_entities() reports entity labels without the BIOES prefix</span></span>
+<span><span class="co"># (e.g. "PER"), so remove the prefix before filtering</span></span>
+<span><span class="va">person_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[BIES]-"</span>, <span class="st">""</span>, <span class="va">tags</span><span class="op">$</span><span class="va">person</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">org_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"^[BIES]-"</span>, <span class="st">""</span>, <span class="va">tags</span><span class="op">$</span><span class="va">organization</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">person_entities</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">[</span><span class="va">results</span><span class="op">$</span><span class="va">tag</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">person_labels</span>, <span class="op">]</span></span>
+<span><span class="va">org_entities</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">[</span><span class="va">results</span><span class="op">$</span><span class="va">tag</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">org_labels</span>, <span class="op">]</span></span>
 <span><span class="op">}</span> <span class="co"># }</span></span>
 <span></span></code></pre></div>
     </div>
@@ -159,7 +172,7 @@ organization, location, and miscellaneous.</p>
    </div>
   <footer><div class="container">
   <div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>, Akbik Alan, Blythe Duncan, Vollgraf Roland.</p>
+  <p>Developed by <a href="https://davidycliao.github.io" class="external-link">Yen-Chieh Liao</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">
