@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install system dependencies
       run: |
@@ -31,7 +31,7 @@ jobs:
           libfreetype6-dev
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -45,7 +45,7 @@ jobs:
         r-version: ${{ matrix.r-version }}
 
     - name: Setup R package dependencies cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ env.R_LIBS_USER }}
         key: ${{ runner.os }}-r-${{ matrix.r-version }}-${{ hashFiles('**/DESCRIPTION') }}

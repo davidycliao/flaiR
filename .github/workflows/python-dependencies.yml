@@ -34,7 +34,7 @@ jobs:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # setup-r also installs document utilities through Homebrew on macOS.
       # Intel smoke tests only need R and CRAN binary packages.
       - name: Install R release on macOS Intel
@@ -131,8 +131,8 @@ jobs:
       TRANSFORMERS_OFFLINE: "1"
       TOKENIZERS_PARALLELISM: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         id: python
         with:
           python-version: ${{ matrix.python }}
