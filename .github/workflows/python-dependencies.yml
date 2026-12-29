@@ -189,6 +189,22 @@ jobs:
           subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", os.environ["FLAIR_REQUIREMENTS_FILE"]])
       - name: Check dependencies
         run: python -m pip check
+      - name: Check the reviewed Transformers serving routes
+        shell: python
+        run: |
+          from importlib.metadata import distribution
+          from packaging.version import Version
+
+          # A change in the old CLI requires review, even if Flair imports.
+          # This check does not certify the installed version as patched.
+          dist = distribution("transformers")
+          if Version(dist.version) < Version("5.25.0"):
+              source = dist.locate_file("transformers/commands/serving.py")
+              if not source.is_file():
+                  raise SystemExit("Serving CLI moved. Review GHSA-p9cj-vqc4-6qf6.")
+              code = source.read_text(encoding="utf-8")
+              if any(route in code for route in ("/load_model", "/v1/audio/transcriptions")):
+                  raise SystemExit(f"Review GHSA-p9cj-vqc4-6qf6 for Transformers {dist.version}.")
       - name: Verify Flair and word embeddings without downloading models
         shell: python
         run: |
