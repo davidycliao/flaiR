@@ -63,6 +63,18 @@ imports. They do not audit all transitive dependencies or model contents.
 Profile selection and installation commands are documented in the
 [quick start](https://davidycliao.github.io/flaiR/articles/quickstart.html).
 
+### Transformers serving
+
+[GHSA-p9cj-vqc4-6qf6](https://github.com/advisories/GHSA-p9cj-vqc4-6qf6)
+lists Transformers before 5.25.0. Both profiles fall in that range. Flair
+0.15.1 requires Transformers below 5, so neither profile includes the fix.
+
+flaiR uses local Python calls and does not start a Transformers server.
+Do not run `transformers serve` or `transformers-cli serve` in either
+environment. If serving is needed, use a separate environment with a
+patched Transformers release (at least 5.25.0) and keep remote code
+disabled. Disabling remote code alone does not prevent resource exhaustion.
+
 ## Treat model artifacts as executable code
 
 Flair 0.15.1 loads model checkpoints using Python pickle through PyTorch with
